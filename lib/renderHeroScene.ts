@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { approach, clamp, mix, smooth, type SceneEnvironment, type RGB } from './sceneEnvironment'
+import { createMorpho } from './morpho'
 import { createApertureField, createWetHistory, dropStats, glassDrop, stepGlassWater, type GlassDrop } from './glassPhysics'
 
 export interface SceneController {
@@ -96,18 +97,38 @@ uniform sampler2D clearSky,softSky,letters,windowField,water,traces;
 uniform vec2 resolution;
 uniform vec3 milk;
 uniform float fog,night,scrollOffset,insetDepth;
+uniform sampler2D morpho;
+uniform vec2 mCenter,mAxis;
+uniform float mSize,mOpen,mDepth,mShow,mGlow;
 ${noise}
+// The butterfly is on the sky side: lod 0-ish through the openings, a wide mip blur through the frost.
+vec4 butterfly(vec2 p,float blur){
+ vec2 d=(p*resolution-mCenter)/mSize;
+ vec2 l=vec2(dot(d,vec2(mAxis.y,-mAxis.x)),dot(d,mAxis));
+ float ax=abs(l.x);l.x=sign(l.x)*(min(ax,.02)+max(0.,ax-.02)/mOpen);
+ vec2 uv=l+.5;
+ if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return vec4(0.);
+ float lod=max(0.,log2(512./mSize))+blur;
+ vec4 c=textureLod(morpho,uv,lod);
+ if(blur>0.){vec2 o=exp2(lod)/512.*vec2(.6,-.6);c=(c*2.+textureLod(morpho,uv+o,lod)+textureLod(morpho,uv-o,lod)+textureLod(morpho,uv+o.yx,lod)+textureLod(morpho,uv-o.yx,lod))/6.;}
+ return vec4(c.rgb*mGlow,c.a)*mShow;
+}
 float aperture(vec2 p){p.y-=scrollOffset;return texture2D(letters,clamp(p,vec2(0.),vec2(1.))).a;}
 vec4 windowSurface(vec2 p){p.y-=scrollOffset;return texture2D(windowField,clamp(vec2(p.x,1.-p.y),vec2(0.),vec2(1.)));}
 vec3 pane(vec2 p){
  float window=aperture(p),trail=texture2D(traces,vec2(p.x,p.y-scrollOffset)).r;
  vec2 rough=vec2(hash(floor(p*resolution)),hash(floor(p*resolution)+13.))-.5;
  vec3 blur=texture2D(softSky,p+rough/resolution*1.5).rgb;
+ vec4 shade=vec4(0.),wings=vec4(0.);
+ if(mShow>0.){shade=butterfly(p,mix(2.8,4.6,mDepth));wings=butterfly(p,0.);}
+ blur=blur*(1.-shade.a)+shade.rgb;
  float breath=fbm(p*vec2(3.,2.)+7.);
- float opacity=.77+fog*(.06+breath*.07)-trail*(.035+fog*.13);
+ // Frost scatters less for things pressed close to it, so a resting butterfly reads a little clearer.
+ float opacity=.77+fog*(.06+breath*.07)-trail*(.035+fog*.13)-shade.a*(1.-mDepth)*.2;
  vec3 frost=mix(blur,milk,opacity);
  frost+=(hash(p*resolution)-.5)*.012*(1.-night*.45);
  vec3 view=texture2D(clearSky,p).rgb;
+ view=view*(1.-wings.a)+wings.rgb;
  vec4 boundary=windowSurface(p);float distance=(boundary.r-.5)*64.;
  vec2 normal=normalize(boundary.gb*2.-1.+vec2(.00001));
  // Only the inside of the opening has thickness. There is no raised outer bevel.
@@ -174,7 +195,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
   let width=1,height=1,dpr=1,elapsed=0,previous=0,frame=0,rain=env.rain,fog=env.fog,wet=env.wetness,spawn=0
   let drops:GlassDrop[]=[],field=createApertureField(new Uint8Array(1),1,1)
   let wetHistory=createWetHistory(1,1),trailImage:ImageData|null=null
-  const stats=dropStats()
+  const stats=dropStats(),morpho=createMorpho()
   const cloudImage=new Image();cloudImage.src='/scene/glass-clouds-v1.webp'
   const mask=document.createElement('canvas'), trail=document.createElement('canvas'), scratch=document.createElement('canvas'),fieldCanvas=document.createElement('canvas')
   const maskCtx=mask.getContext('2d')!, trailCtx=trail.getContext('2d')!, scratchCtx=scratch.getContext('2d')!
@@ -184,11 +205,13 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
   const cloudTexture=new THREE.Texture(cloudImage), letterTexture=new THREE.CanvasTexture(mask), traceTexture=new THREE.CanvasTexture(trail)
   let fieldTexture=new THREE.DataTexture(field.pixels,1,1,THREE.RGBAFormat)
   for(const texture of [cloudTexture,letterTexture,traceTexture]) {texture.minFilter=texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=false}
+  const morphoTexture=new THREE.CanvasTexture(morpho.sprite);morphoTexture.minFilter=THREE.LinearMipmapLinearFilter;morphoTexture.premultiplyAlpha=true
+  let morphoVersion=0
   const target=()=>new THREE.WebGLRenderTarget(1,1,{depthBuffer:false,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter})
   const skyTarget=target(),blurA=target(),blurB=target(),waterTarget=target()
   const skyUniforms={clouds:{value:cloudTexture},topColor:{value:new THREE.Vector3()},bottomColor:{value:new THREE.Vector3()},cloudColor:{value:new THREE.Vector3()},time:{value:0},aspect:{value:1},night:{value:0},rain:{value:0},sunset:{value:0}}
   const blurUniforms={source:{value:skyTarget.texture},stepSize:{value:new THREE.Vector2()}}
-  const glassUniforms={clearSky:{value:skyTarget.texture},softSky:{value:blurB.texture},letters:{value:letterTexture},windowField:{value:fieldTexture},water:{value:waterTarget.texture},traces:{value:traceTexture},resolution:{value:new THREE.Vector2()},milk:{value:new THREE.Vector3()},fog:{value:0},night:{value:0},scrollOffset:{value:0},insetDepth:{value:5}}
+  const glassUniforms={clearSky:{value:skyTarget.texture},softSky:{value:blurB.texture},letters:{value:letterTexture},windowField:{value:fieldTexture},water:{value:waterTarget.texture},traces:{value:traceTexture},resolution:{value:new THREE.Vector2()},milk:{value:new THREE.Vector3()},fog:{value:0},night:{value:0},scrollOffset:{value:0},insetDepth:{value:5},morpho:{value:morphoTexture},mCenter:{value:new THREE.Vector2()},mAxis:{value:new THREE.Vector2(0,1)},mSize:{value:1},mOpen:{value:1},mDepth:{value:.5},mShow:{value:0},mGlow:{value:1}}
   const skyMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:skyFragment,uniforms:skyUniforms,depthTest:false,depthWrite:false})
   const blurMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:blurFragment,uniforms:blurUniforms,depthTest:false,depthWrite:false})
   const glassMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:glassFragment,uniforms:glassUniforms,depthTest:false,depthWrite:false})
@@ -297,6 +320,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
     drops=drops.filter(d=>d.y<height+d.r*3&&d.r>1&&d.age<d.life)
     traceTexture.needsUpdate=true
   }
+  // ponytail: the Canvas 2D fallback skips the butterfly; port pose() into a clipped drawImage if that path ever matters.
   function fallbackPaint(colors:ReturnType<typeof paletteAt>){
     if(!fallback)return
     const w=fallbackSky.width,h=fallbackSky.height,rgb=(c:RGB)=>`rgb(${c.map(v=>Math.round(v*255)).join(',')})`
@@ -334,6 +358,15 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
     skyUniforms.time.value=quiet?0:elapsed;skyUniforms.aspect.value=width/height;skyUniforms.night.value=night;skyUniforms.rain.value=rain
     glassUniforms.milk.value.set(...colors.milk);glassUniforms.fog.value=fog;glassUniforms.night.value=night;glassUniforms.scrollOffset.value=window.scrollY/height
     dropMaterial.uniforms.scrollOffset.value=window.scrollY/height
+    const pose=quiet?null:morpho.pose()
+    glassUniforms.mShow.value=pose?1:0
+    if(pose){
+      if(morpho.version!==morphoVersion){morphoVersion=morpho.version;morphoTexture.needsUpdate=true}
+      // Structural colour: the blue flares when the wings face the viewer and dims as they tilt away.
+      glassUniforms.mCenter.value.set(pose.x*dpr,(height-pose.y)*dpr);glassUniforms.mAxis.value.set(Math.cos(pose.angle),-Math.sin(pose.angle))
+      glassUniforms.mSize.value=pose.size*dpr;glassUniforms.mOpen.value=pose.open;glassUniforms.mDepth.value=pose.depth
+      glassUniforms.mGlow.value=mix(.62,1.18,pose.open*pose.open)*mix(1,.35,night)
+    }
     if(gpu){
       mesh.material=skyMaterial;gpu.setClearColor(0,1);gpu.setRenderTarget(skyTarget);gpu.render(scene,camera)
       mesh.material=blurMaterial;blurUniforms.source.value=skyTarget.texture;blurUniforms.stepSize.value.set(3/blurA.width,0);gpu.setRenderTarget(blurA);gpu.render(scene,camera)
@@ -343,7 +376,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
       gpu.setClearColor(0,0);gpu.setRenderTarget(waterTarget);gpu.render(dropScene,camera)
       mesh.material=glassMaterial;gpu.setClearColor(0,1);gpu.setRenderTarget(null);gpu.render(scene,camera)
     }else fallbackPaint(colors)
-    Object.assign(canvas.dataset,{ready:'true',renderer:gpu?'webgl':'canvas',phase:env.phase,weather:env.weather,renderTime:(quiet?0:elapsed).toFixed(3),drops:String(drops.length),slides:String(stats.slides),merges:String(stats.merges),rimContacts:String(stats.contacts),detached:String(stats.detached),landings:String(stats.landings),rimDrops:String(drops.filter(d=>d.mode==='rim').length),cavityDrops:String(drops.filter(d=>d.mode==='cavity').length),fog:fog.toFixed(3),rain:rain.toFixed(3),wetness:wet.toFixed(3),paused:String(!active())})
+    Object.assign(canvas.dataset,{ready:'true',renderer:gpu?'webgl':'canvas',phase:env.phase,weather:env.weather,renderTime:(quiet?0:elapsed).toFixed(3),drops:String(drops.length),slides:String(stats.slides),merges:String(stats.merges),rimContacts:String(stats.contacts),detached:String(stats.detached),landings:String(stats.landings),rimDrops:String(drops.filter(d=>d.mode==='rim').length),cavityDrops:String(drops.filter(d=>d.mode==='cavity').length),morpho:morpho.pose()?morpho.variant:'away',fog:fog.toFixed(3),rain:rain.toFixed(3),wetness:wet.toFixed(3),paused:String(!active())})
     canvas.style.opacity='1'
     if(root.dataset.skyRendered!=='true')root.dataset.skyRendered='true'
   }
@@ -354,7 +387,9 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
     if(now-previous<1000/(gpu?30:15)){frame=requestAnimationFrame(tick);return}
     const dt=Math.min(.08,(now-previous)/1000);previous=now;elapsed+=dt
     rain=approach(rain,env.rain,2.5,dt);fog=approach(fog,env.fog,3,dt);wet=approach(wet,Math.max(rain,env.wetness),rain>wet?12:100,dt)
-    waterStep(dt);paint();frame=requestAnimationFrame(tick)
+    waterStep(dt)
+    morpho.step(dt,{width,height,allowed:env.light.night<.4&&rain<.3,clearOfLetters:(x,y,r)=>field.sample(x,y+window.scrollY)<-r})
+    paint();frame=requestAnimationFrame(tick)
   }
   function schedule(){if(frame)cancelAnimationFrame(frame);frame=0;previous=performance.now();if(active())frame=requestAnimationFrame(tick)}
   const onResize=()=>{resize();schedule()},onVisibility=()=>{canvas.dataset.paused=String(!active());schedule()}
@@ -373,6 +408,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
   return {
     update(next,nextReduced){
       const changed=next.weather!==env.weather;env=next;quiet=nextReduced
+      if(quiet)morpho.reset()
       if(quiet){rain=env.rain;fog=env.fog;wet=Math.max(wet,rain,env.wetness)}
       if(changed&&(env.rain>.02||env.fog>.2)){rain=env.rain;fog=env.fog;if(drops.length<10)seedDrops()}
       paint();schedule()
@@ -384,7 +420,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
       window.removeEventListener('scroll',onScroll)
       canvas.removeEventListener('webglcontextlost',onLoss);canvas.removeEventListener('webglcontextrestored',onRestore)
       cloudImage.onload=cloudImage.onerror=null
-      for(const t of [cloudTexture,letterTexture,traceTexture,fieldTexture,skyTarget,blurA,blurB,waterTarget])t.dispose()
+      for(const t of [morphoTexture,cloudTexture,letterTexture,traceTexture,fieldTexture,skyTarget,blurA,blurB,waterTarget])t.dispose()
       for(const m of [skyMaterial,blurMaterial,glassMaterial,dropMaterial])m.dispose();dropGeometry.dispose();plane.dispose();gpu?.dispose()
       delete document.documentElement.dataset.skyDark
       delete document.documentElement.dataset.skyRendered
