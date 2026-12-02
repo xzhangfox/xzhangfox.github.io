@@ -67,14 +67,15 @@ export function createMorpho() {
     angle: 0, flap: .4, phase: 0, depth: .7, rest: 0, restAngle: 0, tx: 0, ty: 0, wobble: rand(0, 9), span: 100, version: 0 }
 
   function spawn(w: MorphoWorld) {
-    const span = clamp(Math.min(w.width, w.height) * .13, 64, 128), margin = span
+    const span = clamp(Math.min(w.width, w.height) * .15, 70, 140), margin = span
     const edge = Math.floor(Math.random() * 4), u = Math.random()
     s.x = edge === 0 ? -margin : edge === 1 ? w.width + margin : u * w.width
     s.y = edge === 2 ? -margin : edge === 3 ? w.height + margin : u * w.height
     // Settle somewhere on the frost, clear of the letters, so it reads as a silhouette behind the glass.
     s.tx = w.width * rand(.1, .9); s.ty = w.height * rand(.15, .85)
     for (let i = 0; i < 40; i++) {
-      const x = w.width * rand(.08, .92), y = w.height * rand(.12, .88)
+      // Side bands keep it off the centred heading and copy, so the path in or out tends to cross the letters.
+      const side = Math.random() < .5, x = w.width * (side ? rand(.05, .28) : rand(.72, .95)), y = w.height * rand(.12, .88)
       if (w.clearOfLetters(x, y, span * .65)) { s.tx = x; s.ty = y; break }
     }
     s.span = span; s.vx = (s.tx - s.x) * .2; s.vy = (s.ty - s.y) * .2; s.angle = Math.atan2(s.vy, s.vx); s.depth = .8
