@@ -242,6 +242,12 @@ export const translations: Record<Language, Dict> = {
             'Record a meeting or upload a recording and get back who said what. Audio is encoded to compact MP3 on-device, then transcribed in a single Gemini pass that separates speakers, timestamps every turn and keeps the original language. Minutes, action items and a chat assistant all run on the text transcript, so a meeting is paid for once, and every answer cites the moment it came from.',
           highlights: ['Speaker diarization with one-tap renaming', 'Minutes, decisions and action items with owners', 'AI Q&A with clickable timestamp citations'],
         },
+        {
+          subtitle: 'AI Trending-Topic Board',
+          description:
+            'A free topic desk for a creator team covering China and Chinese students abroad. Every hour it collects the live charts from Weibo, Douyin, Bilibili, Zhihu, Baidu, Toutiao, X, Google Trends, Hacker News and tech news, and merges the same story across platforms without spending a token. Each midnight Gemini picks the 25 topics most worth making, with fit scores and angles. Dig In researches any topic across the last 30 days, ranks every source by relevance, recency and engagement, and returns the timeline, viewpoints and controversy with numbered citations. A shared board collects the picks and reads topics out of screenshots, all under a hard token budget.',
+          highlights: ['11 live charts merged hourly, no tokens spent', '30-day research with cited sources on any topic', 'Shared board, screenshot import and a hard token cap'],
+        },
       ],
     },
     education: {
@@ -417,6 +423,12 @@ export const translations: Record<Language, Dict> = {
           description:
             '现场录音或上传录音文件，即可得到“谁说了什么”。音频在本地编码为小巧的 MP3，再由 Gemini 一次完成转写：区分发言人、为每段发言打上时间戳，并保留原始语言。会议纪要、待办事项和 AI 助手都基于文字稿运行，每场会议只需付费处理一次音频；助手的每个回答都会标注出处时间点。',
           highlights: ['自动区分发言人，一键重命名', '会议纪要、决策与带负责人的待办事项', 'AI 问答，引用可点击跳转的时间戳'],
+        },
+        {
+          subtitle: 'AI 热点选题板',
+          description:
+            '为面向国内与海外留学生的自媒体团队打造的免费选题台。每小时抓取微博、抖音、B 站、知乎、百度、头条、X、Google Trends、Hacker News 和科技资讯的实时榜单，不花一个 token 就把各平台上的同一件事合并起来；每天零点由 Gemini 挑出最值得做的 25 个选题，附适配度和切入角度。“深挖”可以对任意选题研究最近 30 天的讨论，按相关性、时效和互动给每条来源打分，整理出时间线、主要观点和争议点，并逐条标注引用。共享选题板一键收集选题，还能从截图里读出选题，全程受 token 上限约束。',
+          highlights: ['11 个实时榜单每小时合并，不花 token', '任意选题一键深挖 30 天，结论附引用', '共享选题板、截图导入与硬性 token 上限'],
         },
       ],
     },

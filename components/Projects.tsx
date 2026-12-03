@@ -8,13 +8,13 @@ import ProjectPreviewModal, { type PreviewProject } from './ProjectPreviewModal'
 import { projects } from '@/lib/data'
 import { useLanguage } from '@/lib/i18n'
 
-// Saturn hosts two of the Flux apps; the Moon hosts Flux Path and Flux
+// Saturn hosts Flux Nutrition, Flux Career and Flux Trends; the Moon hosts Flux Path and Flux
 // Glow on its own orbit around Earth; Venus hosts Flux Finance, the AI
 // Bubble Monitor, and Flux Scribe; Earth hosts Eclipse — a game in
 // development, not a live app, which is why it has no `link` (see
 // lib/data.ts) and falls back to the shared modal's "coming soon" state
 // instead of a "Visit Live Site" button.
-const SATURN_PROJECT_IDS = ['flux-nutrition', 'flux-career']
+const SATURN_PROJECT_IDS = ['flux-nutrition', 'flux-career', 'flux-trends']
 const MOON_PROJECT_IDS = ['flux-path', 'flux-glow']
 const VENUS_PROJECT_IDS = ['flux-finance', 'financial-tracker', 'flux-scribe']
 const EARTH_PROJECT_IDS = ['eclipse']
@@ -42,6 +42,7 @@ const PROJECT_LOGOS: Record<string, string> = {
   'flux-finance': '/logos/flux-finance.svg',
   'flux-glow': '/logos/flux-glow.svg',
   'flux-scribe': '/logos/flux-scribe.svg',
+  'flux-trends': '/logos/flux-trends.svg',
 }
 
 // Static (language-independent) and module-level so it never changes

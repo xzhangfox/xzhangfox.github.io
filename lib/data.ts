@@ -187,6 +187,24 @@ export const projects: Project[] = [
     color: '#D4AF37',
     gridHeight: 480,
   },
+  {
+    id: 'flux-trends',
+    title: 'Flux Trends',
+    subtitle: 'AI Trending-Topic Board',
+    description:
+      'A free topic desk for a creator team covering China and Chinese students abroad. Every hour it collects the live charts from Weibo, Douyin, Bilibili, Zhihu, Baidu, Toutiao, X, Google Trends, Hacker News and tech news, and merges the same story across platforms without spending a token. Each midnight Gemini picks the 25 topics most worth making, with fit scores and angles. Dig In researches any topic across the last 30 days, ranks every source by relevance, recency and engagement, and returns the timeline, viewpoints and controversy with numbered citations. A shared board collects the picks and reads topics out of screenshots, all under a hard token budget.',
+    tech: ['GitHub Actions', 'Python', 'Gemini API', 'Vercel Functions', 'Vanilla JS'],
+    link: 'https://trend-board-flax.vercel.app/',
+    image: '/images/projects/flux-trends/cover.jpg',
+    gallery: [
+      { src: '/images/projects/flux-trends/cover.jpg', caption: 'Stories trending on several platforms at once, AI-picked topics, and a 30-day Dig In' },
+      { src: '/images/projects/flux-trends/dig.jpg', caption: 'Dig In: timeline, viewpoints and angles with numbered sources, beside a live chart in the Depends theme' },
+      { src: '/images/projects/flux-trends/board.jpg', caption: 'A shared topic board the whole team edits from one link' },
+    ],
+    highlights: ['11 live charts merged hourly, no tokens spent', '30-day research with cited sources on any topic', 'Shared board, screenshot import and a hard token cap'],
+    color: '#D4AF37',
+    gridHeight: 480,
+  },
 ]
 
 export const skillCategories = [
