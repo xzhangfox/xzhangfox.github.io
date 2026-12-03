@@ -1,127 +1,41 @@
-'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { CloudFog, CloudRain, Moon, Sun, X } from 'lucide-react'
-import { useLanguage } from '@/lib/i18n'
-import { environmentAt, SCENE_PHASES, WEATHER_NAMES, type SceneWeather } from '@/lib/sceneEnvironment'
-import { createHeroScene, type SceneController } from '@/lib/renderHeroScene'
+'use client';
+import {useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+import {Settings as Gear,CloudRain,CloudFog,Moon,Sun,Snowflake} from 'lucide-react';
+import {useLanguage} from '@/lib/i18n';
+import {Settings} from '../flux-ui/Settings';
+import {useStoredTheme} from '../flux-ui/ThemeContext';
+import {getPreferences,getServerPreferences,getObservation,getServerObservation,subscribe,startWeatherService,currentEnvironment} from '../flux-ui/ambient';
+import {environmentAt,SCENE_PHASES} from '@/lib/sceneEnvironment';
+import {createHeroScene,type SceneController} from '@/lib/renderHeroScene';
 
-export default function HeroAtmosphere() {
-  const { language } = useLanguage()
-  const zh = language === 'zh'
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const controlRef = useRef<HTMLDivElement>(null)
-  const triggerRef = useRef<HTMLButtonElement>(null)
-  const engine = useRef<SceneController | null>(null)
-  const [now, setNow] = useState<Date | null>(null)
-  const [previewHour, setPreviewHour] = useState<number | null>(null)
-  const [weather, setWeather] = useState<SceneWeather>('auto')
-  const [reduced, setReduced] = useState(true)
-  const [open, setOpen] = useState(false)
-  const [visible, setVisible] = useState(true)
-  const environment = useMemo(() => {
-    if (now) return environmentAt(now, previewHour, weather)
-    // Static export may run in UTC; the first client render must not depend on its timezone.
-    return { ...environmentAt(new Date(0), 0, 'clear'), preview: false }
-  }, [now, previewHour, weather])
-  const phase = SCENE_PHASES.find(p => p.id === environment.phase)!
-  const weatherName = WEATHER_NAMES[environment.weather]
-  const Icon = environment.rain > .02 ? CloudRain : environment.fog > .35 ? CloudFog : environment.light.night > .6 ? Moon : Sun
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const media = matchMedia('(prefers-reduced-motion: reduce)')
-    let preference: string | null = null
-    try { preference = localStorage.getItem('portfolio-scene-motion') } catch { /* Optional preference. */ }
-    const initialReduced = preference === 'reduced' || (preference !== 'full' && media.matches)
-    setReduced(initialReduced); setNow(new Date())
-    engine.current = createHeroScene(canvas, environmentAt(new Date()), initialReduced)
-    const interval = window.setInterval(() => setNow(new Date()), 15000)
-    const onMotion = () => {
-      let stored: string | null = null
-      try { stored = localStorage.getItem('portfolio-scene-motion') } catch { /* Optional preference. */ }
-      if (stored !== 'full' && stored !== 'reduced') setReduced(media.matches)
-    }
-    const onVisibility = () => { if (!document.hidden) setNow(new Date()) }
-    media.addEventListener('change', onMotion)
-    document.addEventListener('visibilitychange', onVisibility)
-    const hero = document.querySelector('[data-home-hero]')
-    const observer = new IntersectionObserver(([entry]) => {
-      const active = entry.isIntersecting
-      document.documentElement.dataset.heroActive = String(active)
-      engine.current?.setVisible(active); setVisible(active)
-      if (!active) setOpen(false)
-    }, { threshold: 0 })
-    if (hero) observer.observe(hero)
-    return () => {
-      clearInterval(interval); observer.disconnect(); engine.current?.destroy(); engine.current = null
-      delete document.documentElement.dataset.heroActive
-      media.removeEventListener('change', onMotion); document.removeEventListener('visibilitychange', onVisibility)
-    }
-  }, [])
-
-  useEffect(() => { if (now) engine.current?.update(environment, reduced) }, [environment, reduced, now])
-
-  useEffect(() => {
-    if (!open) return
-    const key = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { setOpen(false); triggerRef.current?.focus() }
-    }
-    const outside = (event: PointerEvent) => {
-      if (!controlRef.current?.contains(event.target as Node)) setOpen(false)
-    }
-    document.addEventListener('keydown', key); document.addEventListener('pointerdown', outside)
-    return () => { document.removeEventListener('keydown', key); document.removeEventListener('pointerdown', outside) }
-  }, [open])
-
-  const toggleReduced = (next: boolean) => {
-    setReduced(next)
-    try { localStorage.setItem('portfolio-scene-motion', next ? 'reduced' : 'full') } catch { /* Optional preference. */ }
-  }
-  const restore = () => { setPreviewHour(null); setWeather('auto'); setNow(new Date()) }
-  const clock = now ? new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en-US', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now) : '—'
-  return (
-    <>
-      <div className="hero-atmosphere" aria-hidden="true">
-        <canvas ref={canvasRef} className="hero-atmosphere-canvas" />
-      </div>
-      <div className="scene-controls" ref={controlRef} hidden={!visible || !now}>
-        {open && (
-          <section className="scene-panel" id="scene-options" role="dialog" aria-label={zh ? '光影与天气' : 'Light & weather'}>
-            <div className="scene-panel-head">
-              <div><h2>{zh ? '玻璃之外' : 'Beyond the glass'}</h2><p>{zh ? '一扇随时间与天气变化的天空窗口。' : 'A little window into the passing sky.'}</p></div>
-              <button type="button" className="scene-close" aria-label={zh ? '关闭场景设置' : 'Close scene settings'} onClick={() => { setOpen(false); triggerRef.current?.focus() }}><X size={16} aria-hidden="true" /></button>
-            </div>
-            <fieldset>
-              <legend>{zh ? '时段预览' : 'Explore the light'}</legend>
-              <div className="scene-phase-grid">
-                {SCENE_PHASES.map(item => (
-                  <button type="button" key={item.id} aria-pressed={previewHour === item.hour} onClick={() => setPreviewHour(item.hour)}>
-                    {zh ? item.zh : item.en}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <label className="scene-weather-label">
-              <span>{zh ? '天气' : 'Weather'}</span>
-              <select aria-label={zh ? '天气' : 'Weather'} value={weather} onChange={event => setWeather(event.target.value as SceneWeather)}>
-                {(Object.keys(WEATHER_NAMES) as SceneWeather[]).map(key => <option key={key} value={key}>{zh ? WEATHER_NAMES[key].zh : WEATHER_NAMES[key].en}</option>)}
-              </select>
-            </label>
-            <label className="scene-motion"><input type="checkbox" checked={reduced} onChange={event => toggleReduced(event.target.checked)} /><span>{zh ? '减少动效' : 'Reduce motion'}</span></label>
-            <button type="button" className="scene-restore" onClick={restore} disabled={!environment.preview}>{zh ? '恢复当地时间与自然天气' : 'Use local time & natural weather'}</button>
-            <p className="scene-note">{zh ? '跟随你的当地时间。天气为氛围模拟，不读取定位；雨停后，水珠与滑痕会慢慢消退。' : 'Your local time, with atmospheric weather. No location access. Droplets and their traces slowly fade after rain.'}</p>
-          </section>
-        )}
-        <button ref={triggerRef} type="button" className="scene-trigger" aria-expanded={open} aria-controls="scene-options" onClick={() => setOpen(value => !value)}>
-          <Icon size={14} aria-hidden="true" />
-          <span>{environment.preview ? (zh ? '预览' : 'Preview') : (zh ? '当地时间' : 'Local time')}{!environment.preview && <span className="scene-clock"> {clock}</span>}</span>
-          <span className="scene-dot" aria-hidden="true" />
-          <span>{zh ? phase.zh : phase.en}</span>
-          <span className="scene-weather-summary"> · {zh ? weatherName.zh : weatherName.en}</span>
-        </button>
-      </div>
-    </>
-  )
+export default function HeroAtmosphere(){
+ const {language,toggleLanguage}=useLanguage(),zh=language==='zh',{theme,setTheme}=useStoredTheme();
+ const prefs=useSyncExternalStore(subscribe,getPreferences,getServerPreferences),observation=useSyncExternalStore(subscribe,getObservation,getServerObservation);
+ const canvas=useRef<HTMLCanvasElement>(null),engine=useRef<SceneController|null>(null);
+ const [now,setNow]=useState<Date|null>(null),[open,setOpen]=useState(false),[visible,setVisible]=useState(true),[reduced,setReduced]=useState(true);
+ const environment=useMemo(()=>{const date=now||new Date(0),current=now?currentEnvironment(date):{hour:0,weather:'clear' as const};return environmentAt(date,current.hour,current.weather);},[now,prefs,observation]);
+ useEffect(()=>{
+  if(!canvas.current)return;
+  const media=matchMedia('(prefers-reduced-motion: reduce)');let saved:string|null=null;
+  try{saved=localStorage.getItem('portfolio-scene-motion');}catch{}
+  const quiet=saved==='reduced'||(saved!=='full'&&media.matches);setReduced(quiet);setNow(new Date());
+  const current=currentEnvironment();engine.current=createHeroScene(canvas.current,environmentAt(new Date(),current.hour,current.weather),quiet);
+  const stop=startWeatherService(),timer=setInterval(()=>setNow(new Date()),15000);
+  const onVisible=()=>{if(!document.hidden)setNow(new Date());};document.addEventListener('visibilitychange',onVisible);
+  const hero=document.querySelector('[data-home-hero]');
+  const observer=new IntersectionObserver(([entry])=>{setVisible(entry.isIntersecting);engine.current?.setVisible(entry.isIntersecting);document.documentElement.dataset.heroActive=String(entry.isIntersecting);if(!entry.isIntersecting)setOpen(false);});
+  if(hero)observer.observe(hero);
+  return()=>{clearInterval(timer);stop();observer.disconnect();document.removeEventListener('visibilitychange',onVisible);engine.current?.destroy();engine.current=null;delete document.documentElement.dataset.heroActive;};
+ },[]);
+ useEffect(()=>{if(now)engine.current?.update(environment,reduced);},[environment,reduced,now]);
+ const phase=SCENE_PHASES.find(p=>p.id===environment.phase)!;
+ const Icon=environment.weather==='snow'||environment.weather==='frost'?Snowflake:environment.rain>.02?CloudRain:environment.fog>.3?CloudFog:environment.light.night>.6?Moon:Sun;
+ const hour=String(Math.floor(environment.hour)).padStart(2,'0')+':'+String(Math.floor(environment.hour%1*60)).padStart(2,'0');
+ return <><div className="hero-atmosphere" aria-hidden="true"><canvas ref={canvas} className="hero-atmosphere-canvas"/></div>
+  <div className="scene-controls" hidden={!visible||!now}><button type="button" className="scene-trigger" aria-label={zh?'设置':'Settings'} aria-haspopup="dialog" aria-expanded={open} onClick={()=>setOpen(true)}><Icon size={15} aria-hidden="true"/><span>{zh?phase.zh:phase.en}</span><span className="scene-clock">{hour}</span><Gear size={15} aria-hidden="true"/></button></div>
+  {open&&<Settings app="portfolio" language={language} onLanguage={next=>{if(next!==language)toggleLanguage();}} theme={theme} onTheme={setTheme} onClose={()=>setOpen(false)} description={zh?'Xi Zhang 的作品、经历与工程探索。':'Selected work, experience and engineering by Xi Zhang.'}>
+   <label><input type="checkbox" checked={reduced} onChange={event=>{const value=event.target.checked;setReduced(value);try{localStorage.setItem('portfolio-scene-motion',value?'reduced':'full');}catch{}}}/> {zh?'减少动态效果':'Reduce motion'}</label>
+  </Settings>}
+ </>;
 }

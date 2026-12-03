@@ -273,3 +273,8 @@ html:not([data-sky-dark=true]) .scene-dot{background:#35516670}
 }
 @media(max-height:690px) and (min-width:641px){.sky-hero{padding-top:104px;padding-bottom:90px}.sky-eyebrow{margin-bottom:25px}.sky-name{font-size:min(14vw,165px);margin-bottom:27px}.sky-actions{margin-top:20px}.sky-scroll{bottom:18px}}
 @media(prefers-reduced-motion:reduce){.sky-actions button{transition:none}.sky-actions button:hover{transform:none}}
+
+/* Alternate appearances tint the glass scene; its letter apertures remain intact. */
+html:not([data-theme]) .hero-atmosphere{filter:sepia(.5) brightness(.58) saturate(.7)}
+[data-theme=nature] .hero-atmosphere{filter:hue-rotate(32deg) saturate(.65) brightness(.75)}
+[data-theme=attention] .hero-atmosphere{filter:hue-rotate(310deg) saturate(.72)}

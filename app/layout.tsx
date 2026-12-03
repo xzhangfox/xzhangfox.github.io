@@ -1,3 +1,4 @@
+import {themeBootstrap} from '../flux-ui/bootstrap';
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import { JetBrains_Mono } from 'next/font/google'
@@ -34,7 +35,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" data-theme="sky" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable}`}>
+      <head><script dangerouslySetInnerHTML={{__html:themeBootstrap}} /></head>
       <body className="font-sans bg-bg text-white antialiased">
         <LanguageProvider>{children}</LanguageProvider>
       </body>

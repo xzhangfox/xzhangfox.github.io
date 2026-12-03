@@ -1,5 +1,6 @@
+import {currentEnvironment} from '../flux-ui/ambient';
 export type ScenePhase = 'predawn' | 'morning' | 'day' | 'dusk' | 'night' | 'deep'
-export type SceneWeather = 'auto' | 'clear' | 'mist' | 'drizzle' | 'storm'
+export type SceneWeather = 'auto' | 'clear' | 'mist' | 'drizzle' | 'storm' | 'snow' | 'frost'
 export type RGB = readonly [number, number, number]
 export const SCENE_PHASES: { id: ScenePhase; hour: number; en: string; zh: string }[] = [
   { id: 'predawn', hour: 5, en: 'Before dawn', zh: '凌晨' },
@@ -10,6 +11,7 @@ export const SCENE_PHASES: { id: ScenePhase; hour: number; en: string; zh: strin
   { id: 'deep', hour: 1.5, en: 'Deep night', zh: '深夜' },
 ]
 export const WEATHER_NAMES: Record<SceneWeather, { en: string; zh: string }> = {
+  snow: { en: 'Snow', zh: '下雪' }, frost: { en: 'Frost', zh: '霜冻' },
   auto: { en: 'Natural weather', zh: '自然天气' }, clear: { en: 'Clear', zh: '晴朗' },
   mist: { en: 'Mist & dew', zh: '晨雾与露水' }, drizzle: { en: 'Light rain', zh: '小雨' },
   storm: { en: 'Heavy rain', zh: '暴雨' },
@@ -21,29 +23,8 @@ export const phaseAt = (hour: number): ScenePhase => {
   const h = ((hour % 24) + 24) % 24
   return h < 4 ? 'deep' : h < 6 ? 'predawn' : h < 9 ? 'morning' : h < 17 ? 'day' : h < 20 ? 'dusk' : 'night'
 }
-const hash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
-/** A deterministic aesthetic weather cycle, not a forecast or a location lookup.
- * A six-hour block has at most one rain event; reopening never rerolls it. */
-export function rainfallAt(timestamp: number) {
-  const blockMs = 6 * 3600_000, block = Math.floor(timestamp / blockMs)
-  const chance = hash(block)
-  if (chance > .32) return 0
-  const storm = chance < .045
-  const start = (40 + hash(block + 17) * 220) * 60_000
-  const length = (storm ? 8 + hash(block + 31) * 8 : 16 + hash(block + 31) * 24) * 60_000
-  const age = timestamp - block * blockMs - start
-  if (age < 0 || age > length) return 0
-  const fade = 120_000
-  return (storm ? .92 : .24) * smooth(age / fade) * smooth((length - age) / fade)
-}
-function recentRain(timestamp: number, from: number, to: number) {
-  let sum = 0, weight = 0
-  for (let minute = from; minute <= to; minute += 3) {
-    const w = 1 - (minute - from) / (to - from + 3)
-    sum += rainfallAt(timestamp - minute * 60_000) * w; weight += w
-  }
-  return weight ? clamp(sum / weight * 4) : 0
-}
+/** Kept for earlier consumers. Automatic weather no longer invents showers. */
+export function rainfallAt(_timestamp: number) { return 0; }
 type LightKey = { h: number; night: number; brightness: number; tint: RGB; warmth: number }
 const LIGHT: LightKey[] = [
   { h: 0, night: 1, brightness: .30, tint: [23, 43, 53], warmth: 0 },
@@ -73,18 +54,18 @@ export function lightAt(hour: number) {
 }
 export interface SceneEnvironment {
   hour: number; phase: ScenePhase; weather: Exclude<SceneWeather, 'auto'>; rain: number
-  fog: number; wetness: number; preview: boolean
+  fog: number; snow: number; frost: number; wetness: number; preview: boolean
   light: ReturnType<typeof lightAt>
 }
 export function environmentAt(date: Date, previewHour: number | null = null, weather: SceneWeather = 'auto'): SceneEnvironment {
   const hour = previewHour ?? date.getHours() + date.getMinutes() / 60 + date.getSeconds() / 3600
-  const stamp = date.getTime()
-  const rain = weather === 'auto' ? rainfallAt(stamp) : weather === 'storm' ? .92 : weather === 'drizzle' ? .24 : 0
-  const dawn = smooth((hour - 3.5) / 2) * (1 - smooth((hour - 7.5) / 2))
-  const fog = weather === 'clear' ? 0 : clamp(dawn * .65 + rain * .18 + (weather === 'mist' ? .6 : 0), 0, .9)
+  const actual = weather === 'auto' ? currentEnvironment(date).weather : weather
+  const rain = actual === 'storm' ? .92 : actual === 'drizzle' ? .28 : 0
+
+  const fog = actual === 'mist' ? .8 : actual === 'frost' ? .18 : 0
   return {
-    hour, phase: phaseAt(hour), weather: rain > .5 ? 'storm' : rain > .02 ? 'drizzle' : fog > .35 ? 'mist' : 'clear',
-    rain, fog, wetness: recentRain(stamp, 0, 180), preview: previewHour !== null || weather !== 'auto', light: lightAt(hour),
+    hour, phase: phaseAt(hour), weather: actual,
+    rain, fog, snow: actual==='snow'?.8:0, frost:actual==='frost'?.85:actual==='snow'?.2:0, wetness:rain, preview: previewHour !== null || weather !== 'auto', light: lightAt(hour),
   }
 }
 /** Exponential response is frame-rate independent and leaves water after rain stops. */

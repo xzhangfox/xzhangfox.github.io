@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { paintSnow, paintFrost } from '../flux-ui/winter'
 import { approach, clamp, mix, smooth, type SceneEnvironment, type RGB } from './sceneEnvironment'
 import { createMorpho } from './morpho'
 import { createApertureField, createWetHistory, dropStats, glassDrop, stepGlassWater, type GlassDrop } from './glassPhysics'
@@ -19,7 +20,7 @@ precision highp float;
 varying vec2 vUv;
 uniform sampler2D clouds;
 uniform vec3 topColor,bottomColor,cloudColor;
-uniform float time,aspect,night,rain,sunset;
+uniform float time,aspect,night,rain,sunset,snow;
 ${noise}
 vec4 cloud(vec2 p){p.x=1.-abs(mod(p.x,2.)-1.);return texture2D(clouds,clamp(p,vec2(.001),vec2(.999)));}
 void main(){
@@ -47,6 +48,14 @@ void main(){
   float moon=exp(-length((p-vec2(.77,.76))*vec2(aspect,1.))*18.);
   sky+=vec3(.12,.16,.23)*moon*night*(1.-density)*(1.-rain);
   sky=mix(sky,vec3(.27,.33,.40)*mix(1.,.25,night),rain*.55);
+  float falling=0.;
+  for(int layer=0;layer<3;layer++){
+    float depth=float(layer)+1.;vec2 q=p*vec2(aspect,1.)*(12.+depth*9.);
+    q.y+=time*(.35+depth*.15);q.x+=sin(time*.2+q.y*.08)*.25;
+    vec2 cell=floor(q),f=fract(q)-.5;float seed=hash(cell+depth*17.);
+    falling+=(1.-smoothstep(.015,.075,length(f)))*step(.87,seed)/depth;
+  }
+  sky=mix(sky,vec3(.94,.98,1.),clamp(falling*snow,0.,.85));
   gl_FragColor=vec4(sky,1.);
 }`
 const blurFragment = `
@@ -93,6 +102,7 @@ void main(){
 const glassFragment = `
 precision highp float;
 varying vec2 vUv;
+uniform float frostAmount;
 uniform sampler2D clearSky,softSky,letters,windowField,water,traces;
 uniform vec2 resolution;
 uniform vec3 milk;
@@ -126,6 +136,9 @@ vec3 pane(vec2 p){
  // Frost scatters less for things pressed close to it, so a resting butterfly reads a little clearer.
  float opacity=.77+fog*(.06+breath*.07)-trail*(.035+fog*.13)-shade.a*(1.-mDepth)*.2;
  vec3 frost=mix(blur,milk,opacity);
+ float glassEdge=min(min(p.x,1.-p.x),min(p.y,1.-p.y));
+ float crystal=(1.-smoothstep(0.,.19,glassEdge))*(.28+.72*pow(abs(sin((p.x+p.y)*113.+noise2(p*24.)*8.)),14.));
+ frost=mix(frost,vec3(.84,.94,1.),frostAmount*crystal*.8);
  frost+=(hash(p*resolution)-.5)*.012*(1.-night*.45);
  vec3 view=texture2D(clearSky,p).rgb;
  view=view*(1.-wings.a)+wings.rgb;
@@ -209,9 +222,9 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
   let morphoVersion=0
   const target=()=>new THREE.WebGLRenderTarget(1,1,{depthBuffer:false,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter})
   const skyTarget=target(),blurA=target(),blurB=target(),waterTarget=target()
-  const skyUniforms={clouds:{value:cloudTexture},topColor:{value:new THREE.Vector3()},bottomColor:{value:new THREE.Vector3()},cloudColor:{value:new THREE.Vector3()},time:{value:0},aspect:{value:1},night:{value:0},rain:{value:0},sunset:{value:0}}
+  const skyUniforms={clouds:{value:cloudTexture},topColor:{value:new THREE.Vector3()},bottomColor:{value:new THREE.Vector3()},cloudColor:{value:new THREE.Vector3()},time:{value:0},aspect:{value:1},night:{value:0},rain:{value:0},sunset:{value:0},snow:{value:0}}
   const blurUniforms={source:{value:skyTarget.texture},stepSize:{value:new THREE.Vector2()}}
-  const glassUniforms={clearSky:{value:skyTarget.texture},softSky:{value:blurB.texture},letters:{value:letterTexture},windowField:{value:fieldTexture},water:{value:waterTarget.texture},traces:{value:traceTexture},resolution:{value:new THREE.Vector2()},milk:{value:new THREE.Vector3()},fog:{value:0},night:{value:0},scrollOffset:{value:0},insetDepth:{value:5},morpho:{value:morphoTexture},mCenter:{value:new THREE.Vector2()},mAxis:{value:new THREE.Vector2(0,1)},mSize:{value:1},mOpen:{value:1},mDepth:{value:.5},mShow:{value:0},mGlow:{value:1}}
+  const glassUniforms={clearSky:{value:skyTarget.texture},softSky:{value:blurB.texture},letters:{value:letterTexture},windowField:{value:fieldTexture},water:{value:waterTarget.texture},traces:{value:traceTexture},resolution:{value:new THREE.Vector2()},milk:{value:new THREE.Vector3()},fog:{value:0},frostAmount:{value:0},night:{value:0},scrollOffset:{value:0},insetDepth:{value:5},morpho:{value:morphoTexture},mCenter:{value:new THREE.Vector2()},mAxis:{value:new THREE.Vector2(0,1)},mSize:{value:1},mOpen:{value:1},mDepth:{value:.5},mShow:{value:0},mGlow:{value:1}}
   const skyMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:skyFragment,uniforms:skyUniforms,depthTest:false,depthWrite:false})
   const blurMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:blurFragment,uniforms:blurUniforms,depthTest:false,depthWrite:false})
   const glassMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:glassFragment,uniforms:glassUniforms,depthTest:false,depthWrite:false})
@@ -338,6 +351,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
     c.drawImage(fallbackSky,0,0,fallbackCut.width,fallbackCut.height);c.globalCompositeOperation='destination-in';c.drawImage(mask,0,0)
     c.save();c.globalCompositeOperation='source-atop';c.shadowColor='#172c3f55';c.shadowBlur=4*dpr;c.shadowOffsetX=1.2*dpr;c.shadowOffsetY=2.5*dpr;c.drawImage(fallbackInverse,0,0);c.restore()
     fallback.drawImage(fallbackCut,0,-window.scrollY,width,height)
+    paintSnow(fallback,width,height,quiet?0:elapsed,env.snow);paintFrost(fallback,width,height,env.frost)
     for(const d of drops){
       const y=d.y-window.scrollY;if(d.mode==='cavity'&&field.sample(d.x,d.y)<0)continue
       fallback.save();fallback.beginPath();fallback.ellipse(d.x,y,d.r,d.r*(d.mode==='rim'?1.35:1.12),0,0,Math.PI*2);fallback.clip()
@@ -355,8 +369,8 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
       if(root.style.getPropertyValue(key)!==color)root.style.setProperty(key,color)
     }
     skyUniforms.topColor.value.set(...colors.top);skyUniforms.bottomColor.value.set(...colors.bottom);skyUniforms.cloudColor.value.set(...colors.cloud)
-    skyUniforms.time.value=quiet?0:elapsed;skyUniforms.aspect.value=width/height;skyUniforms.night.value=night;skyUniforms.rain.value=rain
-    glassUniforms.milk.value.set(...colors.milk);glassUniforms.fog.value=fog;glassUniforms.night.value=night;glassUniforms.scrollOffset.value=window.scrollY/height
+    skyUniforms.time.value=quiet?0:elapsed;skyUniforms.aspect.value=width/height;skyUniforms.night.value=night;skyUniforms.rain.value=rain;skyUniforms.snow.value=env.snow
+    glassUniforms.milk.value.set(...colors.milk);glassUniforms.fog.value=fog;glassUniforms.frostAmount.value=env.frost;glassUniforms.night.value=night;glassUniforms.scrollOffset.value=window.scrollY/height
     dropMaterial.uniforms.scrollOffset.value=window.scrollY/height
     const pose=quiet?null:morpho.pose()
     glassUniforms.mShow.value=pose?1:0

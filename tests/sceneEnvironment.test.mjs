@@ -3,7 +3,10 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import ts from 'typescript'
 const source = fs.readFileSync(new URL('../lib/sceneEnvironment.ts', import.meta.url), 'utf8')
-const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
+const ambient = fs.readFileSync(new URL('../flux-ui/ambient.ts', import.meta.url), 'utf8')
+const ambientJS = ts.transpileModule(ambient, {compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText
+const ambientURL = 'data:text/javascript;base64,'+Buffer.from(ambientJS).toString('base64')
+const js = ts.transpileModule(source.replace("'../flux-ui/ambient'",JSON.stringify(ambientURL)), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
 const { phaseAt, lightAt, rainfallAt, environmentAt, approach, sunsetAt } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
 
 test('all six phases wrap correctly at midnight without a lighting jump', () => {
@@ -16,32 +19,27 @@ test('all six phases wrap correctly at midnight without a lighting jump', () => 
   }
 })
 
-test('weather is deterministic, bounded, and does not reroll on refresh', () => {
+test('automatic weather never invents rain when no local observation is available', () => {
   const date = new Date('2026-10-29T12:00:00Z')
   assert.deepEqual(environmentAt(date), environmentAt(new Date(date.getTime())))
-  let clear=0, wet=0, storms=0
   for(let minute=0;minute<30*24*60;minute+=3){
     const rain=rainfallAt(date.getTime()+minute*60000)
-    assert.ok(Number.isFinite(rain)&&rain>=0&&rain<=1)
-    if(rain===0)clear++;else wet++
-    if(rain>.5)storms++
+    assert.equal(rain,0)
   }
-  assert.ok(clear>wet*8,'clear skies dominate')
-  assert.ok(wet>0 && storms>0,'both light and heavy rain occur')
-  assert.ok(storms<wet/2,'heavy rain is less common')
+  assert.equal(environmentAt(date).rain,0)
+  assert.equal(environmentAt(date).fog,0)
 })
 
-test('glass stays wet after rain stops', () => {
-  let peak
-  for(let minute=0;minute<80*24*60;minute+=2){
-    const stamp=Date.UTC(2026,0,1)+minute*60000
-    if(rainfallAt(stamp)>.85){peak=stamp;break}
-  }
-  assert.ok(peak)
-  const stopped=environmentAt(new Date(peak+45*60000))
-  assert.equal(stopped.rain,0)
-  assert.ok(stopped.wetness>0,'glass stays wet after rain')
-  assert.equal(environmentAt(new Date(peak+6*3600000),null,'clear').rain,0)
+test('explicit weather previews provide distinct rain, fog, snow and frost effects', () => {
+  const date=new Date('2026-12-03T12:00:00Z')
+  assert.ok(environmentAt(date,12,'storm').rain>.8)
+  assert.ok(environmentAt(date,12,'drizzle').rain>0)
+  assert.ok(environmentAt(date,12,'mist').fog>.5)
+  const snow=environmentAt(date,12,'snow'),frost=environmentAt(date,12,'frost')
+  assert.ok(snow.snow>0&&snow.rain===0)
+  assert.ok(frost.frost>.5&&frost.snow===0&&frost.rain===0)
+  const clear=environmentAt(date,12,'clear')
+  assert.deepEqual([clear.rain,clear.fog,clear.snow,clear.frost],[0,0,0,0])
 })
 
 test('preview changes the lighting without changing local time or persisting a fake forecast', () => {
