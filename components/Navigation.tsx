@@ -43,7 +43,7 @@ export default function Navigation() {
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         {/* Logo */}
         <button
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={() => scrollToSection('[data-home-hero]')}
           className="flex items-center gap-2.5 group"
         >
           <div className="w-8 h-8 rounded-lg border border-gold/40 flex items-center justify-center bg-gold/5 group-hover:bg-gold/10 transition-colors">
@@ -94,6 +94,7 @@ export default function Navigation() {
             className="md:hidden flex flex-col gap-1.5 p-2"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
+            aria-expanded={menuOpen}
           >
             <span className={`w-5 h-px bg-gold transition-all duration-300 ${menuOpen ? 'rotate-45 translate-y-2' : ''}`} />
             <span className={`w-5 h-px bg-gold/60 transition-all duration-300 ${menuOpen ? 'opacity-0' : ''}`} />

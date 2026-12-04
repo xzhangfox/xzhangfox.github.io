@@ -18,7 +18,7 @@ export default function Education() {
         </FadeIn>
 
         <FadeIn delay={0.1}>
-          <h2 className="text-3xl md:text-4xl font-bold mb-12">
+          <h2 className="cinema-chapter text-3xl md:text-4xl font-bold mb-12">
             {t.education.headingPre} <span className="gold-gradient">{t.education.headingGold}</span>
           </h2>
         </FadeIn>

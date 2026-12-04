@@ -32,8 +32,8 @@ export function SkySettings({ language = 'en', active = true, onActivate }: { la
   </details>;
 }
 type Props = { app: string; onClose: () => void; language?: Language; onLanguage?: (language: Language) => void;
-  theme: string; onTheme: (theme: Theme) => void; children?: ReactNode; admin?: ReactNode; about?: ReactNode; description?: string };
-export function Settings({ app, onClose, language, onLanguage, theme, onTheme, children, admin, about, description }: Props) {
+  theme: string; onTheme: (theme: Theme) => void; children?: ReactNode; admin?: ReactNode; about?: ReactNode; description?: string; presentation?: ReactNode; hideAppearance?: boolean };
+export function Settings({ app, onClose, language, onLanguage, theme, onTheme, children, admin, about, description, presentation, hideAppearance }: Props) {
   const prefs = useSyncExternalStore(subscribe, getPreferences, getServerPreferences), lang = language ?? prefs.language, zh = lang === 'zh';
   const entry = APPS.find(a => a[0] === app) || APPS[0];
   const dialog = useRef<HTMLDialogElement>(null), [mounted,setMounted] = useState(false), [shareStatus,setShareStatus] = useState('');
@@ -61,12 +61,13 @@ export function Settings({ app, onClose, language, onLanguage, theme, onTheme, c
     <header className="fx-settings-header"><div><p className="fx-kicker">{entry[1]}</p><h2 id="fx-settings-title">{zh ? '设置' : 'Settings'}</h2></div><button type="button" className="fx-close" aria-label={zh ? '关闭设置' : 'Close settings'} onClick={onClose}>×</button></header>
     <div className="fx-settings-body">
       <section><h3>{zh ? '语言' : 'Language'}</h3><div className="fx-language">{([['en','English'],['zh','简体中文']] as const).map(([id,label]) => <button key={id} type="button" lang={id} aria-pressed={lang === id} onClick={() => {savePreferences({language:id});onLanguage?.(id);}}>{label}</button>)}</div></section>
-      <section><h3>{zh ? '外观' : 'Appearance'}</h3><div className="fx-themes">{THEMES.map(t => <button key={t.id} type="button" data-theme-option={t.id} aria-pressed={theme === t.id} onClick={() => onTheme(t.id)}><span className={`fx-theme-preview fx-preview-${t.id}`} aria-hidden="true"/><span>{t.name}</span>{t.id === 'sky' && <small>{zh ? '默认 · 随时间与天气变化' : 'Default · time & weather'}</small>}</button>)}</div><SkySettings language={lang} active={theme==='sky'} onActivate={()=>onTheme('sky')}/></section>
+      {presentation}
+      {!hideAppearance && <section><h3>{zh ? '外观' : 'Appearance'}</h3><div className="fx-themes">{THEMES.map(t => <button key={t.id} type="button" data-theme-option={t.id} aria-pressed={theme === t.id} onClick={() => onTheme(t.id)}><span className={`fx-theme-preview fx-preview-${t.id}`} aria-hidden="true"/><span>{t.name}</span>{t.id === 'sky' && <small>{zh ? '默认 · 随时间与天气变化' : 'Default · time & weather'}</small>}</button>)}</div><SkySettings language={lang} active={theme==='sky'} onActivate={()=>onTheme('sky')}/></section>}
       {children && <details className="fx-app-options"><summary>{zh ? '应用选项' : 'App options'}</summary><div className="fx-extra">{children}</div></details>}
       <section><h3>{zh ? '分享 Flux' : 'Share Flux'}</h3><button type="button" className="fx-share" onClick={() => void share()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="6" cy="12" r="2.3"/><circle cx="17.5" cy="6" r="2.3"/><circle cx="17.5" cy="18" r="2.3"/><path d="m8 11 7.5-4M8 13l7.5 4"/></svg><span><b>{zh ? '分享 ' : 'Share '}{entry[1]}</b><small>{entry[2].replace('https://','').replace(/\/$/,'')}</small></span></button><p className="fx-note" role="status">{shareStatus}</p></section>
       <details className="fx-other-apps"><summary>{zh ? '其他应用' : 'Other apps'}</summary><div className="fx-app-grid">{APPS.filter(a => a[0] !== app).map(a => <a key={a[0]} href={a[2]} target="_blank" rel="noopener noreferrer"><span className="fx-app-mark" aria-hidden="true">{a[1].replace('Flux ','').slice(0,1)}</span><span>{a[1]}</span><span aria-hidden="true">↗</span></a>)}</div></details>
       {admin && <section className="fx-administration"><h3>{zh ? '管理' : 'Administration'}</h3>{admin}</section>}
-      <details className="fx-about"><summary>{zh ? '关于' : 'About'}</summary><div className="fx-extra"><p>{entry[1]} · Flux</p>{description && <p className="fx-note">{description}</p>}<p className="fx-note">{zh ? '天空跟随设备时间；天气基于大致网络位置。偏好仅保存在当前设备。' : 'The sky follows device time; weather uses an approximate network location. Preferences stay on this device.'}</p><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">{zh ? '天气数据：Open-Meteo' : 'Weather data: Open-Meteo'} ↗</a>{about}</div></details>
+      <details className="fx-about"><summary>{zh ? '关于' : 'About'}</summary><div className="fx-extra"><p>{entry[1]} · Flux</p>{description && <p className="fx-note">{description}</p>}{!hideAppearance && <><p className="fx-note">{zh ? '天空跟随设备时间；天气基于大致网络位置。偏好仅保存在当前设备。' : 'The sky follows device time; weather uses an approximate network location. Preferences stay on this device.'}</p><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">{zh ? '天气数据：Open-Meteo' : 'Weather data: Open-Meteo'} ↗</a></>}{about}</div></details>
     </div>
   </dialog>, document.body);
 }

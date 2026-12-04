@@ -8,6 +8,7 @@ import {useStoredTheme} from '../flux-ui/ThemeContext';
 import {getPreferences,getServerPreferences,getObservation,getServerObservation,subscribe,startWeatherService,currentEnvironment} from '../flux-ui/ambient';
 import {environmentAt,SCENE_PHASES} from '@/lib/sceneEnvironment';
 import type {SceneController} from '@/lib/renderHeroScene';
+import PresentationPicker from './PresentationPicker';
 
 export default function HeroAtmosphere(){
  const {language,toggleLanguage}=useLanguage(),zh=language==='zh',{theme,setTheme}=useStoredTheme();
@@ -42,7 +43,7 @@ export default function HeroAtmosphere(){
  const hour=String(Math.floor(environment.hour)).padStart(2,'0')+':'+String(Math.floor(environment.hour%1*60)).padStart(2,'0');
  return <><div className="hero-atmosphere" aria-hidden="true"><canvas ref={canvas} className="hero-atmosphere-canvas"/></div>
   <div className="scene-controls" hidden={!visible||!now}><button type="button" className="scene-trigger" aria-label={zh?'设置':'Settings'} aria-haspopup="dialog" aria-expanded={open} onClick={()=>setOpen(true)}><Icon size={15} aria-hidden="true"/><span>{zh?phase.zh:phase.en}</span><span className="scene-clock">{hour}</span><Gear size={15} aria-hidden="true"/></button></div>
-  {open&&<Settings app="portfolio" language={language} onLanguage={next=>{if(next!==language)toggleLanguage();}} theme={theme} onTheme={setTheme} onClose={()=>setOpen(false)} description={zh?'Xi Zhang 的作品、经历与工程探索。':'Selected work, experience and engineering by Xi Zhang.'}>
+  {open&&<Settings app="portfolio" presentation={<PresentationPicker/>} language={language} onLanguage={next=>{if(next!==language)toggleLanguage();}} theme={theme} onTheme={setTheme} onClose={()=>setOpen(false)} description={zh?'Xi Zhang 的作品、经历与工程探索。':'Selected work, experience and engineering by Xi Zhang.'}>
    <label><input type="checkbox" checked={reduced} onChange={event=>{const value=event.target.checked;setReduced(value);try{localStorage.setItem('portfolio-scene-motion',value?'reduced':'full');}catch{}}}/> {zh?'减少动态效果':'Reduce motion'}</label>
   </Settings>}
  </>;

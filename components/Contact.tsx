@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import FadeIn from './FadeIn'
 import { personalInfo } from '@/lib/data'
 import { useLanguage } from '@/lib/i18n'
+import { usePresentation } from '@/lib/presentation'
+import CinemaCredits from './CinemaCredits'
 
 interface DayData {
   date: string
@@ -253,6 +255,7 @@ const socials = [
 
 export default function Contact() {
   const { t } = useLanguage()
+  const { presentation } = usePresentation()
   const [copied, setCopied] = useState(false)
   const [showChart, setShowChart] = useState(false)
   const visits = useVisitCount()
@@ -338,17 +341,17 @@ export default function Contact() {
       <FadeIn delay={0.5}>
         <div className="mt-24 max-w-6xl mx-auto border-t border-white/5 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <span className="text-white/20 text-xs font-mono">
-            © 2026 Xi Zhang · {t.contact.builtWith} ·{' '}
+            © 2026 Xi Zhang · {t.contact.builtWith}
             {/* Required attribution (CC BY 4.0) for the planet textures in the
                 Projects galaxy — kept here rather than over the canvas. */}
-            <a
+            {presentation === 'galaxy' && <>{' · '}<a
               href="https://www.solarsystemscope.com/textures/"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-gold/50 transition-colors duration-200"
             >
               Planet textures © Solar System Scope, CC BY 4.0
-            </a>
+            </a></>}
             {visits !== null && (
               <>
                 {' · '}
@@ -380,6 +383,7 @@ export default function Contact() {
             </a>
           </div>
         </div>
+        <CinemaCredits />
       </FadeIn>
 
       {/* Visit chart modal */}

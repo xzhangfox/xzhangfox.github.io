@@ -7,6 +7,8 @@ import SolarSystemGallery, { type SolarSystemGalleryHandle, type PlanetSite, typ
 import ProjectPreviewModal, { type PreviewProject } from './ProjectPreviewModal'
 import { projects } from '@/lib/data'
 import { useLanguage } from '@/lib/i18n'
+import { usePresentation } from '@/lib/presentation'
+import { Store } from 'lucide-react'
 
 // Saturn hosts Flux Nutrition, Flux Career and Flux Trends; the Moon hosts Flux Path and Flux
 // Glow on its own orbit around Earth; Venus hosts Flux Finance, the AI
@@ -184,6 +186,16 @@ const PLANETS: PlanetSite[] = [
     }),
   },
 ]
+
+const GROCERY_INDEX: Record<string, number> = { mercury: 0, venus: 1, earth: 2, mars: 3, jupiter: 4, saturn: 5, moon: 6, uranus: 7, neptune: 8 }
+// Keep the original grouping and camera/orbit model. Only the art changes.
+const GROCERY_PLANETS: PlanetSite[] = PLANETS.map(site => ({
+  ...site, grocery: true, groceryIndex: GROCERY_INDEX[site.id],
+  radius: site.id === 'moon' ? 1.25 : site.id === 'sun' ? site.radius : Math.max(1.6, site.radius),
+  orbitRadius: site.id === 'moon' ? 5.5 : site.orbitRadius,
+  hasRing: false, ringTextureUrl: undefined, cloudTextureUrl: undefined,
+  auraColor: undefined, starRingCount: 0,
+}))
 
 // Badge border/glow per planet, matched to that planet's own aura color
 // (see PLANETS above) instead of a flat gold — the overview badges and the
@@ -671,7 +683,19 @@ function GalaxyIcon() {
 const WORMHOLE_MS = 1600
 
 export default function Projects() {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
+  const { presentation, hydrated } = usePresentation()
+  const cinema = presentation === 'cinema', zh = language === 'zh'
+  const display = cinema ? {
+    ...t.projects,
+    headingPre: zh ? '项目' : 'The', headingGold: zh ? '杂货店' : 'General Store', headingPost: '',
+    subDesc: zh ? '挑一件商品，打开其中的项目。熟悉的轨道，装满了我打造的产品。' : 'Pick a little something. Each product holds a collection of things I’ve built.',
+    liveBadgeOverview: zh ? '挑选商品 · 探索项目' : 'Pick a product · discover a project',
+    liveBadgeEntered: zh ? '选择购物袋、小票或购物车' : 'Choose a bag, receipt or cart',
+    galleryView: zh ? '浏览所有项目' : 'Browse all projects', backToGalaxy: zh ? '返回杂货店' : 'Back to the store',
+    hudLabel: zh ? '查看项目' : 'Take a closer look',
+  } : t.projects
+  const productLabels: Record<string, string> = cinema ? { saturn: zh ? '牛奶' : 'Milk', moon: zh ? '咖啡' : 'Coffee', venus: zh ? '可乐' : 'Cola', earth: zh ? '爆米花' : 'Popcorn' } : PLANET_LABELS
   const items: PreviewProject[] = projects.map((p, i) => ({ ...p, ...t.projects.items[i] }))
   const projectsByPlanet: Record<string, PreviewProject[]> = {
     saturn: SATURN_PROJECT_IDS.map((id) => items.find((p) => p.id === id)!),
@@ -708,6 +732,12 @@ export default function Projects() {
   const reduceMotion = useReducedMotion()
   const timers = useRef<number[]>([])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  useEffect(() => {
+    timers.current.forEach(clearTimeout); timers.current = []
+    setActivePlanetId(null); setActiveIndex(null); setOpenId(null); setHoverInfo(null)
+    setGallery('off'); setShowCards(false); setSpread(false); setWormholeOn(false)
+    setVoidOn(false); setHud(null); setStars(false); setStarWarp(false)
+  }, [presentation])
   const after = (ms: number, fn: () => void) => {
     timers.current.push(window.setTimeout(fn, reduceMotion ? Math.min(ms, 200) : ms))
   }
@@ -722,6 +752,10 @@ export default function Projects() {
   // sky, and the cards spread out across it.
   const openGallery = () => {
     if (gallery !== 'off') return
+    if (cinema) {
+      galleryRef.current?.setWarp(true); setGallery('on'); setShowCards(true); setSpread(true)
+      return
+    }
     setGallery('out')
     galleryRef.current?.setWarp(true)
     // Let the galaxy visibly fall away first; only then does it go dark.
@@ -746,6 +780,10 @@ export default function Projects() {
   // portal carries you home and the galaxy fades up as the camera flies in.
   const closeGallery = () => {
     if (gallery !== 'on') return
+    if (cinema) {
+      setGallery('off'); setShowCards(false); setSpread(false); galleryRef.current?.setWarp(false)
+      return
+    }
     setGallery('in')
     setSpread(false)
     setStarWarp(true)
@@ -889,23 +927,23 @@ export default function Projects() {
       <div className="max-w-6xl mx-auto px-6">
         <FadeIn>
           <div className="section-divider">
-            <span className="section-label">{t.projects.sectionLabel}</span>
+            <span className="section-label">{display.sectionLabel}</span>
           </div>
         </FadeIn>
 
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-4">
+        <div className="cinema-chapter flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-4">
           <FadeIn delay={0.1}>
             <h2 className="text-3xl md:text-4xl font-bold">
-              {t.projects.headingPre} <span className="gold-gradient">{t.projects.headingGold}</span>{t.projects.headingPost}
+              {display.headingPre} <span className="gold-gradient">{display.headingGold}</span>{display.headingPost}
             </h2>
-            <p className="text-white/40 text-sm mt-2 max-w-md leading-relaxed">{t.projects.subDesc}</p>
+            <p className="text-white/40 text-sm mt-2 max-w-md leading-relaxed">{display.subDesc}</p>
           </FadeIn>
 
           <FadeIn delay={0.2}>
             <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-card border border-gold/15">
               <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
               <span className="text-white/40 text-xs font-mono">
-                {gallery !== 'off' ? t.projects.liveBadgeGallery : activePlanetId === null ? t.projects.liveBadgeOverview : t.projects.liveBadgeEntered}
+                {gallery !== 'off' ? display.liveBadgeGallery : activePlanetId === null ? display.liveBadgeOverview : display.liveBadgeEntered}
               </span>
             </div>
           </FadeIn>
@@ -925,16 +963,16 @@ export default function Projects() {
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-bg to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-t from-bg to-transparent" />
 
-        <SolarSystemGallery
+        {hydrated && <SolarSystemGallery
           ref={galleryRef}
-          planets={PLANETS}
+          planets={cinema ? GROCERY_PLANETS : PLANETS}
           borderRadius={0.04}
           aspect={16 / 9}
           onItemClick={handleItemClick}
           onActiveIndexChange={setActiveIndex}
           onActivePlanetChange={setActivePlanetId}
           onHoverChange={setHoverInfo}
-        />
+        />}
 
         {/* Top-left: in the overview, a badge per content planet (an
             alternate entry point to clicking the tiny 3D mesh); once
@@ -963,7 +1001,12 @@ export default function Projects() {
                   className="flex items-center gap-3 sm:gap-3.5"
                   style={{ opacity: gallery === 'off' ? 1 : 0, visibility: gallery === 'off' ? 'visible' : 'hidden', transition: 'opacity 0.5s, visibility 0.5s' }}
                 >
-                  {CONTENT_PLANET_IDS.map((id) => (
+                  {CONTENT_PLANET_IDS.map((id) => cinema ? (
+                    <button key={id} type="button" className="grocery-badge" data-grocery={id} title={projectsByPlanet[id].map(project => project.title).join(' · ')} aria-label={`${zh ? '探索' : 'Explore'} ${productLabels[id]}: ${projectsByPlanet[id].map(project => project.title).join(', ')}`} onClick={() => galleryRef.current?.enterPlanet(id)}>
+                      <span className="grocery-sprite" aria-hidden="true" style={{ backgroundPosition: `${(GROCERY_INDEX[id] % 4) * 100 / 3}% ${Math.floor(GROCERY_INDEX[id] / 4) * 50}%` }} />
+                      <span className="grocery-word">{productLabels[id]}</span>
+                    </button>
+                  ) : (
                     <PlanetBadge
                       key={id}
                       textureUrl={PLANET_TEXTURES[id]}
@@ -989,8 +1032,8 @@ export default function Projects() {
                 <button
                   type="button"
                   onClick={() => galleryRef.current?.leavePlanet()}
-                  aria-label="Back to solar system"
-                  title="Back to solar system"
+                  aria-label={cinema ? (zh ? '返回杂货店' : 'Back to the store') : 'Back to solar system'}
+                  title={cinema ? (zh ? '返回杂货店' : 'Back to the store') : 'Back to solar system'}
                   className="pointer-events-auto flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/30 text-white/50 backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:border-gold/40 hover:text-gold active:scale-95 sm:h-7 sm:w-7"
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
@@ -1029,8 +1072,8 @@ export default function Projects() {
             type="button"
             onClick={gallery === 'off' ? openGallery : closeGallery}
             disabled={gallery === 'out' || gallery === 'in'}
-            aria-label={gallery === 'off' ? t.projects.galleryView : t.projects.backToGalaxy}
-            title={gallery === 'off' ? t.projects.galleryView : t.projects.backToGalaxy}
+            aria-label={gallery === 'off' ? display.galleryView : display.backToGalaxy}
+            title={gallery === 'off' ? display.galleryView : display.backToGalaxy}
             className="pointer-events-auto flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.04] text-white/70 backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:border-white/45 hover:text-white active:scale-95 disabled:cursor-default sm:h-7 sm:w-7"
           >
             <AnimatePresence mode="wait" initial={false}>
@@ -1042,7 +1085,7 @@ export default function Projects() {
                 transition={{ duration: 0.25 }}
                 className="flex"
               >
-                {gallery === 'off' || gallery === 'out' ? <GridIcon /> : <GalaxyIcon />}
+                {gallery === 'off' || gallery === 'out' ? <GridIcon /> : cinema ? <Store size={14} aria-hidden="true" /> : <GalaxyIcon />}
               </motion.span>
             </AnimatePresence>
           </button>
@@ -1134,7 +1177,7 @@ export default function Projects() {
                       <div className="flex items-center gap-1.5">
                         <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full" style={{ background: project.color }} />
                         <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-white/40 sm:text-[9px]">
-                          {PLANET_LABELS[PROJECT_PLANET_ID[project.id]] ?? ''}
+                          {productLabels[PROJECT_PLANET_ID[project.id]] ?? ''}
                         </span>
                       </div>
                       <p className="mt-1 text-xs font-semibold leading-tight text-white/90 sm:text-sm">{project.title}</p>
@@ -1173,7 +1216,7 @@ export default function Projects() {
                 <div className="flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full animate-pulse" style={{ background: activeProject.color }} />
                   <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-white/40 sm:text-[9px]">
-                    {t.projects.hudLabel}
+                    {display.hudLabel}
                   </span>
                 </div>
                 <p className="mt-1 text-xs font-semibold leading-tight text-white/90 sm:text-sm">{activeProject.title}</p>
@@ -1235,14 +1278,15 @@ export default function Projects() {
 
       <div className="max-w-6xl mx-auto px-6 mt-8 text-center">
         <FadeIn>
-          <p className="section-label text-white/25">{t.projects.moreSoonTitle}</p>
-          <p className="mt-1 text-xs text-white/20 max-w-xs mx-auto leading-relaxed">{t.projects.moreSoonDesc}</p>
+          <p className="section-label text-white/25">{display.moreSoonTitle}</p>
+          <p className="mt-1 text-xs text-white/20 max-w-xs mx-auto leading-relaxed">{display.moreSoonDesc}</p>
         </FadeIn>
       </div>
 
       <AnimatePresence>
         {openProject && (
           <ProjectPreviewModal
+            key={openProject.id}
             project={openProject}
             planetColor={PLANET_COLORS[PROJECT_PLANET_ID[openProject.id]] ?? openProject.color}
             originRect={openOriginRect}

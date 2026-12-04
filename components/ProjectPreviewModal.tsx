@@ -1,10 +1,11 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useIsPresent } from 'framer-motion'
 import type { GalleryShot } from '@/lib/data'
 import type { ScreenRect } from './SolarSystemGallery'
 import { useLanguage } from '@/lib/i18n'
+import { usePresentation } from '@/lib/presentation'
 
 export interface PreviewProject {
   id: string
@@ -47,7 +48,9 @@ export default function ProjectPreviewModal({
   restWidth?: number
   onClose: () => void
 }) {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
+  const { presentation } = usePresentation()
+  const detailColor = presentation === 'cinema' ? '#93432d' : project.color
   const [index, setIndex] = useState(0)
   const shots = project.gallery
   const shot = shots[index]
@@ -72,7 +75,11 @@ export default function ProjectPreviewModal({
   // on its own once mounted with `initial={false}`.
   const imgWrapRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
   const [expanded, setExpanded] = useState(!originRect)
+  const isPresent = useIsPresent()
+  const presentRef = useRef(isPresent)
+  presentRef.current = isPresent
   const identityFlip = { x: 0, y: 0, scaleX: 1, scaleY: 1 }
   const [flip, setFlip] = useState(identityFlip)
   const [cardFlip, setCardFlip] = useState(identityFlip)
@@ -110,18 +117,38 @@ export default function ProjectPreviewModal({
     setFlip(deltaFrom(imgEl.getBoundingClientRect()))
     setCardFlip(deltaFrom(cardEl.getBoundingClientRect()))
     requestAnimationFrame(() => {
+      if (!presentRef.current) return
       requestAnimationFrame(() => {
+        if (!presentRef.current) return
         setFlip(identityFlip)
         setCardFlip(identityFlip)
-        setTimeout(() => setExpanded(true), 570)
+        // A late reveal during exit registers new Motion children that can
+        // keep an already-invisible dialog mounted indefinitely.
+        setTimeout(() => { if (presentRef.current) setExpanded(true) }, 570)
       })
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    dialogRef.current?.focus({ preventScroll: true })
+    return () => { document.body.style.overflow = overflow; if (opener?.isConnected) opener.focus({ preventScroll: true }) }
+  }, [])
+  useEffect(() => {
+    if (expanded) cardRef.current?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true })
+  }, [expanded])
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
+      if (e.key === 'Tab') {
+        const controls = [...(cardRef.current?.querySelectorAll<HTMLElement>('button,a[href],[tabindex="0"]') || [])].filter(el => el.getClientRects().length && !el.matches(':disabled'))
+        if (!expanded || !controls.length) { e.preventDefault(); dialogRef.current?.focus() }
+        else if (e.shiftKey && (document.activeElement === controls[0] || document.activeElement === dialogRef.current)) { e.preventDefault(); controls[controls.length - 1].focus() }
+        else if (!e.shiftKey && document.activeElement === controls[controls.length - 1]) { e.preventDefault(); controls[0].focus() }
+      }
       if (!expanded) return
       if (e.key === 'ArrowRight') setIndex((i) => (i + 1) % shots.length)
       if (e.key === 'ArrowLeft') setIndex((i) => (i - 1 + shots.length) % shots.length)
@@ -132,14 +159,19 @@ export default function ProjectPreviewModal({
 
   return (
     <motion.div
-      className="fixed inset-0 z-[200] flex items-center justify-center px-4 py-8"
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={project.title}
+      tabIndex={-1}
+      className="project-preview fixed inset-0 z-[200] flex items-center justify-center px-4 py-8"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
       onClick={expanded ? onClose : undefined}
     >
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+      <div className="project-backdrop absolute inset-0 bg-black/70 backdrop-blur-sm" />
 
       <motion.div
         ref={cardRef}
@@ -195,7 +227,7 @@ export default function ProjectPreviewModal({
           onClick={onClose}
           className="absolute right-4 top-4 z-10 flex h-7 w-7 items-center justify-center text-base text-white/40 transition-opacity duration-300 hover:text-white/80"
           style={{ opacity: expanded ? 1 : 0, pointerEvents: expanded ? 'auto' : 'none' }}
-          aria-label="Close"
+          aria-label={language === 'zh' ? '关闭' : 'Close'}
         >
           ✕
         </button>
@@ -206,7 +238,7 @@ export default function ProjectPreviewModal({
           <div className="mb-4 pr-8 transition-opacity duration-300" style={{ opacity: expanded ? 1 : 0 }}>
             <div className="mb-0.5 flex items-center gap-2">
               <span className="h-px w-4" style={{ background: project.color }} />
-              <span className="section-label text-[10px]" style={{ color: project.color }}>
+              <span className="section-label text-[10px]" style={{ color: detailColor }}>
                 {project.subtitle}
               </span>
             </div>
@@ -277,7 +309,7 @@ export default function ProjectPreviewModal({
 
             {expanded && shot.caption && (
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 py-3">
-                <p className="text-xs text-white/70">{shot.caption}</p>
+                <p className="project-image-caption text-xs text-white/70">{shot.caption}</p>
               </div>
             )}
           </motion.div>
@@ -328,9 +360,9 @@ export default function ProjectPreviewModal({
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-all duration-200"
-                    style={{ borderColor: `${project.color}40`, color: project.color }}
+                    style={{ borderColor: `${detailColor}60`, color: detailColor }}
                   >
-                    Visit Live Site
+                    {language === 'zh' ? '查看在线项目' : 'Visit Live Site'}
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                       <path d="M2.5 9.5L9.5 2.5M9.5 2.5H4.5M9.5 2.5V7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>

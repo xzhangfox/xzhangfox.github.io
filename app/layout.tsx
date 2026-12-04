@@ -3,7 +3,9 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import { JetBrains_Mono } from 'next/font/google'
 import { LanguageProvider } from '@/lib/i18n'
+import { PresentationProvider } from '@/lib/presentation'
 import './globals.css'
+import './cinema.css'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -36,9 +38,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" data-theme="sky" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <head><link rel="preload" as="image" href="/scene/glass-clouds-v1.webp" /><script dangerouslySetInnerHTML={{__html:themeBootstrap}} /></head>
+      <head><script dangerouslySetInnerHTML={{__html:themeBootstrap + `;try{var ps=new URLSearchParams(location.search).get('style')||localStorage.getItem('portfolio-presentation');document.documentElement.dataset.presentation=ps==='galaxy'?'galaxy':'cinema'}catch(e){document.documentElement.dataset.presentation='cinema'}`}} /></head>
       <body className="font-sans bg-bg text-white antialiased">
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider><PresentationProvider>{children}</PresentationProvider></LanguageProvider>
       </body>
     </html>
   )

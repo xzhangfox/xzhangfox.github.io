@@ -49,7 +49,7 @@ export default function About() {
               </div>
             </div>
           </FadeIn>
-          <div className="md:col-span-3 space-y-6">
+          <div className="cinema-reading-panel md:col-span-3 space-y-6">
             <FadeIn><h2 className="text-3xl md:text-4xl font-bold leading-tight tracking-tight">{t.about.headingPre}<span className="gold-gradient">{t.about.headingGold}</span>{t.about.headingMid}<span className="text-white">{t.about.headingWhite}</span></h2></FadeIn>
             <FadeIn delay={.1}><p className="text-white/65 text-base leading-relaxed">{t.about.summary}</p></FadeIn>
             <FadeIn delay={.15}><p className="text-white/45 text-sm leading-relaxed">{t.about.bioPre}{' '}<span className="text-gold font-medium">{t.about.bioFlux}</span>{' '}{t.about.bioSuffix}</p></FadeIn>

@@ -32,7 +32,7 @@ export default function Skills() {
           </div>
         </FadeIn>
 
-        <div className="grid md:grid-cols-2 gap-8 items-start mb-12">
+        <div className="cinema-chapter grid md:grid-cols-2 gap-8 items-start mb-12">
           <FadeIn delay={0.1}>
             <h2 className="text-3xl md:text-4xl font-bold">
               {t.skills.headingPre} <span className="gold-gradient">{t.skills.headingGold}</span>

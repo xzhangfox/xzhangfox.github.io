@@ -1,0 +1,95 @@
+{
+  "generator": "Built-in image_gen",
+  "date": "2026-12-04",
+  "purpose": "Original reference-inspired retro film locations and transparent grocery props; no people.",
+  "assets": [
+    {
+      "id": "gas",
+      "url": "/cinema/gas.webp",
+      "width": 1672,
+      "height": 941,
+      "alpha": false,
+      "bytes": 97362,
+      "sha256": "3f4efae91e0b8048e2946b4c67c5659f1afb58b50ea4922db6bf99320eeda1a6",
+      "generatedSource": "exec-a956e7c1-c4af-423e-8959-b48de7210801.png",
+      "prompt": "Use case: stylized-concept. Asset type: photorealistic cinematic website background, very wide landscape composition (16:9). Create an original meticulously art-directed 1990s American roadside gas station film set, NO PEOPLE anywhere, no UI. Muted cyan-blue midday sky occupying upper 45 percent, warm cream cinderblock wall across middle, weathered dark petrol-teal self-service fuel pump to left of center, a mustard-yellow scalloped beach parasol partially entering far left, the hood and cabin of a glossy deep teal 1990s convertible entering from the lower right, beige leather seats, dusty pale concrete foreground. Precise slightly surreal film-set stillness, analog 35mm color negative, soft halation, fine grain, sun-faded colors, realistic tactile metal and paint, warm shadows, restrained contrast. Inspired by retro pastel music-video scenic sets, NOT a vector illustration, NOT pixel art. Generous low-detail negative space in the middle and upper middle for website typography; objects mostly in lower half and side thirds. Full-bleed cinematic location photograph, no people, no figures, no faces, no logos, no watermark, no overlay text, only subtle physical lettering SELF SERVICE on pump if legible. One single finished scene."
+    },
+    {
+      "id": "garden",
+      "url": "/cinema/garden.webp",
+      "width": 1672,
+      "height": 941,
+      "alpha": false,
+      "bytes": 249318,
+      "sha256": "fbad8df748e4ec170da03db94939b7e98326adb3b58b5765e94a814800bbc2ad",
+      "generatedSource": "exec-8eb80297-7307-4c98-baa2-30e88c319fcd.png",
+      "prompt": "Create a single original photorealistic retro film-set background for a portfolio website, very wide 16:9 landscape. Match a unified 1990s analog 35mm music-video look: slightly surreal pristine scenic set, warm sun-faded cream, petrol teal, butter yellow and tomato red, tactile materials, subtle halation, restrained fine film grain, composed cinematic photograph. NO PEOPLE, NO FIGURES, NO FACES, no UI, no overlay typography or watermark. Leave central/upper-central negative space for website text. A sunlit backyard picnic scene. Pale blue sky top half, white plank fence across middle, lush lemon tree with yellow lemons to right, shrubs over fence, green lawn foreground. Red-and-cream gingham-covered table partially enters lower left with a ceramic salad bowl and vintage soda glasses, one woven teal folding lawn chair at lower right, a small butter-yellow cooler. Calm summer afternoon, realistic environmental shadows. Table and chair are at sides and bottom, central space clear. Entire environment empty of people."
+    },
+    {
+      "id": "night-road",
+      "url": "/cinema/night-road.webp",
+      "width": 1672,
+      "height": 941,
+      "alpha": false,
+      "bytes": 120214,
+      "sha256": "ff6d57a6ac3b2c184a5f62a2f3aff533acaea8db08ea3bf98e7adc0ec615b6a5",
+      "generatedSource": "exec-0bcfefe7-cf0b-4135-8cd8-2d99dfe9ec3d.png",
+      "prompt": "Create a single original photorealistic retro film-set background for a portfolio website, very wide 16:9 landscape. Match a unified 1990s analog 35mm music-video look: slightly surreal pristine scenic set, warm sun-faded cream, petrol teal, butter yellow and tomato red, tactile materials, subtle halation, restrained fine film grain, composed cinematic photograph. NO PEOPLE, NO FIGURES, NO FACES, no UI, no overlay typography or watermark. Leave central/upper-central negative space for website text. A deserted roadside at blue-hour night rendered in deep oxblood red and burnt amber, a long maroon red wall or stylized red night sky upper two thirds, pale horizontal highway guardrail across lower third, dry grasses and dusty ochre verge. Only the rear third of a deep petrol-teal 1990s convertible is visible entering lower right, small rich red tail lamps and warm reflections, no readable license plate. Upper left and middle are broad quiet burgundy negative space for cream typography. Moody sodium-vapor practical lighting, no people."
+    },
+    {
+      "id": "roses",
+      "url": "/cinema/roses.webp",
+      "width": 1672,
+      "height": 941,
+      "alpha": false,
+      "bytes": 239724,
+      "sha256": "71aa8f4b7abc4502ea8263cf3f57e6d93dd1f6c9ea2fd15231f3a70b05180e33",
+      "generatedSource": "exec-63584057-49e2-4c1f-a4a7-1986da359d51.png",
+      "prompt": "Single photorealistic retro movie-set portfolio website background, wide landscape 16:9. Unified art direction: 1990s analog color-negative film, pastel cyan, buttery cream, deep petrol teal, tomato red, warm cinematic light, subtle halation and fine grain, tactile real objects. Slightly surreal meticulously staged empty environment. No people, no figures, no faces, no watermark, no UI or overlaid text. A theatrical suburban garden filled with deep red roses along the bottom and sides, a pale cream-white fence across the middle, an abundant lemon tree over the fence to the right, pale blue sky in the upper half. A red-and-cream striped folding lawn chair cropped at the lower right and the corner of a red gingham picnic table at lower left. Rich green leaves, warm late-afternoon sunlight, calm film-still composition. The middle and upper middle should remain quiet and spacious for clean typography. Distinct from a general picnic scene: foreground rose bushes make a low border rather than filling the whole frame."
+    },
+    {
+      "id": "grocery",
+      "url": "/cinema/grocery.webp",
+      "width": 1672,
+      "height": 941,
+      "alpha": false,
+      "bytes": 238640,
+      "sha256": "82b92bcb733fa48d678b081594684c695be742bd6cea7d6d0eb70f8afa673f85",
+      "generatedSource": "exec-8233c396-01ce-448d-bbe3-4a74bd63687f.png",
+      "prompt": "Single photorealistic retro movie-set portfolio website background, wide landscape 16:9. Unified art direction: 1990s analog color-negative film, pastel cyan, buttery cream, deep petrol teal, tomato red, warm cinematic light, subtle halation and fine grain, tactile real objects. Slightly surreal meticulously staged empty environment. No people, no figures, no faces, no watermark, no UI or overlaid text. A symmetrical wide view inside a quaint late-1980s neighborhood grocery, ochre-beige walls, dusty salmon linoleum floor, butter-cream metal shelves stocked with generic vintage red, cream and teal tins and cereal cartons around the side walls. A softly glowing pale-cyan glass-door refrigerator at the BACK CENTER. A white checkout counter cropped at lower left and one chrome shopping cart parked far lower right. Amber ceiling lighting, analog film still, no people. The CENTRAL FLOOR and much of the CENTER should be clear negative space: a website will overlay a floating product constellation here. Stock labels are generic tiny graphic shapes, no recognizable real brands, no readable long text, no large signs covering center. Warm charming practical set, realistic photography, not cartoon."
+    },
+    {
+      "id": "finale",
+      "url": "/cinema/finale.webp",
+      "width": 1672,
+      "height": 941,
+      "alpha": false,
+      "bytes": 96694,
+      "sha256": "1b3556ed159b72a288686e018b10960dee1d1ca8d5d3d4a0790d9b09f500a980",
+      "generatedSource": "exec-3dfec08b-7f20-4e25-a9a1-6967f616816e.png",
+      "prompt": "Single wide 16:9 photorealistic analog 35mm movie-set photograph, final shot of a 1990s summer road movie, NO PEOPLE. An empty ochre roadside foreground, a long ivory highway guardrail at bottom third, scattered dry grasses, and a rich deep burgundy/oxblood red night sky or theatrical cyclorama taking up upper 70 percent. Warm amber haze and practical side lighting. Four small black firework fountain canisters stand along the lower left and lower right edges, dark and unlit: actual animated golden sparks will be added in code, so do NOT paint large fireworks into the picture. Central and upper central frame are empty red space for end-credit typography. Small partial dark teal convertible tail at far lower right only, not dominant. Nostalgic, cinematic, slightly surreal scenic set, fine film grain, soft halation, detailed realistic textures. No people, silhouettes, characters, faces, UI, watermark or overlay text. One beautiful coherent finished scene."
+    },
+    {
+      "id": "vending",
+      "url": "/cinema/vending.webp",
+      "width": 1199,
+      "height": 1312,
+      "alpha": true,
+      "bytes": 393084,
+      "sha256": "80a69c3c7f1ee6c36209f7d9f37345f4b488dca0b75077a723eaaa3065717205",
+      "generatedSource": "exec-5455489a-46fb-458c-b469-a8157cbac989.png",
+      "prompt": "Use case: stylized-concept. Asset type: high-quality transparent-background 3D cutout for a retro cinematic grocery website. One single large beautiful vintage snack-and-drink vending machine, front facing with just a slight right-side perspective. Rounded butter-cream enamel cabinet, petrol-teal lower panel and side, chrome trim, glowing softly lit glass product window filled with neat rows of tiny generic red tomato tins, cola cans, honey jars and milk cartons. Realistic buttons and coin slot on the right and a dispensing hatch below. A small tasteful hand-lettered fascia says only FLUX. 1980s/1990s neighborhood general-store aesthetic, tactile enamel and printed paper, restrained warm amber studio lighting, sophisticated photoreal miniature prop with analog film texture, matching a warm red/cream/teal grocery film set. Entire vending machine visible, centered, no crop, generous transparent margin on all four sides. True transparent alpha background, no backdrop, no ground plane, no checkerboard, no people, no extra separate objects, no watermark. The silhouette should remain legible at 160px tall."
+    },
+    {
+      "id": "products",
+      "url": "/cinema/products.webp",
+      "width": 1448,
+      "height": 1086,
+      "alpha": true,
+      "bytes": 516782,
+      "sha256": "600c45f50c8f1cdcf88ec245f33f8e85107e262b318427e07c3ed51083c3cafa",
+      "generatedSource": "exec-64cbf914-c63d-4216-923f-c1105015a94a.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE production transparent sprite ATLAS for a retro grocery interactive website. A perfectly regular FOUR COLUMNS by THREE ROWS contact sheet, exactly TWELVE isolated objects, each centered in its own equally sized invisible rectangular cell, with at least 15 percent transparent padding inside each cell. All objects fully visible, no overlaps between cells, no background panels, no checkerboard, TRUE TRANSPARENT alpha background. Each prop is a beautiful realistic miniature photographed from the same nearly frontal slight-three-quarter angle with soft warm amber light, tactile paper labels and enamel/chrome, vintage 1980s/1990s American neighborhood grocery design, unified cream / tomato red / petrol teal / honey yellow palette, subtle analog grain. No real brands. Row 1 LEFT TO RIGHT: (1) red tomato soup tin with tomato illustration, (2) red-and-cream cola can labelled COLA, (3) red striped paper popcorn tub with popcorn, (4) cream-and-red cake flour paper box labelled CAKE FLOUR. Row 2 LEFT TO RIGHT: (5) glass honey jar with amber honey and cream label HONEY, (6) cream-and-teal milk carton labelled MILK, (7) dark teal coffee tin with cream label COFFEE, (8) butter-yellow and red breakfast cereal box. Row 3 LEFT TO RIGHT: (9) pale green glass lemonade bottle with cream label, (10) kraft paper grocery bag containing a tiny baguette and greens, (11) a gently curling long cream paper receipt with faint printed lines, (12) miniature empty chrome wire shopping cart with a red handle. Groundless floating prop cutouts with only a very soft tight object shadow, no floor surface. Square-ish landscape atlas with exact 4 by 3 cell alignment. No people, no hands, no watermark, no captions outside packaging. This is one coherent twelve-frame game sprite sheet, not a finished store scene."
+    }
+  ]
+}

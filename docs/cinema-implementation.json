@@ -1,0 +1,15 @@
+{
+  "name": "Cinema",
+  "preservedPresentation": {"name":"Galaxy","branch":"style/galaxy-20261204","commit":"7fb2e66","note":"Original sky, weather, glass opening, galaxy engine and refreshed bilingual content are retained."},
+  "references": [
+    {"url":"https://xgalx.com/xg/news/detail.php?id=1137120","video":"https://www.youtube.com/watch?v=ftDNJhhJ22k","use":"User-confirmed direct visual reference: XG — DEPENDS official music video. Composition and color inspiration are credited in the Cinema footer, with separate disclosure of generated site assets and no claim of affiliation, endorsement or licensing."},
+    {"url":"https://github.com/motiondivision/motion","license":"MIT","use":"Existing framer-motion dependency drives background dissolves and navigation shutters."},
+    {"url":"https://github.com/codrops/RepeatingImageTransition/","license":"MIT","use":"Reviewed cinematic image-transition patterns. No code or imagery copied."},
+    {"url":"https://barba.js.org/docs/getstarted/basic-transition/","use":"Reviewed lifecycle-based transitions; no Barba dependency or code adopted because the portfolio is a single scrolling page."}
+  ],
+  "artDirection": "Original generated film-still scenery inspired by the user's references; no people. Muted teal, mustard, burgundy, warm cream, realistic grocery packaging and photographic grain.",
+  "assets": "cinema-assets.json contains the full image-generation prompts, hashes and output dimensions. Runtime images live in public/cinema/.",
+  "interaction": "Seven section scenes. Normal scroll uses image dissolves; navigation buttons use a shutter cut. The existing orbital project engine, groups, previews and card alternative are reused with grocery art. Contact uses bounded canvas fountain sparks. Fine pointers produce short-lived scene-colored dust.",
+  "preferences": "Default Cinema; explicit Galaxy/Cinema selection is saved on the device. Query style=galaxy or style=cinema previews a theme without changing storage. Selecting a theme clears the preview query. Reduced motion disables particle animation and uses short transitions.",
+  "validation": "tests/cinema-browser.mjs covers responsive scenes, both presentations, saved choice, bilingual UI, four project groups, previews, all-project cards, fireworks and reduced motion. Generated review captures and results live in ignored artifacts/."
+}
