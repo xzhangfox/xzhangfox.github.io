@@ -50,6 +50,7 @@ export default function ProjectPreviewModal({
 }) {
   const { t, language } = useLanguage()
   const { presentation } = usePresentation()
+  const receipt = presentation === 'depends'
   const detailColor = presentation === 'depends' ? '#93432d' : project.color
   const [index, setIndex] = useState(0)
   const shots = project.gallery
@@ -164,7 +165,7 @@ export default function ProjectPreviewModal({
       aria-modal="true"
       aria-label={project.title}
       tabIndex={-1}
-      className="project-preview fixed inset-0 z-[200] flex items-center justify-center px-4 py-8"
+      className={`project-preview fixed inset-0 z-[200] flex items-center justify-center px-4 py-8 ${receipt ? 'receipt-preview' : ''}`}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -194,7 +195,7 @@ export default function ProjectPreviewModal({
           maxWidth: 'calc(100vw - 2rem)',
           ['--holo-rgb' as string]: hexToRgb(planetColor),
         } as React.CSSProperties}
-        className="relative flex max-h-full flex-col overflow-hidden rounded-[4%]"
+        className={`project-detail-card relative flex max-h-full flex-col overflow-hidden ${receipt ? 'receipt-sheet' : 'rounded-[4%]'}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Card chrome fill — deferred until the image has fully arrived,
@@ -207,7 +208,7 @@ export default function ProjectPreviewModal({
             outermost border rather than swapping to a new one. Both are
             steady — no flicker, no noise/turbulence — and confined to the
             border's own ring, so the image/text behind them never moves. */}
-        <motion.div
+        {!receipt && <><motion.div
           className="pointer-events-none absolute inset-0 rounded-[4%] bg-[#0E0E0E]"
           initial={{ opacity: originRect ? 0 : 1 }}
           animate={{ opacity: 1 }}
@@ -222,6 +223,7 @@ export default function ProjectPreviewModal({
         />
         <div className="pointer-events-none absolute inset-0 rounded-[4%] hologram-edge" />
         <div className="pointer-events-none absolute inset-0 rounded-[4%] hologram-chase" />
+        </>}
 
         <button
           onClick={onClose}
@@ -232,7 +234,10 @@ export default function ProjectPreviewModal({
           ✕
         </button>
 
-        <div className="relative overflow-y-auto p-5">
+        <div className="project-detail-scroll relative overflow-y-auto p-5">
+          {receipt && <div className="receipt-masthead" aria-hidden="true" style={{ opacity: expanded ? 1 : 0 }}>
+            <strong>FLUX</strong><span>THE GENERAL STORE</span><small>{language === 'zh' ? '项目档案 · 每一行都有故事' : 'PROJECT NOTES · EVERY LINE HAS A STORY'}</small>
+          </div>}
           {/* Header — always laid out (so the image below never shifts
               position once this fades in) but invisible until expanded. */}
           <div className="mb-4 pr-8 transition-opacity duration-300" style={{ opacity: expanded ? 1 : 0 }}>

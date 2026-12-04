@@ -57,3 +57,42 @@ html[data-presentation=depends] #flux-galaxy{background:transparent;border-color
 html[data-presentation=depends] #projects>div:first-child{position:relative;z-index:2}
 .grocery-ticket-index{font-size:8px;opacity:.55;margin-right:2px}.grocery-badge .grocery-word{display:inline}
 @media(max-width:640px){.grocery-badge{gap:2px}.grocery-ticket-index{display:none}}
+
+/* A quiet control rail leaves the set open; only the current object stays lit. */
+html[data-presentation=depends] #projects{padding-top:108px;padding-bottom:56px}
+html[data-presentation=depends] #flux-galaxy{height:calc(100svh - 164px);min-height:460px;max-height:none;overflow:visible}
+.grocery-toolbar>div:first-child{min-width:0;flex-shrink:1}
+.grocery-toolbar{position:fixed;left:24px;right:24px;top:108px}
+.grocery-gallery-toggle{position:fixed;right:24px;top:114px}
+html:not([data-cinema-scene=projects]) :is(.grocery-toolbar,.grocery-gallery-toggle){visibility:hidden;pointer-events:none}
+.grocery-hint{flex-shrink:0;max-width:310px;padding:9px 12px;border:1px solid #82664740;border-radius:24px;background:#f5ebd7c9;color:#594c38;backdrop-filter:blur(14px);font:10px/1.45 var(--font-mono),monospace;box-shadow:0 4px 20px #422b1310}
+.grocery-project-tab{max-width:112px;min-width:0;white-space:nowrap}
+.grocery-project-tab[aria-pressed=true]{background:#a54832;color:#fff3da;border-color:#a54832}
+.grocery-intro-position{position:fixed;left:50%;bottom:49px;width:280px;transform:translateX(-50%)}
+html:not([data-cinema-scene=projects]) .grocery-intro-position{display:none}
+html[data-presentation=depends] #projects .grocery-project-intro{background:#f3ecd9 url('/cinema/receipt-paper.svg') center/100% 100%;color:#4a3a28;border:0;clip-path:none!important;box-shadow:0 6px 16px #3f28151a;transform:rotate(1deg);mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent);padding-top:16px;padding-bottom:16px}
+html[data-presentation=depends] .receipt-preview{--cinema-ink-rgb:61,50,36}
+html[data-presentation=depends]:has(.receipt-preview) :is(.cinema-settings,.cinema-scene-caption){visibility:hidden}
+html[data-presentation=depends] #projects .receipt-preview .project-backdrop{background:#34281d85;backdrop-filter:blur(14px)}
+.receipt-sheet{max-height:calc(100dvh - 48px);border:0;border-radius:0;background:#f3ecd9 url('/cinema/receipt-paper.svg') center/100% 100%;box-shadow:none;mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent);padding:28px 0}
+.receipt-sheet .project-detail-scroll{padding:28px 34px 40px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9a876441 transparent}
+.receipt-sheet>button{top:34px;right:22px;color:#69533b;font-size:22px}
+.receipt-sheet .receipt-masthead{display:flex;align-items:center;flex-direction:column;gap:5px;margin:0 0 28px;padding-bottom:22px;border-bottom:1px dashed #9d8a6c66;font-family:var(--font-mono),monospace;color:#78664f}
+.receipt-masthead strong{font:italic bold 34px Georgia,serif;color:#9a4931}
+.receipt-masthead span{font-size:9px;letter-spacing:.19em}.receipt-masthead small{font-size:8px;letter-spacing:.04em}
+.receipt-sheet h3{font-family:Georgia,serif;font-size:27px;font-weight:400}
+.receipt-sheet .aspect-video{border-radius:2px}
+.receipt-sheet [class*="border-t"]{border-top-style:dashed}
+@media(max-width:640px){
+  html[data-presentation=depends] #projects{padding-top:90px;padding-bottom:40px}
+  .grocery-toolbar{top:92px;gap:7px;padding-right:28px;left:12px;right:12px}
+  .grocery-gallery-toggle{right:12px;top:100px}
+  .grocery-hint{font-size:8px;max-width:132px;gap:6px;padding:7px 9px}
+  .grocery-project-tab{max-width:71px;font-size:8px;padding:5px 4px}
+  .grocery-toolbar>div:first-child{gap:4px}
+  .grocery-toolbar>div:first-child>div{gap:4px}
+  .grocery-toolbar .grocery-badge{font-size:8px;padding:5px 4px}
+  .receipt-sheet .project-detail-scroll{padding:28px 22px 32px}
+  .receipt-sheet h3{font-size:25px}
+}
+@media(max-width:360px){.grocery-hint{max-width:111px;font-size:7px}.grocery-toolbar{gap:5px}.grocery-toolbar .grocery-badge{font-size:7px}.grocery-project-tab{max-width:57px}}

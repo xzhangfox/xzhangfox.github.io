@@ -692,7 +692,7 @@ export default function Projects() {
     headingPre: zh ? '项目' : 'The', headingGold: zh ? '杂货店' : 'General Store', headingPost: '',
     subDesc: zh ? '挑一件商品，打开其中的项目。熟悉的轨道，装满了我打造的产品。' : 'Pick a little something. Each product holds a collection of things I’ve built.',
     liveBadgeOverview: zh ? '挑选商品 · 探索项目' : 'Pick a product · discover a project',
-    liveBadgeEntered: zh ? '选择购物袋或购物车，展开项目小票' : 'Choose a bag or cart · unfold a project receipt',
+    liveBadgeEntered: zh ? '挑选小票 · 探索项目' : 'Pick a receipt · explore a project',
     galleryView: zh ? '浏览所有项目' : 'Browse all projects', backToGalaxy: zh ? '返回杂货店' : 'Back to the store',
     hudLabel: zh ? '查看项目' : 'Take a closer look',
   } : t.projects
@@ -844,8 +844,8 @@ export default function Projects() {
     setOpenId(null)
     setOpenOriginRect(null)
     galleryRef.current?.setPreviewOpen(false)
-    galleryRef.current?.closeSelection()
-  }, [])
+    if (!cinema) galleryRef.current?.closeSelection()
+  }, [cinema])
 
   // The HUD panel doubles as a toggle: while its project's already open,
   // clicking it again closes it instead of re-opening.
@@ -925,7 +925,7 @@ export default function Projects() {
 
   return (
     <section id="projects" className="relative py-32">
-      <div className="max-w-6xl mx-auto px-6">
+      {!cinema && <div className="max-w-6xl mx-auto px-6">
         <FadeIn>
           <div className="section-divider">
             <span className="section-label">{display.sectionLabel}</span>
@@ -949,7 +949,7 @@ export default function Projects() {
             </div>
           </FadeIn>
         </div>
-      </div>
+      </div>}
 
       {/* Loads on a top-down overview of the whole system, Sun-centered,
           every planet slowly revolving on its own orbit. Click a planet (or
@@ -985,7 +985,7 @@ export default function Projects() {
         {/* Top-left: in the overview, a badge per content planet (an
             alternate entry point to clicking the tiny 3D mesh); once
             entered, a back button plus a badge per project on that planet. */}
-        <div className="pointer-events-none absolute left-2 top-2 z-30 flex items-center gap-1.5 sm:left-4 sm:top-4 sm:gap-2">
+        <div className={cinema ? 'grocery-toolbar pointer-events-none absolute inset-x-4 top-3 z-30 flex items-center gap-3 pr-10 sm:inset-x-6' : 'pointer-events-none absolute left-2 top-2 z-30 flex items-center gap-1.5 sm:left-4 sm:top-4 sm:gap-2'}>
           <AnimatePresence mode="wait">
             {activePlanetId === null ? (
               <motion.div
@@ -1039,16 +1039,20 @@ export default function Projects() {
               >
                 <button
                   type="button"
-                  onClick={() => galleryRef.current?.leavePlanet()}
-                  aria-label={cinema ? (zh ? '返回杂货店' : 'Back to the store') : 'Back to solar system'}
-                  title={cinema ? (zh ? '返回杂货店' : 'Back to the store') : 'Back to solar system'}
+                  onClick={() => cinema && activeIndex !== null ? galleryRef.current?.closeSelection() : galleryRef.current?.leavePlanet()}
+                  aria-label={cinema ? activeIndex !== null ? (zh ? '返回项目小票' : 'Back to receipts') : (zh ? '返回杂货店' : 'Back to the store') : 'Back to solar system'}
+                  title={cinema ? activeIndex !== null ? (zh ? '返回项目小票' : 'Back to receipts') : (zh ? '返回杂货店' : 'Back to the store') : 'Back to solar system'}
                   className="pointer-events-auto flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/30 text-white/50 backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:border-gold/40 hover:text-gold active:scale-95 sm:h-7 sm:w-7"
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
                     <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
-                {currentProjects.map((project, i) => (
+                {currentProjects.map((project, i) => cinema ? (
+                  <button key={project.id} type="button" className="grocery-badge grocery-project-tab" aria-pressed={activeIndex === i} title={project.title} onClick={() => galleryRef.current?.goTo(i)}>
+                    <span className="truncate">{project.title}</span>
+                  </button>
+                ) : (
                   <PlanetBadge
                     key={project.id}
                     textureUrl={PROJECT_LOGOS[project.id] ?? project.image}
@@ -1062,6 +1066,10 @@ export default function Projects() {
               </motion.div>
             )}
           </AnimatePresence>
+          {cinema && <div className="grocery-hint ml-auto flex items-center gap-2" role="status">
+            <span className="h-1 w-1 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
+            <span>{gallery !== 'off' ? display.liveBadgeGallery : activeIndex !== null ? (zh ? '再次点击小票 · 查看项目' : 'Click receipt again · open project') : activePlanetId === null ? display.liveBadgeOverview : display.liveBadgeEntered}</span>
+          </div>}
         </div>
 
         {/* Top-right: spread every project out as cards (from the
@@ -1074,7 +1082,7 @@ export default function Projects() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.3 }}
-              className="absolute right-2 top-2 z-30 sm:right-4 sm:top-4"
+              className={cinema ? 'grocery-gallery-toggle z-30' : 'absolute right-2 top-2 z-30 sm:right-4 sm:top-4'}
             >
           <button
             type="button"
@@ -1201,7 +1209,7 @@ export default function Projects() {
         {/* Carrier/HUD-style readout — only once a project's actually
             focused, not just while idling on the ring. */}
         {activeProject && (
-          <div className="pointer-events-none absolute right-2 top-2 z-10 w-[168px] sm:right-4 sm:top-4 sm:w-[220px]">
+          <div className={cinema ? 'grocery-intro-position pointer-events-none z-20' : 'pointer-events-none absolute right-2 top-2 z-10 w-[168px] sm:right-4 sm:top-4 sm:w-[220px]'}>
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeProject.id}
@@ -1215,7 +1223,7 @@ export default function Projects() {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') handleHudClick()
                 }}
-                className="pointer-events-auto cursor-pointer border bg-black/45 px-3 py-2 backdrop-blur-sm transition-colors duration-200 hover:bg-black/60 sm:px-3.5 sm:py-2.5"
+                className={`pointer-events-auto cursor-pointer border bg-black/45 px-3 py-2 backdrop-blur-sm transition-colors duration-200 hover:bg-black/60 sm:px-3.5 sm:py-2.5 ${cinema ? 'grocery-project-intro' : ''}`}
                 style={{
                   borderColor: `${activeProject.color}35`,
                   clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))',
@@ -1284,12 +1292,12 @@ export default function Projects() {
 
       </div>
 
-      <div className="max-w-6xl mx-auto px-6 mt-8 text-center">
+      {!cinema && <div className="max-w-6xl mx-auto px-6 mt-8 text-center">
         <FadeIn>
           <p className="section-label text-white/25">{display.moreSoonTitle}</p>
           <p className="mt-1 text-xs text-white/20 max-w-xs mx-auto leading-relaxed">{display.moreSoonDesc}</p>
         </FadeIn>
-      </div>
+      </div>}
 
       <AnimatePresence>
         {openProject && (

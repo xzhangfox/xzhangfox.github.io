@@ -1,6 +1,5 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const C = { cream: '#eee0bc', red: '#a93624', teal: '#174c48', ink: '#3c352a', metal: '#b9ac8b', paper: '#c9a16c' }
 let atlas: THREE.Texture | undefined
@@ -37,12 +36,6 @@ function mesh(parent: THREE.Object3D, geometry: THREE.BufferGeometry, material: 
 }
 function box(parent: THREE.Object3D, w: number, h: number, d: number, color: string, x = 0, y = 0, z = 0, radius = .025) {
   return mesh(parent, new RoundedBoxGeometry(w, h, d, 2, Math.min(radius, w / 4, h / 4, d / 4)), paint(color), x, y, z)
-}
-function rod(parent: THREE.Object3D, a: number[], b: number[], radius = .018, color = C.metal) {
-  const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b), direction = end.clone().sub(start)
-  const result = mesh(parent, new THREE.CylinderGeometry(radius, radius, direction.length(), 8), paint(color, .3, .35))
-  result.position.copy(start.add(end).multiplyScalar(.5)); result.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize())
-  return result
 }
 function frontLabel(parent: THREE.Object3D, title: string, subtitle: string, color: string, w: number, h: number, y: number, z: number) {
   const index = PRODUCTS.findIndex(product => product[0] === title)
@@ -194,90 +187,43 @@ export function createVendingMachine() {
   return group
 }
 
-export function createShoppingCarrier(index: number) {
-  const group = new THREE.Group(); group.userData.kind = index % 2 ? 'shopping-cart' : 'shopping-bag'
-  if (index % 2 === 0) {
-    const paper = new THREE.MeshStandardMaterial({ map: printMap(11), roughness: .88, side: THREE.DoubleSide })
-    const open = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false })
-    const geometry = new THREE.BoxGeometry(.6, .69, .34, 6, 8, 3), positions = geometry.getAttribute('position')
-    for (let i = 0; i < positions.count; i++) {
-      const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i), fold = Math.sin(x * 39 + y * 21 + z * 13)
-      positions.setXYZ(i, x + .007 * fold, y + (y > .3 ? .008 * Math.sin(x * 70 + z * 30) : 0), z + .006 * Math.sin(y * 35 + x * 17))
-    }
-    geometry.computeVertexNormals()
-    const bag = new THREE.Mesh(geometry, [paper, paper, open, paper, paper, paper]); bag.position.y = -.02; bag.castShadow = true; bag.receiveShadow = true; group.add(bag)
-    for (const z of [-.11, .11]) {
-      const path = new THREE.CatmullRomCurve3([new THREE.Vector3(-.19, .31, z), new THREE.Vector3(-.17, .57, z), new THREE.Vector3(.17, .57, z), new THREE.Vector3(.19, .31, z)])
-      mesh(group, new THREE.TubeGeometry(path, 16, .021, 6, false), paint('#6c5434'))
-    }
-    const bread = mesh(group, new THREE.CapsuleGeometry(.078, .4, 6, 14), paint('#bd853e', .88), .06, .49, -.015); bread.rotation.z = -.24
-    for (let i = 0; i < 9; i++) {
-      const leaf = mesh(group, new THREE.IcosahedronGeometry(.08 + i % 3 * .012, 1), paint(i % 2 ? '#5e793a' : '#738448', .86), -.13 + Math.sin(i * 2.4) * .08, .37 + i % 3 * .03, .02 + Math.cos(i * 2.4) * .065)
-      leaf.scale.set(1.3, .5, 1); leaf.rotation.set(i * .4, i, i * .7)
-    }
-    mesh(group, new THREE.SphereGeometry(.07, 14, 10), paint('#b84427', .45), .16, .345, .075)
-  } else {
-    for (const x of [-.26, .26]) {
-      rod(group, [x, -.32, -.3], [x, .22, .22], .025)
-      rod(group, [x, .22, .22], [x, .53, .35], .025)
-      rod(group, [x, -.32, -.3], [x, -.32, .37], .025)
-      for (const z of [-.29, .3]) {
-        const wheel = mesh(group, new THREE.CylinderGeometry(.09, .09, .05, 14), paint('#343b34'), x, -.4, z); wheel.rotation.z = Math.PI / 2
-      }
-    }
-    rod(group, [-.29, .53, .35], [.29, .53, .35], .046, C.red)
-    const wires: THREE.BufferGeometry[] = [], add = (a: number[], b: number[]) => {
-      const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b), direction = end.clone().sub(start)
-      const geometry = new THREE.CylinderGeometry(.009, .009, direction.length(), 6)
-      geometry.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize())); geometry.translate(...start.add(end).multiplyScalar(.5).toArray() as [number, number, number]); wires.push(geometry)
-    }
-    for (let i = 0; i <= 8; i++) {
-      const x = -.32 + i * .08
-      add([x, .03, -.34], [x, .4, -.4]); add([x, .03, .26], [x, .4, .3]); add([x, .03, -.34], [x, .03, .26])
-    }
-    for (let i = 0; i <= 5; i++) {
-      const y = .03 + i * .074, front = -.34 - i * .012, back = .26 + i * .008
-      add([-.32, y, front], [.32, y, front]); add([-.32, y, back], [.32, y, back]); add([-.32, y, front], [-.32, y, back]); add([.32, y, front], [.32, y, back])
-    }
-    const combined = mergeGeometries(wires); wires.forEach(wire => wire.dispose())
-    mesh(group, combined, new THREE.MeshStandardMaterial({ color: '#bab5a2', roughness: .24, metalness: .85, envMapIntensity: 1.1 }))
-    const tin = createGroceryProduct(0, .28); tin.position.set(.06, .17, -.02); group.add(tin)
-  }
-  return group
-}
-
-export function createReceipt(item: { image: string; title?: string; tech?: string[] }) {
+export function createReceipt(item: { image: string; title?: string; tech?: string[] }, zh = false) {
   const group = new THREE.Group(); group.userData.kind = 'receipt'
-  const w = 2.05, h = 3.9, shape = new THREE.Shape()
-  shape.moveTo(-w / 2, h / 2); shape.lineTo(w / 2, h / 2); shape.lineTo(w / 2, -h / 2)
-  for (let i = 0; i < 24; i++) shape.lineTo(w / 2 - (i + 1) * w / 24, -h / 2 + (i % 2 ? 0 : .045))
-  shape.closePath()
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: .014, bevelEnabled: false }), pos = geometry.getAttribute('position'), uv = geometry.getAttribute('uv')
-  for (let i = 0; i < pos.count; i++) { uv.setXY(i, (pos.getX(i) + w / 2) / w, (pos.getY(i) + h / 2) / h); pos.setZ(i, pos.getZ(i) + .055 * Math.pow((h / 2 - pos.getY(i)) / h, 3)) }
+  const w = 2.05, h = 3.9, geometry = new THREE.PlaneGeometry(w, h, 32, 64), pos = geometry.getAttribute('position')
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), bottom = (h / 2 - y) / h
+    pos.setZ(i, .025 * Math.sin(y * 4 + x * 2) + .012 * Math.sin(x * 13 + y * 3) + .12 * Math.pow(Math.abs(x) / (w / 2), 8) + .19 * Math.pow(bottom, 9) + .045 * Math.exp(-Math.pow((y + .6 + x * .2) / .09, 2)))
+    if (bottom > .999) pos.setY(i, y + (i % 2 ? .035 : 0))
+  }
   geometry.computeVertexNormals()
   const canvas = document.createElement('canvas'); canvas.width = 768; canvas.height = 1460
   const ctx = canvas.getContext('2d')!, texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace
-  const print = (image?: HTMLImageElement) => {
-    ctx.fillStyle = '#f6edd7'; ctx.fillRect(0, 0, 768, 1460); ctx.fillStyle = C.ink; ctx.textAlign = 'center'
+  let preview: HTMLImageElement | undefined, paper: HTMLImageElement | undefined
+  const print = () => {
+    ctx.fillStyle = '#f3ecd9'; ctx.fillRect(0, 0, 768, 1460)
+    if (paper) ctx.drawImage(paper, 0, 0, 768, 1460)
+    ctx.fillStyle = C.ink; ctx.textAlign = 'center'
     ctx.font = 'bold 51px monospace'; ctx.fillText('FLUX', 384, 110); ctx.font = '23px monospace'; ctx.fillText('THE GENERAL STORE', 384, 155); ctx.font = '18px monospace'; ctx.fillText('A LITTLE SOMETHING I BUILT', 384, 199)
     ctx.strokeStyle = '#8d7963'; ctx.setLineDash([9, 9]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(57, 235); ctx.lineTo(711, 235); ctx.stroke()
     ctx.font = '19px monospace'; ctx.textAlign = 'left'; ctx.fillText('QTY   PROJECT', 65, 285)
     ctx.font = 'bold 33px monospace'; const title = item.title || 'SELECTED PROJECT', words = title.split(' '); let line = '', y = 345
     for (const word of words) { const next = line ? line + ' ' + word : word; if (ctx.measureText(next).width > 630) { ctx.fillText(line, 65, y); y += 42; line = word } else line = next }
     ctx.fillText(line, 65, y)
-    if (image) { ctx.save(); ctx.filter = 'saturate(.35) sepia(.2)'; ctx.drawImage(image, 64, 435, 640, 365); ctx.restore() }
+    if (preview) { ctx.save(); ctx.filter = 'saturate(.35) sepia(.2)'; ctx.drawImage(preview, 64, 435, 640, 365); ctx.restore() }
     else { ctx.fillStyle = '#e6d7b9'; ctx.fillRect(64, 435, 640, 365) }
     ctx.fillStyle = C.ink; ctx.font = '19px monospace'; ctx.fillText('BUILT WITH', 65, 875)
     ;(item.tech || []).slice(0, 5).forEach((tech, i) => { ctx.font = '22px monospace'; ctx.fillText(tech, 65, 925 + i * 38) })
     ctx.beginPath(); ctx.moveTo(57, 1145); ctx.lineTo(711, 1145); ctx.stroke(); ctx.setLineDash([])
-    ctx.font = 'bold 28px monospace'; ctx.textAlign = 'center'; ctx.fillText('CLICK TO OPEN PROJECT', 384, 1208)
+    ctx.font = 'bold 28px monospace'; ctx.textAlign = 'center'; ctx.fillText(zh ? '再次点击 · 查看完整项目' : 'CLICK TO OPEN PROJECT', 384, 1208)
     for (let i = 0; i < 70; i++) if ((i * 7) % 11 < 6) ctx.fillRect(178 + i * 6, 1251, (i % 3) + 1, 69)
     ctx.font = '18px monospace'; ctx.fillText('THANK YOU FOR STOPPING BY', 384, 1380); texture.needsUpdate = true
   }
-  print(); const image = new Image(); image.onload = () => print(image); image.src = item.image
-  group.userData.cancelLoad = () => { image.onload = null }
+  print()
+  const image = new Image(), paperImage = new Image()
+  image.onload = () => { preview = image; print() }; image.src = item.image
+  paperImage.onload = () => { paper = paperImage; print() }; paperImage.src = '/cinema/receipt-paper.svg'
+  group.userData.cancelLoad = () => { image.onload = null; paperImage.onload = null }
   mesh(group, geometry, new THREE.MeshStandardMaterial({ map: texture, roughness: .94, side: THREE.DoubleSide }))
-  const roll = mesh(group, new THREE.CylinderGeometry(.045, .045, w, 24, 1, true, 0, Math.PI), paint('#eadfc7'), 0, h / 2, -.025); roll.rotation.z = Math.PI / 2
   return group
 }
 
