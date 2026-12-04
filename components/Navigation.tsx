@@ -4,11 +4,20 @@ import { useEffect, useState } from 'react'
 import { scrollToSection } from '@/lib/scrollToSection'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useLanguage } from '@/lib/i18n'
+import { Settings as Gear } from 'lucide-react'
+import { Settings, SkySettings } from '@/flux-ui/Settings'
+import { useStoredTheme } from '@/flux-ui/ThemeContext'
+import { usePresentation } from '@/lib/presentation'
+import PresentationPicker from './PresentationPicker'
 
 export default function Navigation() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false), [quiet, setQuiet] = useState(false)
   const { t, language, toggleLanguage } = useLanguage()
+  const { presentation } = usePresentation()
+  const { theme, setTheme } = useStoredTheme()
+  const zh = language === 'zh'
   const resumeHref = language === 'zh' ? '/Resume-zh.pdf' : '/Resume.pdf'
 
   const links = [
@@ -17,6 +26,12 @@ export default function Navigation() {
     { label: t.nav.projects, href: '#projects' },
     { label: t.nav.contact, href: '#contact' },
   ]
+
+  useEffect(() => {
+    const sync = () => { let saved = null; try { saved = localStorage.getItem('portfolio-scene-motion') } catch {} setQuiet(saved === 'reduced' || (saved !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches)) }
+    sync(); window.addEventListener('portfolio:motion', sync)
+    return () => window.removeEventListener('portfolio:motion', sync)
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -30,7 +45,7 @@ export default function Navigation() {
   }
 
   return (
-    <motion.header
+    <><motion.header
       initial={{ y: -80, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
@@ -89,6 +104,15 @@ export default function Navigation() {
             {t.nav.langToggle}
           </button>
 
+          <button
+            type="button"
+            onClick={() => { setMenuOpen(false); setSettingsOpen(true) }}
+            aria-label={zh ? '设置' : 'Settings'}
+            aria-haspopup="dialog"
+            aria-expanded={settingsOpen}
+            className="portfolio-header-settings flex h-[34px] w-[34px] items-center justify-center rounded-md border border-gold/30 text-gold/80 transition-colors hover:bg-gold/10 hover:text-gold"
+          ><Gear size={16} aria-hidden="true" /></button>
+
           {/* Mobile hamburger */}
           <button
             className="md:hidden flex flex-col gap-1.5 p-2"
@@ -136,5 +160,8 @@ export default function Navigation() {
         )}
       </AnimatePresence>
     </motion.header>
+    {settingsOpen && <Settings app="portfolio" language={language} onLanguage={value => { if (value !== language) toggleLanguage() }} theme={theme} onTheme={setTheme} onClose={() => setSettingsOpen(false)} presentation={<><PresentationPicker />{presentation === 'depends' && <SkySettings language={language} active={theme === 'sky'} onActivate={() => setTheme('sky')} />}</>} hideAppearance={presentation === 'depends'} description={zh ? 'Xi Zhang 的作品、经历与工程探索。' : 'Selected work, experience and engineering by Xi Zhang.'}>
+      <label><input type="checkbox" checked={quiet} onChange={event => { setQuiet(event.target.checked); try { localStorage.setItem('portfolio-scene-motion', event.target.checked ? 'reduced' : 'full') } catch {} window.dispatchEvent(new Event('portfolio:motion')) }} /> {zh ? '减少动态效果' : 'Reduce motion'}</label>
+    </Settings>}</>
   )
 }

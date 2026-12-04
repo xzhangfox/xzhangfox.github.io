@@ -3,18 +3,15 @@
 import {useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {Settings as Gear,CloudRain,CloudFog,Moon,Sun,Snowflake} from 'lucide-react';
 import {useLanguage} from '@/lib/i18n';
-import {Settings} from '../flux-ui/Settings';
-import {useStoredTheme} from '../flux-ui/ThemeContext';
 import {getPreferences,getServerPreferences,getObservation,getServerObservation,subscribe,startWeatherService,currentEnvironment} from '../flux-ui/ambient';
 import {environmentAt,SCENE_PHASES} from '@/lib/sceneEnvironment';
 import type {SceneController} from '@/lib/renderHeroScene';
-import PresentationPicker from './PresentationPicker';
 
-export default function HeroAtmosphere({controls=true}:{controls?:boolean}){
- const {language,toggleLanguage}=useLanguage(),zh=language==='zh',{theme,setTheme}=useStoredTheme();
+export default function HeroAtmosphere(){
+ const {language}=useLanguage(),zh=language==='zh';
  const prefs=useSyncExternalStore(subscribe,getPreferences,getServerPreferences),observation=useSyncExternalStore(subscribe,getObservation,getServerObservation);
  const canvas=useRef<HTMLCanvasElement>(null),engine=useRef<SceneController|null>(null);
- const [now,setNow]=useState<Date|null>(null),[open,setOpen]=useState(false),[visible,setVisible]=useState(true),[reduced,setReduced]=useState(true);
+ const [now,setNow]=useState<Date|null>(null),[visible,setVisible]=useState(true),[reduced,setReduced]=useState(true);
  const environment=useMemo(()=>{const date=now||new Date(0),current=now?currentEnvironment(date):{hour:0,weather:'clear' as const};return environmentAt(date,current.hour,current.weather);},[now,prefs,observation]);
  useEffect(()=>{
   if(!canvas.current)return;
@@ -33,7 +30,7 @@ export default function HeroAtmosphere({controls=true}:{controls?:boolean}){
   const stop=startWeatherService(),timer=setInterval(()=>setNow(new Date()),15000);
   const onVisible=()=>{if(!document.hidden)setNow(new Date());};document.addEventListener('visibilitychange',onVisible);
   const hero=document.querySelector('[data-home-hero]');
-  const observer=new IntersectionObserver(([entry])=>{sceneVisible=entry.isIntersecting;setVisible(entry.isIntersecting);engine.current?.setVisible(entry.isIntersecting);document.documentElement.dataset.heroActive=String(entry.isIntersecting);if(!entry.isIntersecting)setOpen(false);});
+  const observer=new IntersectionObserver(([entry])=>{sceneVisible=entry.isIntersecting;setVisible(entry.isIntersecting);engine.current?.setVisible(entry.isIntersecting);document.documentElement.dataset.heroActive=String(entry.isIntersecting);});
   if(hero)observer.observe(hero);
   return()=>{cancelled=true;clearInterval(timer);stop();observer.disconnect();document.removeEventListener('visibilitychange',onVisible);engine.current?.destroy();engine.current=null;delete document.documentElement.dataset.heroActive;};
  },[]);
@@ -43,9 +40,6 @@ export default function HeroAtmosphere({controls=true}:{controls?:boolean}){
  const Icon=environment.weather==='snow'||environment.weather==='frost'?Snowflake:environment.rain>.02?CloudRain:environment.fog>.3?CloudFog:environment.light.night>.6?Moon:Sun;
  const hour=String(Math.floor(environment.hour)).padStart(2,'0')+':'+String(Math.floor(environment.hour%1*60)).padStart(2,'0');
  return <><div className="hero-atmosphere" aria-hidden="true"><canvas ref={canvas} className="hero-atmosphere-canvas"/></div>
-  <div className="scene-controls" hidden={!controls||!visible||!now}><button type="button" className="scene-trigger" aria-label={zh?'设置':'Settings'} aria-haspopup="dialog" aria-expanded={open} onClick={()=>setOpen(true)}><Icon size={15} aria-hidden="true"/><span>{zh?phase.zh:phase.en}</span><span className="scene-clock">{hour}</span><Gear size={15} aria-hidden="true"/></button></div>
-  {open&&<Settings app="portfolio" presentation={<PresentationPicker/>} language={language} onLanguage={next=>{if(next!==language)toggleLanguage();}} theme={theme} onTheme={setTheme} onClose={()=>setOpen(false)} description={zh?'Xi Zhang 的作品、经历与工程探索。':'Selected work, experience and engineering by Xi Zhang.'}>
-   <label><input type="checkbox" checked={reduced} onChange={event=>{const value=event.target.checked;setReduced(value);try{localStorage.setItem('portfolio-scene-motion',value?'reduced':'full');}catch{}window.dispatchEvent(new Event('portfolio:motion'));}}/> {zh?'减少动态效果':'Reduce motion'}</label>
-  </Settings>}
+  <div className="scene-controls" hidden={!visible||!now}><div className="scene-trigger" role="group" aria-label={zh?'当地时间与天气':'Local time and weather'}><Icon size={15} aria-hidden="true"/><span>{zh?phase.zh:phase.en}</span><span className="scene-clock">{hour}</span><Gear size={15} aria-hidden="true"/></div></div>
  </>;
 }

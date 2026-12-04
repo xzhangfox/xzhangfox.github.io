@@ -2,19 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { Settings as Gear } from 'lucide-react'
 import { CINEMA_SCENES } from '@/lib/cinema'
 import { useLanguage } from '@/lib/i18n'
-import { Settings, SkySettings } from '@/flux-ui/Settings'
-import { useStoredTheme } from '@/flux-ui/ThemeContext'
-import PresentationPicker from './PresentationPicker'
 import CinemaEffects from './CinemaEffects'
 
 export default function CinemaStage() {
-  const { language, toggleLanguage } = useLanguage(), zh = language === 'zh'
-  const { theme, setTheme } = useStoredTheme()
+  const { language } = useLanguage(), zh = language === 'zh'
   const osReduced = useReducedMotion()
-  const [quiet, setQuiet] = useState(false), [open, setOpen] = useState(false)
+  const [quiet, setQuiet] = useState(false)
   const [sceneIndex, setSceneIndex] = useState(0), [curtain, setCurtain] = useState(false)
   const scene = CINEMA_SCENES[sceneIndex], disposed = useRef(false), firstReady = useRef(false)
   const reduced = quiet || !!osReduced
@@ -99,9 +94,5 @@ export default function CinemaStage() {
     <div className="cinema-letterbox cinema-letterbox-top" aria-hidden="true" /><div className="cinema-letterbox cinema-letterbox-bottom" aria-hidden="true" />
     <motion.div className="cinema-shutter" aria-hidden="true" initial={false} animate={{ scaleY: curtain ? 1 : 0 }} transition={{ duration: reduced ? .1 : .22, ease: [.65, 0, .35, 1] }} />
     <div className="cinema-scene-caption" aria-hidden="true"><span>{String(sceneIndex + 1).padStart(2, '0')} / 07</span><span>{zh ? scene.zh : scene.en}</span></div>
-    <button type="button" className="cinema-settings" aria-label={zh ? '设置' : 'Settings'} aria-haspopup="dialog" onClick={() => setOpen(true)}><Gear size={16} aria-hidden="true" /></button>
-    {open && <Settings app="portfolio" language={language} onLanguage={value => { if (value !== language) toggleLanguage() }} theme={theme} onTheme={setTheme} onClose={() => setOpen(false)} presentation={<><PresentationPicker /><SkySettings language={language} active={theme === 'sky'} onActivate={() => setTheme('sky')} /></>} hideAppearance description={zh ? '一段关于数据、产品和交付的公路电影。' : 'A road movie about data, products and delivery.'}>
-      <label><input type="checkbox" checked={quiet} onChange={event => { setQuiet(event.target.checked); try { localStorage.setItem('portfolio-scene-motion', event.target.checked ? 'reduced' : 'full') } catch {} window.dispatchEvent(new Event('portfolio:motion')) }} /> {zh ? '减少动态效果' : 'Reduce motion'}</label>
-    </Settings>}
   </>
 }
