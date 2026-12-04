@@ -7,6 +7,8 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 
 export interface GalleryItem {
   image: string
+  title?: string
+  tech?: string[]
   /** Hex color driving this item's own hologram neon duotone (see
    *  buildItems). Undefined falls back to the default cyan/magenta pair. */
   color?: string
@@ -14,7 +16,6 @@ export interface GalleryItem {
 
 export interface PlanetSite {
   id: string
-  /** Alternative art on the same orbital gallery engine. */
   grocery?: boolean
   groceryIndex?: number
   textureUrl: string
@@ -575,43 +576,8 @@ function getSolarTexture() {
   })
 }
 
-const groceryImageSources = new Map<string, { texture: THREE.Texture; pending: Set<THREE.Texture>; loaded: boolean }>()
-function grocerySprite(index: number | 'vending', size: number) {
-  const url = index === 'vending' ? '/cinema/vending.webp' : '/cinema/products.webp'
-  let source = groceryImageSources.get(url)
-  if (!source) {
-    const pending = new Set<THREE.Texture>()
-    const record = { texture: new THREE.Texture(), pending, loaded: false }
-    record.texture = new THREE.TextureLoader().load(url, () => {
-      record.loaded = true
-      pending.forEach(texture => { texture.needsUpdate = true }); pending.clear()
-    })
-    source = record; groceryImageSources.set(url, source)
-  }
-  // Clones share decoded image data; their UV rectangles stay independent.
-  const texture = source.texture.clone()
-  if (!source.loaded) source.pending.add(texture)
-  texture.colorSpace = THREE.SRGBColorSpace
-  texture.minFilter = THREE.LinearFilter
-  texture.generateMipmaps = false
-  if (typeof index === 'number') {
-    texture.repeat.set(1 / 4, 1 / 3)
-    texture.offset.set((index % 4) / 4, 1 - (Math.floor(index / 4) + 1) / 3)
-  }
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthWrite: false, toneMapped: false }))
-  sprite.scale.set(size * (index === 'vending' ? 1199 / 1312 : 1), size, 1)
-  return sprite
-}
-
-function createCraft(index: number, grocery = false): { group: THREE.Group; halo: THREE.Mesh } {
+function createCraft(index: number): { group: THREE.Group; halo: THREE.Mesh } {
   const group = new THREE.Group()
-  if (grocery) {
-    group.add(grocerySprite(9 + index % 3, .72))
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry(.01, .01), new THREE.MeshBasicMaterial())
-    halo.visible = false
-    group.add(halo)
-    return { group, halo }
-  }
   const G = CRAFT_GEO
   // Painted white, not polished metal: there's no environment map in this
   // scene, so a high-metalness hull would render grey-to-black.
@@ -1393,8 +1359,6 @@ class PlanetInstance {
   // the craft ring these run for every planet regardless of focus, since
   // they're visible in the overview too.
   aura?: THREE.Mesh
-  groceryArt?: THREE.Sprite
-  groceryArtTarget = 0
   auraBaseIntensity = 0
   starRing: {
     sprite: THREE.Sprite
@@ -1571,28 +1535,19 @@ class PlanetInstance {
     this.group.userData.planetId = site.id
 
     const loader = new THREE.TextureLoader()
-    const tex = site.grocery ? null : loader.load(site.textureUrl)
-    if (tex) tex.colorSpace = THREE.SRGBColorSpace
+    const tex = loader.load(site.textureUrl)
+    tex.colorSpace = THREE.SRGBColorSpace
     // The Sun is a light source, not something lit by one — emissive so it
     // glows on its own regardless of the scene's actual lighting.
     const isSun = site.id === 'sun'
     this.mesh = new THREE.Mesh(
       new THREE.SphereGeometry(site.radius, 48, 48),
-      site.grocery
-        ? new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
-        : isSun
+      isSun
         ? new THREE.MeshBasicMaterial({ map: tex })
         : new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0 })
     )
     this.mesh.userData.planetId = site.id
     this.group.add(this.mesh)
-    if (site.grocery) {
-      const art = grocerySprite(isSun ? 'vending' : site.groceryIndex ?? 0, isSun ? 34 : site.radius * 6)
-      art.userData.planetId = site.id
-      this.groceryArt = art
-      this.groceryArtTarget = art.scale.y
-      this.group.add(art)
-    }
 
     if (site.cloudTextureUrl) {
       const cloudTex = loader.load(site.cloudTextureUrl)
@@ -1651,13 +1606,9 @@ class PlanetInstance {
     }
 
     if (site.orbitRadius > 0) {
-      const trail = new THREE.Color(site.grocery ? 0x96663e : 0xc9a84c)
+      const trail = new THREE.Color(0xc9a84c)
       if (site.auraColor) trail.lerp(new THREE.Color(site.auraColor), 0.6)
       this.orbitLine = createOrbitRing(site.orbitRadius, trail)
-      if (site.grocery) {
-        ;(this.orbitLine.material as THREE.Material).dispose()
-        this.orbitLine.material = new THREE.LineBasicMaterial({ color: 0x845935, transparent: true, opacity: .2, depthWrite: false })
-      }
       if (site.orbitParent) {
         // Parented at construction time by the App once every instance
         // exists (see App constructor) so it can track a moving parent
@@ -1789,7 +1740,7 @@ class PlanetInstance {
 
     items.forEach((item, index) => {
       const neon = item.color ? neonFrom(item.color) : NEON_CYAN
-      const { group: craft, halo } = createCraft(index, this.site.grocery)
+      const { group: craft, halo } = createCraft(index)
       craft.userData.index = index
       craft.visible = false
       this.group.add(craft)
@@ -1801,7 +1752,6 @@ class PlanetInstance {
       // the camera while the craft (still riding the ring/orbit) beams
       // across the gap to it each time it swings into position.
       const laser = createLaser()
-      if (this.site.grocery) (laser.material as THREE.Material).colorWrite = false
       laser.userData.index = index
       laser.visible = false
       this.scene.add(laser)
@@ -1927,14 +1877,13 @@ class PlanetInstance {
   }
 
   advanceOrbit(parentPos: THREE.Vector3, time: number) {
-    const quiet = this.site.grocery && document.documentElement.dataset.cinemaMotion === 'reduced'
-    if (!quiet) this.orbitAngle += this.site.orbitSpeed
+    this.orbitAngle += this.site.orbitSpeed
     this.group.position.set(
       parentPos.x + this.site.orbitRadius * Math.cos(this.orbitAngle),
       parentPos.y,
       parentPos.z + this.site.orbitRadius * Math.sin(this.orbitAngle)
     )
-    if (!quiet) this.group.rotation.y += SELF_SPIN_SPEED
+    this.group.rotation.y += SELF_SPIN_SPEED
     // A bit faster than the surface itself, so the cloud shell visibly
     // drifts relative to the ground rather than spinning as one rigid
     // piece with it.
@@ -1946,10 +1895,6 @@ class PlanetInstance {
   // of focus — the halo ring and rim glow are visible in the overview
   // too, not just once a planet's entered.
   _updateOrnamentation(time: number) {
-    if (this.groceryArt) {
-      const size = THREE.MathUtils.lerp(this.groceryArt.scale.y, this.groceryArtTarget, .07)
-      this.groceryArt.scale.set(size * (this.site.id === 'sun' ? 1199 / 1312 : 1), size, 1)
-    }
     if (this.starRing.length) {
       // Tied to orbitAngle (not a separate counter) so a drag that spins
       // the orbit visibly spins the halo along with it too.
@@ -1982,7 +1927,6 @@ class PlanetInstance {
   }
 
   setCraftVisible(visible: boolean) {
-    if (this.groceryArt && this.site.id !== 'sun') this.groceryArtTarget = this.site.radius * (visible ? 3 : 6)
     this.crafts.forEach((c) => (c.visible = visible))
     if (!visible) {
       this.screens.forEach((s) => (s.visible = false))
@@ -2010,7 +1954,7 @@ class PlanetInstance {
    *  orbit parent group's own Y rotation (the Moon's ring is parented to
    *  Earth's spinning group), which offsets the ring's local frame. */
   updateOrbitTrail(parentSpin: number) {
-    if (!this.orbitLine || this.site.grocery) return
+    if (!this.orbitLine) return
     ;(this.orbitLine.material as THREE.ShaderMaterial).uniforms.uHead.value = this.orbitAngle + parentSpin
   }
 
@@ -2371,7 +2315,7 @@ class PlanetInstance {
   // any other change to it — idle rotation resumes from wherever a drag
   // left it, no special-casing needed.
   idleSelectionUpdate(time: number) {
-    if (!(this.site.grocery && document.documentElement.dataset.cinemaMotion === 'reduced')) this.ringPhase = wrap01(this.ringPhase + IDLE_ORBIT_SPEED)
+    this.ringPhase = wrap01(this.ringPhase + IDLE_ORBIT_SPEED)
     for (let i = 0; i < this.count; i++) {
       this._idlePosition(i, wrap01(this.ringPhase + i / this.count), time)
     }
@@ -2419,15 +2363,7 @@ class PlanetInstance {
         mat.dispose()
       })
     })
-    if (this.site.grocery) this.group.traverse(object => {
-      if (object instanceof THREE.Sprite) { object.material.map?.dispose(); object.material.dispose() }
-    })
-    this.crafts.forEach((c) => {
-      if (this.site.grocery) c.traverse(object => {
-        if (object instanceof THREE.Mesh) { object.geometry.dispose(); (object.material as THREE.Material).dispose() }
-      })
-      this.group.remove(c)
-    })
+    this.crafts.forEach((c) => this.group.remove(c))
     this.screens.forEach((s) => {
       this.scene.remove(s)
       s.geometry.dispose()
@@ -3021,12 +2957,9 @@ class App {
 
     this.camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 400)
 
-    const grocery = planetSites.some(site => site.grocery)
-    if (!grocery) {
-      this.buildMilkyWay()
-      this.buildStarfield()
-      this.buildGalaxyBackdrop()
-    }
+    this.buildMilkyWay()
+    this.buildStarfield()
+    this.buildGalaxyBackdrop()
     this.buildLights()
 
     this.planets = planetSites.map((site, i) => {
@@ -3039,7 +2972,8 @@ class App {
     })
     this.contentPlanets = this.planets.filter((p) => p.count > 0)
 
-    if (!grocery) { this.buildCore(); this.setupBloom() }
+    this.buildCore()
+    this.setupBloom()
 
     // Parent each orbit-parented ring (the Moon's) to its parent's group so
     // it visually travels with it.
@@ -3567,7 +3501,7 @@ class App {
     this.pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1
     this.raycaster.setFromCamera(this.pointerNdc, this.camera)
     const hits = this.raycaster.intersectObjects(
-      this.contentPlanets.map((p) => p.groceryArt ?? p.mesh),
+      this.contentPlanets.map((p) => p.mesh),
       false
     )
     if (hits.length === 0) return null
@@ -3997,7 +3931,7 @@ const SolarSystemGallery = forwardRef<SolarSystemGalleryHandle, SolarSystemGalle
       className="h-full w-full touch-pan-y outline-none active:cursor-grabbing"
       tabIndex={0}
       role="region"
-      aria-label={planets.some(site => site.grocery) ? 'General store project gallery. Choose a product, then a bag, receipt or cart to preview a project. All projects are also available in the card view.' : 'Solar system project gallery. Click a planet to enter it, then click a craft to preview a project.'}
+      aria-label="Solar system project gallery. Click a planet to enter it, then click a craft to preview a project."
     />
   )
 })

@@ -50,7 +50,7 @@ export default function ProjectPreviewModal({
 }) {
   const { t, language } = useLanguage()
   const { presentation } = usePresentation()
-  const detailColor = presentation === 'cinema' ? '#93432d' : project.color
+  const detailColor = presentation === 'depends' ? '#93432d' : project.color
   const [index, setIndex] = useState(0)
   const shots = project.gallery
   const shot = shots[index]

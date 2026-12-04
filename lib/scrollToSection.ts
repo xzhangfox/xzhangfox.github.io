@@ -5,7 +5,7 @@ const NAV_H = 64 // the fixed header (h-16)
  *  that still leaves the section heading visible below the fixed header —
  *  rather than the section's top padding, which left the galaxy cut off. */
 export function scrollToSection(href: string) {
-  if (document.documentElement.dataset.presentation === 'cinema') {
+  if (document.documentElement.dataset.presentation === 'depends') {
     const event = new CustomEvent('portfolio:navigate', { cancelable: true, detail: { href } })
     if (!window.dispatchEvent(event)) return
   }

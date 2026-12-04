@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import FadeIn from './FadeIn'
 import SolarSystemGallery, { type SolarSystemGalleryHandle, type PlanetSite, type ScreenRect } from './SolarSystemGallery'
+import GroceryGallery from './GroceryGallery'
 import ProjectPreviewModal, { type PreviewProject } from './ProjectPreviewModal'
 import { projects } from '@/lib/data'
 import { useLanguage } from '@/lib/i18n'
@@ -188,13 +189,13 @@ const PLANETS: PlanetSite[] = [
 ]
 
 const GROCERY_INDEX: Record<string, number> = { mercury: 0, venus: 1, earth: 2, mars: 3, jupiter: 4, saturn: 5, moon: 6, uranus: 7, neptune: 8 }
-// Keep the original grouping and camera/orbit model. Only the art changes.
+// Preserve the project groups; Depends supplies its own grounded 3D staging.
 const GROCERY_PLANETS: PlanetSite[] = PLANETS.map(site => ({
   ...site, grocery: true, groceryIndex: GROCERY_INDEX[site.id],
-  radius: site.id === 'moon' ? 1.25 : site.id === 'sun' ? site.radius : Math.max(1.6, site.radius),
-  orbitRadius: site.id === 'moon' ? 5.5 : site.orbitRadius,
-  hasRing: false, ringTextureUrl: undefined, cloudTextureUrl: undefined,
-  auraColor: undefined, starRingCount: 0,
+  items: site.items?.map(item => {
+    const project = projects.find(project => project.image === item.image)
+    return { ...item, title: project?.title, tech: project?.tech }
+  }),
 }))
 
 // Badge border/glow per planet, matched to that planet's own aura color
@@ -685,13 +686,13 @@ const WORMHOLE_MS = 1600
 export default function Projects() {
   const { t, language } = useLanguage()
   const { presentation, hydrated } = usePresentation()
-  const cinema = presentation === 'cinema', zh = language === 'zh'
+  const cinema = presentation === 'depends', zh = language === 'zh'
   const display = cinema ? {
     ...t.projects,
     headingPre: zh ? '项目' : 'The', headingGold: zh ? '杂货店' : 'General Store', headingPost: '',
     subDesc: zh ? '挑一件商品，打开其中的项目。熟悉的轨道，装满了我打造的产品。' : 'Pick a little something. Each product holds a collection of things I’ve built.',
     liveBadgeOverview: zh ? '挑选商品 · 探索项目' : 'Pick a product · discover a project',
-    liveBadgeEntered: zh ? '选择购物袋、小票或购物车' : 'Choose a bag, receipt or cart',
+    liveBadgeEntered: zh ? '选择购物袋或购物车，展开项目小票' : 'Choose a bag or cart · unfold a project receipt',
     galleryView: zh ? '浏览所有项目' : 'Browse all projects', backToGalaxy: zh ? '返回杂货店' : 'Back to the store',
     hudLabel: zh ? '查看项目' : 'Take a closer look',
   } : t.projects
@@ -814,7 +815,7 @@ export default function Projects() {
       const project = currentProjects[index]
       if (project) {
         setOpenOriginRect(rect)
-        setOpenRestWidth(undefined)
+        setOpenRestWidth(cinema ? galleryRef.current?.getFocusScreenWidth() : undefined)
         setOpenId(project.id)
         // The modal's own backdrop is translucent and doesn't span the
         // whole viewport-relative craft position, so tell the gallery to
@@ -824,7 +825,7 @@ export default function Projects() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, activePlanetId]
+    [t, activePlanetId, cinema]
   )
 
   // The HUD panel opens the same project the same way a direct craft
@@ -963,16 +964,23 @@ export default function Projects() {
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-bg to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-t from-bg to-transparent" />
 
-        {hydrated && <SolarSystemGallery
+        {hydrated && (cinema ? <GroceryGallery
           ref={galleryRef}
-          planets={cinema ? GROCERY_PLANETS : PLANETS}
+          planets={GROCERY_PLANETS}
+          onItemClick={handleItemClick}
+          onActiveIndexChange={setActiveIndex}
+          onActivePlanetChange={setActivePlanetId}
+          onHoverChange={setHoverInfo}
+        /> : <SolarSystemGallery
+          ref={galleryRef}
+          planets={PLANETS}
           borderRadius={0.04}
           aspect={16 / 9}
           onItemClick={handleItemClick}
           onActiveIndexChange={setActiveIndex}
           onActivePlanetChange={setActivePlanetId}
           onHoverChange={setHoverInfo}
-        />}
+        />)}
 
         {/* Top-left: in the overview, a badge per content planet (an
             alternate entry point to clicking the tiny 3D mesh); once
@@ -1003,7 +1011,7 @@ export default function Projects() {
                 >
                   {CONTENT_PLANET_IDS.map((id) => cinema ? (
                     <button key={id} type="button" className="grocery-badge" data-grocery={id} title={projectsByPlanet[id].map(project => project.title).join(' · ')} aria-label={`${zh ? '探索' : 'Explore'} ${productLabels[id]}: ${projectsByPlanet[id].map(project => project.title).join(', ')}`} onClick={() => galleryRef.current?.enterPlanet(id)}>
-                      <span className="grocery-sprite" aria-hidden="true" style={{ backgroundPosition: `${(GROCERY_INDEX[id] % 4) * 100 / 3}% ${Math.floor(GROCERY_INDEX[id] / 4) * 50}%` }} />
+                      <span className="grocery-ticket-index" aria-hidden="true">{String(CONTENT_PLANET_IDS.indexOf(id) + 1).padStart(2, '0')}</span>
                       <span className="grocery-word">{productLabels[id]}</span>
                     </button>
                   ) : (

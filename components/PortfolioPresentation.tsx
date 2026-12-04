@@ -9,5 +9,5 @@ const CinemaStage = dynamic(() => import('./CinemaStage'), { ssr: false })
 export default function PortfolioPresentation() {
   const { presentation, hydrated } = usePresentation()
   if (!hydrated) return null
-  return presentation === 'galaxy' ? <><HeroAtmosphere /><LiquidEtherGlobal /></> : <CinemaStage />
+  return <><HeroAtmosphere controls={presentation === 'galaxy'} />{presentation === 'galaxy' ? <LiquidEtherGlobal /> : <CinemaStage />}</>
 }

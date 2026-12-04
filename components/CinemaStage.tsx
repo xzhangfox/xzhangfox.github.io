@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Settings as Gear } from 'lucide-react'
 import { CINEMA_SCENES } from '@/lib/cinema'
 import { useLanguage } from '@/lib/i18n'
-import { Settings } from '@/flux-ui/Settings'
+import { Settings, SkySettings } from '@/flux-ui/Settings'
 import { useStoredTheme } from '@/flux-ui/ThemeContext'
 import PresentationPicker from './PresentationPicker'
 import CinemaEffects from './CinemaEffects'
@@ -19,13 +19,20 @@ export default function CinemaStage() {
   const scene = CINEMA_SCENES[sceneIndex], disposed = useRef(false), firstReady = useRef(false)
   const reduced = quiet || !!osReduced
   useEffect(() => {
+    const root = document.documentElement
+    const ready = () => { if (root.hasAttribute('data-sky-ready')) root.dataset.cinemaReady = 'true' }
+    const observer = new MutationObserver(ready)
+    observer.observe(root, { attributes: true, attributeFilter: ['data-sky-ready'] }); ready()
+    return () => observer.disconnect()
+  }, [])
+  useEffect(() => {
     document.documentElement.dataset.cinemaMotion = reduced ? 'reduced' : 'full'
     return () => { delete document.documentElement.dataset.cinemaMotion }
   }, [reduced])
   useEffect(() => {
     disposed.current = false
-    try { setQuiet(localStorage.getItem('portfolio-scene-motion') === 'reduced') } catch {}
-    const assets = [...new Set(CINEMA_SCENES.map(s => s.image))].map(id => { const image = new Image(); image.decoding = 'async'; image.src = `/cinema/${id}.webp`; return image })
+    const syncMotion = () => { try { setQuiet(localStorage.getItem('portfolio-scene-motion') === 'reduced') } catch {} }; syncMotion(); window.addEventListener('portfolio:motion', syncMotion)
+    const assets = [...new Set(CINEMA_SCENES.slice(1).map(s => s.image))].map(id => { const image = new Image(); image.decoding = 'async'; image.src = `/cinema/${id}.webp`; return image })
     const root = document.documentElement
     let frame = 0
     const update = () => {
@@ -39,7 +46,7 @@ export default function CinemaStage() {
     }
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
     window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); update()
-    return () => { disposed.current = true; cancelAnimationFrame(frame); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); assets.forEach(image => { image.onload = null }); delete root.dataset.cinemaScene; delete root.dataset.cinemaNight; delete root.dataset.cinemaReady; for (const key of ['--cinema-ink-rgb','--cinema-accent','--cinema-panel']) root.style.removeProperty(key) }
+    return () => { disposed.current = true; window.removeEventListener('portfolio:motion', syncMotion); cancelAnimationFrame(frame); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); assets.forEach(image => { image.onload = null }); delete root.dataset.cinemaScene; delete root.dataset.cinemaNight; delete root.dataset.cinemaReady; for (const key of ['--cinema-ink-rgb','--cinema-accent','--cinema-panel']) root.style.removeProperty(key) }
   }, [])
   useEffect(() => {
     const root = document.documentElement
@@ -77,13 +84,14 @@ export default function CinemaStage() {
     firstReady.current = true
     void document.fonts.ready.then(() => requestAnimationFrame(() => {
       if (disposed.current) return
-      document.documentElement.dataset.skyReady = 'true'; document.documentElement.dataset.cinemaReady = 'true'
+      document.documentElement.dataset.cinemaReady = 'true'
+      if ((document.querySelector('[data-home-hero]')?.getBoundingClientRect().bottom ?? 1) <= 0) document.documentElement.dataset.skyReady = 'true'
     }))
   }
   return <>
-    <div className="cinema-stage" aria-hidden="true" data-scene={scene.id}>
+    <div className="cinema-stage" aria-hidden="true" data-scene={scene.id} style={{ opacity: sceneIndex === 0 ? 0 : 1 }}>
       <AnimatePresence initial={false}>
-        <motion.img key={scene.id} src={`/cinema/${scene.image}.webp`} alt="" onLoad={ready} onError={ready} className="cinema-scene-image" style={{ objectPosition: scene.position }} initial={{ opacity: 0, scale: reduced ? 1 : 1.035 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? .15 : .85, ease: [.22, 1, .36, 1] }} />
+        {sceneIndex > 0 && <motion.img key={scene.id} src={`/cinema/${scene.image}.webp`} alt="" onLoad={ready} onError={ready} className="cinema-scene-image" style={{ objectPosition: scene.position }} initial={{ opacity: 0, scale: reduced ? 1 : 1.035 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? .15 : .85, ease: [.22, 1, .36, 1] }} />}
       </AnimatePresence>
       <div className="cinema-scene-grade" /><div className="cinema-grain" />
     </div>
@@ -92,8 +100,8 @@ export default function CinemaStage() {
     <motion.div className="cinema-shutter" aria-hidden="true" initial={false} animate={{ scaleY: curtain ? 1 : 0 }} transition={{ duration: reduced ? .1 : .22, ease: [.65, 0, .35, 1] }} />
     <div className="cinema-scene-caption" aria-hidden="true"><span>{String(sceneIndex + 1).padStart(2, '0')} / 07</span><span>{zh ? scene.zh : scene.en}</span></div>
     <button type="button" className="cinema-settings" aria-label={zh ? '设置' : 'Settings'} aria-haspopup="dialog" onClick={() => setOpen(true)}><Gear size={16} aria-hidden="true" /></button>
-    {open && <Settings app="portfolio" language={language} onLanguage={value => { if (value !== language) toggleLanguage() }} theme={theme} onTheme={setTheme} onClose={() => setOpen(false)} presentation={<PresentationPicker />} hideAppearance description={zh ? '一段关于数据、产品和交付的公路电影。' : 'A road movie about data, products and delivery.'}>
-      <label><input type="checkbox" checked={quiet} onChange={event => { setQuiet(event.target.checked); try { localStorage.setItem('portfolio-scene-motion', event.target.checked ? 'reduced' : 'full') } catch {} }} /> {zh ? '减少动态效果' : 'Reduce motion'}</label>
+    {open && <Settings app="portfolio" language={language} onLanguage={value => { if (value !== language) toggleLanguage() }} theme={theme} onTheme={setTheme} onClose={() => setOpen(false)} presentation={<><PresentationPicker /><SkySettings language={language} active={theme === 'sky'} onActivate={() => setTheme('sky')} /></>} hideAppearance description={zh ? '一段关于数据、产品和交付的公路电影。' : 'A road movie about data, products and delivery.'}>
+      <label><input type="checkbox" checked={quiet} onChange={event => { setQuiet(event.target.checked); try { localStorage.setItem('portfolio-scene-motion', event.target.checked ? 'reduced' : 'full') } catch {} window.dispatchEvent(new Event('portfolio:motion')) }} /> {zh ? '减少动态效果' : 'Reduce motion'}</label>
     </Settings>}
   </>
 }

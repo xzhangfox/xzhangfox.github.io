@@ -38,7 +38,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" data-theme="sky" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <head><script dangerouslySetInnerHTML={{__html:themeBootstrap + `;try{var ps=new URLSearchParams(location.search).get('style')||localStorage.getItem('portfolio-presentation');document.documentElement.dataset.presentation=ps==='galaxy'?'galaxy':'cinema'}catch(e){document.documentElement.dataset.presentation='cinema'}`}} /></head>
+      <head><script dangerouslySetInnerHTML={{__html:themeBootstrap + `;try{var ps=new URLSearchParams(location.search).get('style')||localStorage.getItem('portfolio-presentation');document.documentElement.dataset.presentation=ps==='galaxy'?'galaxy':'depends'}catch(e){document.documentElement.dataset.presentation='depends'}`}} /></head>
       <body className="font-sans bg-bg text-white antialiased">
         <LanguageProvider><PresentationProvider>{children}</PresentationProvider></LanguageProvider>
       </body>
