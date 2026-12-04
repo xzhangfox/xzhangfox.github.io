@@ -194,7 +194,7 @@ const GROCERY_PLANETS: PlanetSite[] = PLANETS.map(site => ({
   ...site, grocery: true, groceryIndex: GROCERY_INDEX[site.id],
   items: site.items?.map(item => {
     const project = projects.find(project => project.image === item.image)
-    return { ...item, title: project?.title, tech: project?.tech }
+    return { ...item, title: project?.title, subtitle: project?.subtitle, tech: project?.tech }
   }),
 }))
 
@@ -864,7 +864,7 @@ export default function Projects() {
   // spec. Driven by its own rAF loop (not React state) so tracking a
   // moving craft at 60fps never forces a re-render.
   useEffect(() => {
-    if (!activePlanetId) return
+    if (!activePlanetId || cinema) return
     const count = currentProjects.length
     let raf: number
     const tick = () => {
@@ -888,7 +888,7 @@ export default function Projects() {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activePlanetId])
+  }, [activePlanetId, cinema])
 
   // Tilts the whole gallery's camera from a top-down view toward a
   // look-up one as the section scrolls through the viewport — 0 right as
@@ -1007,7 +1007,7 @@ export default function Projects() {
                 <div
                   aria-hidden={gallery !== 'off'}
                   className="flex items-center gap-3 sm:gap-3.5"
-                  style={{ opacity: gallery === 'off' ? 1 : 0, visibility: gallery === 'off' ? 'visible' : 'hidden', transition: 'opacity 0.5s, visibility 0.5s' }}
+                  style={{ opacity: gallery === 'off' ? 1 : 0, visibility: gallery === 'off' ? 'inherit' : 'hidden', transition: 'opacity 0.5s, visibility 0.5s' }}
                 >
                   {CONTENT_PLANET_IDS.map((id) => cinema ? (
                     <button key={id} type="button" className="grocery-badge" data-grocery={id} title={projectsByPlanet[id].map(project => project.title).join(' · ')} aria-label={`${zh ? '探索' : 'Explore'} ${productLabels[id]}: ${projectsByPlanet[id].map(project => project.title).join(', ')}`} onClick={() => galleryRef.current?.enterPlanet(id)}>
@@ -1049,7 +1049,7 @@ export default function Projects() {
                   </svg>
                 </button>
                 {currentProjects.map((project, i) => cinema ? (
-                  <button key={project.id} type="button" className="grocery-badge grocery-project-tab" aria-pressed={activeIndex === i} title={project.title} onClick={() => galleryRef.current?.goTo(i)}>
+                  <button key={project.id} type="button" className="grocery-badge grocery-project-tab" aria-pressed={activeIndex === i} title={project.title} onClick={() => activeIndex === i ? openActiveProject() : galleryRef.current?.goTo(i)}>
                     <span className="truncate">{project.title}</span>
                   </button>
                 ) : (
@@ -1208,7 +1208,7 @@ export default function Projects() {
 
         {/* Carrier/HUD-style readout — only once a project's actually
             focused, not just while idling on the ring. */}
-        {activeProject && (
+        {activeProject && !cinema && (
           <div className={cinema ? 'grocery-intro-position pointer-events-none z-20' : 'pointer-events-none absolute right-2 top-2 z-10 w-[168px] sm:right-4 sm:top-4 sm:w-[220px]'}>
             <AnimatePresence mode="wait">
               <motion.div
@@ -1246,7 +1246,7 @@ export default function Projects() {
             while its craft is currently swinging close to the camera (and
             nothing's selected). Clicking one starts the same fly-to-focus
             sequence a direct craft click would. */}
-        {currentProjects.map((project, i) => (
+        {!cinema && currentProjects.map((project, i) => (
           <div
             key={project.id}
             ref={(el) => {
@@ -1263,7 +1263,7 @@ export default function Projects() {
 
         {/* Simple hover tooltip — a craft idling on the ring, not yet
             clicked, just names itself. */}
-        {hoverInfo && hoveredProject && (
+        {!cinema && hoverInfo && hoveredProject && (
           <div
             className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-full rounded-md border border-gold/30 bg-black/80 px-2.5 py-1 text-[11px] font-medium text-white/90 backdrop-blur-sm"
             style={{ left: hoverInfo.clientX, top: hoverInfo.clientY - 14 }}

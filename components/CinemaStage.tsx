@@ -91,7 +91,7 @@ export default function CinemaStage() {
   return <>
     <div className="cinema-stage" aria-hidden="true" data-scene={scene.id} style={{ opacity: sceneIndex === 0 ? 0 : 1 }}>
       <AnimatePresence initial={false}>
-        {sceneIndex > 0 && <motion.img key={scene.id} src={`/cinema/${scene.image}.webp`} alt="" onLoad={ready} onError={ready} className="cinema-scene-image" style={{ objectPosition: scene.position }} initial={{ opacity: 0, scale: reduced ? 1 : 1.035 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? .15 : .85, ease: [.22, 1, .36, 1] }} />}
+        {sceneIndex > 0 && <motion.img key={scene.id} src={`/cinema/${scene.image}.webp`} alt="" onLoad={ready} onError={ready} className={`cinema-scene-image ${scene.id === 'projects' ? 'cinema-store-backdrop' : ''}`} style={{ objectPosition: scene.position }} initial={{ opacity: 0, scale: reduced ? 1 : 1.035 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? .15 : .85, ease: [.22, 1, .36, 1] }} />}
       </AnimatePresence>
       <div className="cinema-scene-grade" /><div className="cinema-grain" />
     </div>

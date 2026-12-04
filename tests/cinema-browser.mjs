@@ -56,8 +56,7 @@ try {
         const badge = page.getByRole('button', { name, exact: true })
         await badge.waitFor(); await page.waitForTimeout(1500); await badge.click()
         assert.ok((await world.getAttribute('data-carriers')).split(',').every(kind => kind === 'receipt'))
-        const hud = page.getByRole('button', { name: new RegExp('Take a closer look.*' + name) })
-        await hud.waitFor(); await page.waitForTimeout(1800); await hud.click()
+        await page.waitForTimeout(1800); await badge.click()
         assert.equal(await world.getAttribute('data-receipt'), 'paper-3d')
         await page.locator('.project-preview').waitFor()
         await page.waitForTimeout(750)
@@ -81,6 +80,8 @@ try {
     }
     for (const id of ['home', 'about', 'experience', 'skills', 'education', 'contact']) {
       await at(page, id)
+      assert.equal(await page.locator('[data-grocery=moon]').isVisible(), false, `${id} hides product selectors, including their children`)
+      assert.equal(await page.locator('.grocery-hint').isVisible(), false)
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${id} fits at ${width}`)
       if ((width === 1440 || width === 390) && ['home', 'about', 'contact'].includes(id)) await page.screenshot({ path: `artifacts/cinema-${id}-final-${width}.png` })
     }

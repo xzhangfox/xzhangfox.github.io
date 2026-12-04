@@ -64,7 +64,7 @@ html[data-presentation=depends] #flux-galaxy{height:calc(100svh - 164px);min-hei
 .grocery-toolbar>div:first-child{min-width:0;flex-shrink:1}
 .grocery-toolbar{position:fixed;left:24px;right:24px;top:108px}
 .grocery-gallery-toggle{position:fixed;right:24px;top:114px}
-html:not([data-cinema-scene=projects]) :is(.grocery-toolbar,.grocery-gallery-toggle){visibility:hidden;pointer-events:none}
+html:not([data-cinema-scene=projects]) :is(.grocery-toolbar,.grocery-gallery-toggle){display:none}
 .grocery-hint{flex-shrink:0;max-width:310px;padding:9px 12px;border:1px solid #82664740;border-radius:24px;background:#f5ebd7c9;color:#594c38;backdrop-filter:blur(14px);font:10px/1.45 var(--font-mono),monospace;box-shadow:0 4px 20px #422b1310}
 .grocery-project-tab{max-width:112px;min-width:0;white-space:nowrap}
 .grocery-project-tab[aria-pressed=true]{background:#a54832;color:#fff3da;border-color:#a54832}
@@ -96,3 +96,8 @@ html[data-presentation=depends] #projects .receipt-preview .project-backdrop{bac
   .receipt-sheet h3{font-size:25px}
 }
 @media(max-width:360px){.grocery-hint{max-width:111px;font-size:7px}.grocery-toolbar{gap:5px}.grocery-toolbar .grocery-badge{font-size:7px}.grocery-project-tab{max-width:57px}}
+.cinema-scene-image.cinema-store-backdrop{inset:-32px;width:calc(100% + 64px);height:calc(100% + 64px);max-width:none;filter:blur(10px) saturate(.85) brightness(.9)}
+.cinema-stage[data-scene=projects] .cinema-scene-grade{background:radial-gradient(ellipse at 50% 56%,transparent 24%,#30231730 100%)}
+.grocery-world{cursor:grab}.grocery-world[data-dragging=true]{cursor:grabbing}
+.grocery-world:focus-visible{outline:1px dashed #9c7456;outline-offset:-8px}
+@media(max-width:640px){.cinema-scene-image.cinema-store-backdrop{filter:blur(7px) saturate(.85) brightness(.9)}}

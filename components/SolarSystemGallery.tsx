@@ -8,6 +8,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 export interface GalleryItem {
   image: string
   title?: string
+  subtitle?: string
   tech?: string[]
   /** Hex color driving this item's own hologram neon duotone (see
    *  buildItems). Undefined falls back to the default cyan/magenta pair. */

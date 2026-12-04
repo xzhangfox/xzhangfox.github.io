@@ -187,7 +187,7 @@ export function createVendingMachine() {
   return group
 }
 
-export function createReceipt(item: { image: string; title?: string; tech?: string[] }, zh = false) {
+export function createReceipt(item: { image: string; title?: string; subtitle?: string; tech?: string[] }, zh = false) {
   const group = new THREE.Group(); group.userData.kind = 'receipt'
   const w = 2.05, h = 3.9, geometry = new THREE.PlaneGeometry(w, h, 32, 64), pos = geometry.getAttribute('position')
   for (let i = 0; i < pos.count; i++) {
@@ -203,12 +203,19 @@ export function createReceipt(item: { image: string; title?: string; tech?: stri
     ctx.fillStyle = '#f3ecd9'; ctx.fillRect(0, 0, 768, 1460)
     if (paper) ctx.drawImage(paper, 0, 0, 768, 1460)
     ctx.fillStyle = C.ink; ctx.textAlign = 'center'
-    ctx.font = 'bold 51px monospace'; ctx.fillText('FLUX', 384, 110); ctx.font = '23px monospace'; ctx.fillText('THE GENERAL STORE', 384, 155); ctx.font = '18px monospace'; ctx.fillText('A LITTLE SOMETHING I BUILT', 384, 199)
-    ctx.strokeStyle = '#8d7963'; ctx.setLineDash([9, 9]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(57, 235); ctx.lineTo(711, 235); ctx.stroke()
-    ctx.font = '19px monospace'; ctx.textAlign = 'left'; ctx.fillText('QTY   PROJECT', 65, 285)
-    ctx.font = 'bold 33px monospace'; const title = item.title || 'SELECTED PROJECT', words = title.split(' '); let line = '', y = 345
-    for (const word of words) { const next = line ? line + ' ' + word : word; if (ctx.measureText(next).width > 630) { ctx.fillText(line, 65, y); y += 42; line = word } else line = next }
+    ctx.font = 'bold 34px monospace'; ctx.fillText('FLUX', 384, 65); ctx.font = '18px monospace'; ctx.fillText('THE GENERAL STORE', 384, 105)
+    ctx.strokeStyle = '#8d7963'; ctx.setLineDash([9, 9]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(57, 140); ctx.lineTo(711, 140); ctx.stroke()
+    ctx.font = '19px monospace'; ctx.textAlign = 'left'; ctx.fillText(zh ? '项目档案' : 'PROJECT / A LITTLE SOMETHING I BUILT', 65, 182)
+    ctx.fillStyle = '#27241d'; ctx.font = 'bold 72px monospace'; const title = item.title || 'SELECTED PROJECT', words = title.split(' '); let line = '', y = 270
+    for (const word of words) { const next = line ? line + ' ' + word : word; if (ctx.measureText(next).width > 640 && line) { ctx.fillText(line, 65, y); y += 78; line = word } else line = next }
     ctx.fillText(line, 65, y)
+    ctx.font = '24px monospace'; let subtitle = '', sy = 388
+    for (const word of (item.subtitle || '').split(' ')) {
+      const next = subtitle ? subtitle + ' ' + word : word
+      if (ctx.measureText(next).width > 630 && subtitle) { ctx.fillText(subtitle, 65, sy); sy += 27; subtitle = word; if (sy > 415) break } else subtitle = next
+    }
+    if (sy <= 415) ctx.fillText(subtitle, 65, sy)
+    group.userData.printedTitle = title; group.userData.printedSubtitle = item.subtitle || ''
     if (preview) { ctx.save(); ctx.filter = 'saturate(.35) sepia(.2)'; ctx.drawImage(preview, 64, 435, 640, 365); ctx.restore() }
     else { ctx.fillStyle = '#e6d7b9'; ctx.fillRect(64, 435, 640, 365) }
     ctx.fillStyle = C.ink; ctx.font = '19px monospace'; ctx.fillText('BUILT WITH', 65, 875)
