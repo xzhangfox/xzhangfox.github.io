@@ -28,6 +28,7 @@ export default function SkyStartup() {
     <div className="sky-startup" role="status" aria-live="polite">
       <span className="sr-only">{language === 'zh' ? '正在准备天空' : 'Preparing the sky'}</span>
       <div className="sky-startup-flight">
+        <div className="sky-startup-drift">
         <svg className="sky-startup-morpho" viewBox="0 0 160 130" fill="none" aria-hidden="true">
           <defs>
             <radialGradient id="startup-blue" cx="0" cy="0" r="1" gradientTransform="translate(80 55) scale(72 65)" gradientUnits="userSpaceOnUse">
@@ -43,8 +44,11 @@ export default function SkyStartup() {
           <g className="sky-startup-wing"><use href="#startup-wing" /></g>
           <g className="sky-startup-wing sky-startup-wing-right"><use href="#startup-wing" transform="translate(160 0) scale(-1 1)" /></g>
           <path d="M78 47Q74 26 68 23M82 47Q86 26 92 23" stroke="#182d43" strokeWidth="1.3" strokeLinecap="round" />
-          <ellipse cx="80" cy="69" rx="3" ry="26" fill="#172b41" /><ellipse cx="80" cy="46" rx="3.8" ry="4" fill="#172b41" />
+          <path d="M78 60Q69 63 75 75M82 60Q91 63 85 75M78 65Q70 75 76 82M82 65Q90 75 84 82" stroke="#25364a" strokeWidth="1.1" strokeLinecap="round" />
+          <g className="sky-startup-abdomen"><ellipse cx="80" cy="72" rx="2.8" ry="23" fill="#25384b" /><path d="M78 77H82M78 82H82M79 87H81" stroke="#a5bbc3" strokeWidth=".6" /></g>
+          <ellipse cx="80" cy="57" rx="3.6" ry="10" fill="#172b41" /><ellipse cx="80" cy="46" rx="3.8" ry="4" fill="#172b41" />
         </svg>
+        </div>
       </div>
     </div>
   )

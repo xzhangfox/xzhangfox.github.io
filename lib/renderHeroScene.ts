@@ -107,26 +107,29 @@ uniform sampler2D clearSky,softSky,letters,windowField,water,traces;
 uniform vec2 resolution;
 uniform vec3 milk;
 uniform float fog,night,scrollOffset,insetDepth;
-uniform sampler2D morpho;
+uniform sampler2D morpho,morphoBody;
 uniform vec2 mCenter,mAxis;
-uniform float mSize,mOpen,mDepth,mShow,mGlow;
+uniform float mSize,mDepth,mShow,mGlow,mContact,mResolution;
 ${noise}
 // The butterfly is on the sky side: lod 0-ish through the openings, a wide mip blur through the frost.
-vec4 butterfly(vec2 p,float blur){
+vec2 butterflyUV(vec2 p){
  vec2 d=(p*resolution-mCenter)/mSize;
  vec2 l=vec2(dot(d,vec2(mAxis.y,-mAxis.x)),dot(d,mAxis));
- float ax=abs(l.x);l.x=sign(l.x)*(min(ax,.02)+max(0.,ax-.02)/mOpen);
- vec2 uv=l+.5;
+ return l+.5;
+}
+vec4 butterfly(vec2 p,float blur){
+ vec2 uv=butterflyUV(p);
  if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return vec4(0.);
- float lod=max(0.,log2(512./mSize))+blur;
+ float lod=max(0.,log2(mResolution/mSize))+blur;
  vec4 c=textureLod(morpho,uv,lod);
- if(blur>0.){vec2 o=exp2(lod)/512.*vec2(.6,-.6);c=(c*2.+textureLod(morpho,uv+o,lod)+textureLod(morpho,uv-o,lod)+textureLod(morpho,uv+o.yx,lod)+textureLod(morpho,uv-o.yx,lod))/6.;}
+ if(blur>0.){vec2 o=exp2(lod)/mResolution*vec2(.6,-.6);c=(c*2.+textureLod(morpho,uv+o,lod)+textureLod(morpho,uv-o,lod)+textureLod(morpho,uv+o.yx,lod)+textureLod(morpho,uv-o.yx,lod))/6.;}
  return vec4(c.rgb*mGlow,c.a)*mShow;
 }
 float aperture(vec2 p){p.y-=scrollOffset;return texture2D(letters,clamp(p,vec2(0.),vec2(1.))).a;}
 vec4 windowSurface(vec2 p){p.y-=scrollOffset;return texture2D(windowField,clamp(vec2(p.x,1.-p.y),vec2(0.),vec2(1.)));}
 vec3 pane(vec2 p){
- float window=aperture(p),trail=texture2D(traces,vec2(p.x,p.y-scrollOffset)).r;
+ vec4 history=texture2D(traces,vec2(p.x,p.y-scrollOffset));
+ float window=aperture(p),trail=history.r,footprint=history.g;
  vec2 rough=vec2(hash(floor(p*resolution)),hash(floor(p*resolution)+13.))-.5;
  vec3 blur=texture2D(softSky,p+rough/resolution*1.5).rgb;
  vec4 shade=vec4(0.),wings=vec4(0.);
@@ -134,8 +137,18 @@ vec3 pane(vec2 p){
  blur=blur*(1.-shade.a)+shade.rgb;
  float breath=fbm(p*vec2(3.,2.)+7.);
  // Frost scatters less for things pressed close to it, so a resting butterfly reads a little clearer.
- float opacity=.77+fog*(.06+breath*.07)-trail*(.035+fog*.13)-shade.a*(1.-mDepth)*.2;
+ float opacity=.77+fog*(.06+breath*.07)-trail*(.035+fog*.13)-footprint*.36-shade.a*(1.-mDepth)*.2;
  vec3 frost=mix(blur,milk,opacity);
+ // Only a soft antenna silhouette is allowed closer to the pane. The abdomen
+ // stays within the same frosted blur as the wings; footprints carry the detail.
+ if(mContact>.001&&mShow>0.){
+   vec2 uv=butterflyUV(p);
+   if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqual(uv,vec2(1.)))){
+     vec2 o=vec2(1.8/mSize);vec4 touch=texture2D(morphoBody,uv)*.5;
+     touch+=(texture2D(morphoBody,uv+o)+texture2D(morphoBody,uv-o))*.25;
+     float a=mContact*.2*smoothstep(.565,.6,uv.y);frost=frost*(1.-touch.a*a)+touch.rgb*mGlow*a;
+   }
+ }
  float glassEdge=min(min(p.x,1.-p.x),min(p.y,1.-p.y));
  float crystal=(1.-smoothstep(0.,.19,glassEdge))*(.28+.72*pow(abs(sin((p.x+p.y)*113.+noise2(p*24.)*8.)),14.));
  frost=mix(frost,vec3(.84,.94,1.),frostAmount*crystal*.8);
@@ -178,7 +191,8 @@ void main(){
  // Condensation consists of very small beads, rather than a uniform fog overlay.
  vec2 g=p*resolution/8.,cell=floor(g),f=fract(g)-.5;
  float seed=hash(cell),micro=(1.-smoothstep(.02,.13,length(f-vec2(seed-.5,hash(cell+8.)-.5)*.5)));
- float condensation=fog*step(.71,seed)*(1.-texture2D(traces,vec2(p.x,p.y-scrollOffset)).r*.9)*(1.-aperture(p));
+ vec4 marks=texture2D(traces,vec2(p.x,p.y-scrollOffset));
+ float condensation=fog*step(.71,seed)*(1.-max(marks.r,marks.g)*.9)*(1.-aperture(p));
  color+=micro*condensation*.055;
  gl_FragColor=vec4(color,1.);
 }`
@@ -207,7 +221,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
   let env=initial, quiet=reduced, visible=true, disposed=false, lost=false
   let width=1,height=1,dpr=1,elapsed=0,previous=0,frame=0,rain=env.rain,fog=env.fog,wet=env.wetness,spawn=0
   let drops:GlassDrop[]=[],field=createApertureField(new Uint8Array(1),1,1)
-  let wetHistory=createWetHistory(1,1),trailImage:ImageData|null=null
+  let wetHistory=createWetHistory(1,1),footHistory=createWetHistory(1,1),trailImage:ImageData|null=null
   const stats=dropStats(),morpho=createMorpho()
   let cloudsSettled=false,fontsSettled=document.fonts.status==='loaded'
   const cloudImage=new Image()
@@ -220,12 +234,14 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
   let fieldTexture=new THREE.DataTexture(field.pixels,1,1,THREE.RGBAFormat)
   for(const texture of [cloudTexture,letterTexture,traceTexture]) {texture.minFilter=texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=false}
   const morphoTexture=new THREE.CanvasTexture(morpho.sprite);morphoTexture.minFilter=THREE.LinearMipmapLinearFilter;morphoTexture.premultiplyAlpha=true
+  const morphoBodyTexture=new THREE.CanvasTexture(morpho.contactSprite);morphoBodyTexture.minFilter=morphoBodyTexture.magFilter=THREE.LinearFilter;morphoBodyTexture.generateMipmaps=false;morphoBodyTexture.premultiplyAlpha=true
   let morphoVersion=0
+  let footprintCount=0
   const target=()=>new THREE.WebGLRenderTarget(1,1,{depthBuffer:false,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter})
   const skyTarget=target(),blurA=target(),blurB=target(),waterTarget=target()
   const skyUniforms={clouds:{value:cloudTexture},topColor:{value:new THREE.Vector3()},bottomColor:{value:new THREE.Vector3()},cloudColor:{value:new THREE.Vector3()},time:{value:0},aspect:{value:1},night:{value:0},rain:{value:0},sunset:{value:0},snow:{value:0}}
   const blurUniforms={source:{value:skyTarget.texture},stepSize:{value:new THREE.Vector2()}}
-  const glassUniforms={clearSky:{value:skyTarget.texture},softSky:{value:blurB.texture},letters:{value:letterTexture},windowField:{value:fieldTexture},water:{value:waterTarget.texture},traces:{value:traceTexture},resolution:{value:new THREE.Vector2()},milk:{value:new THREE.Vector3()},fog:{value:0},frostAmount:{value:0},night:{value:0},scrollOffset:{value:0},insetDepth:{value:5},morpho:{value:morphoTexture},mCenter:{value:new THREE.Vector2()},mAxis:{value:new THREE.Vector2(0,1)},mSize:{value:1},mOpen:{value:1},mDepth:{value:.5},mShow:{value:0},mGlow:{value:1}}
+  const glassUniforms={clearSky:{value:skyTarget.texture},softSky:{value:blurB.texture},letters:{value:letterTexture},windowField:{value:fieldTexture},water:{value:waterTarget.texture},traces:{value:traceTexture},resolution:{value:new THREE.Vector2()},milk:{value:new THREE.Vector3()},fog:{value:0},frostAmount:{value:0},night:{value:0},scrollOffset:{value:0},insetDepth:{value:5},morpho:{value:morphoTexture},morphoBody:{value:morphoBodyTexture},mResolution:{value:morpho.sprite.width},mCenter:{value:new THREE.Vector2()},mAxis:{value:new THREE.Vector2(0,1)},mSize:{value:1},mDepth:{value:.5},mShow:{value:0},mGlow:{value:1},mContact:{value:0}}
   const skyMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:skyFragment,uniforms:skyUniforms,depthTest:false,depthWrite:false})
   const blurMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:blurFragment,uniforms:blurUniforms,depthTest:false,depthWrite:false})
   const glassMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:glassFragment,uniforms:glassUniforms,depthTest:false,depthWrite:false})
@@ -313,7 +329,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
   function resize(){
     width=window.innerWidth;height=window.innerHeight;dpr=Math.min(devicePixelRatio||1,width<700?1.5:1.25)
     textMask();traceTexture.dispose();trail.width=Math.round(width*.5);trail.height=Math.round(height*.5)
-    wetHistory=createWetHistory(trail.width,trail.height);trailImage=new ImageData(wetHistory.pixels,trail.width,trail.height)
+    wetHistory=createWetHistory(trail.width,trail.height);footHistory=createWetHistory(trail.width,trail.height);trailImage=new ImageData(wetHistory.pixels,trail.width,trail.height)
     trailCtx.fillStyle='#000';trailCtx.fillRect(0,0,trail.width,trail.height);traceTexture.needsUpdate=true
     fallbackSky.width=Math.ceil(width*.65);fallbackSky.height=Math.ceil(height*.65);fallbackSoft.width=48;fallbackSoft.height=48
     fallbackCut.width=mask.width;fallbackCut.height=mask.height
@@ -332,11 +348,19 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
     stepGlassWater(drops,field,rain,fog,dt,stats,(x,y,toX,toY,r)=>{
       wetHistory.deposit(x*.5,y*.5,toX*.5,toY*.5,Math.max(.65,r*.165))
     })
-    wetHistory.advance(dt,fog>.2?38:18);if(trailImage)trailCtx.putImageData(trailImage,0,0)
+    wetHistory.advance(dt,fog>.2?38:18);footHistory.advance(dt,14)
+    // Reuse the trace texture: red stores water clearing, green stores sharper footfalls.
+    for(let i=0;i<wetHistory.pixels.length;i+=4)wetHistory.pixels[i+1]=footHistory.pixels[i]
+    if(trailImage)trailCtx.putImageData(trailImage,0,0)
     drops=drops.filter(d=>d.y<height+d.r*3&&d.r>1&&d.age<d.life)
     traceTexture.needsUpdate=true
   }
-  // ponytail: the Canvas 2D fallback skips the butterfly; port pose() into a clipped drawImage if that path ever matters.
+  function drawFallbackMorpho(context:CanvasRenderingContext2D,scaleX:number,scaleY:number,body=false){
+    const p=quiet?null:morpho.pose();if(!p)return
+    context.save();context.scale(scaleX,scaleY);context.translate(p.x,p.y);context.rotate(p.angle+Math.PI/2)
+    if(body){context.beginPath();context.rect(-p.size/2,-p.size/2,p.size,p.size*.435);context.clip()}
+    context.drawImage(body?morpho.contactSprite:morpho.sprite,-p.size/2,-p.size/2,p.size,p.size);context.restore()
+  }
   function fallbackPaint(colors:ReturnType<typeof paletteAt>){
     if(!fallback)return
     const w=fallbackSky.width,h=fallbackSky.height,rgb=(c:RGB)=>`rgb(${c.map(v=>Math.round(v*255)).join(',')})`
@@ -346,9 +370,12 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
       const x=-(elapsed*5)%(w*1.5);fallbackCtx.drawImage(cloudImage,x,-h*.05,w*1.5,h*1.1);fallbackCtx.drawImage(cloudImage,x+w*1.5,-h*.05,w*1.5,h*1.1)
       fallbackCtx.globalCompositeOperation='multiply';fallbackCtx.fillStyle=rgb(colors.cloud);fallbackCtx.fillRect(0,0,w,h);fallbackCtx.globalCompositeOperation='source-over'
     }
+    drawFallbackMorpho(fallbackCtx,w/width,h/height)
     softCtx.drawImage(fallbackSky,0,0,48,48)
     fallback.setTransform(dpr,0,0,dpr,0,0);fallback.filter='blur(40px)';fallback.drawImage(fallbackSoft,-80,-80,width+160,height+160);fallback.filter='none'
     fallback.globalAlpha=.78;fallback.fillStyle=rgb(colors.milk);fallback.fillRect(0,0,width,height);fallback.globalAlpha=1
+    const butterfly=quiet?null:morpho.pose()
+    if(butterfly&&butterfly.contact>0){fallback.save();fallback.globalAlpha=butterfly.contact*.2;fallback.filter='blur(1.8px)';drawFallbackMorpho(fallback,1,1,true);fallback.restore()}
     const c=fallbackCut.getContext('2d')!
     c.globalCompositeOperation='source-over';c.clearRect(0,0,fallbackCut.width,fallbackCut.height)
     c.drawImage(fallbackSky,0,0,fallbackCut.width,fallbackCut.height);c.globalCompositeOperation='destination-in';c.drawImage(mask,0,0)
@@ -378,11 +405,11 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
     const pose=quiet?null:morpho.pose()
     glassUniforms.mShow.value=pose?1:0
     if(pose){
-      if(morpho.version!==morphoVersion){morphoVersion=morpho.version;morphoTexture.needsUpdate=true}
-      // Structural colour: the blue flares when the wings face the viewer and dims as they tilt away.
+      if(morpho.version!==morphoVersion){morphoVersion=morpho.version;morphoTexture.needsUpdate=true;if(pose.contact>0)morphoBodyTexture.needsUpdate=true}
+      // Wing articulation and the stylized blue ventral face are baked into a bounded sprite.
       glassUniforms.mCenter.value.set(pose.x*dpr,(height-pose.y)*dpr);glassUniforms.mAxis.value.set(Math.cos(pose.angle),-Math.sin(pose.angle))
-      glassUniforms.mSize.value=pose.size*dpr;glassUniforms.mOpen.value=pose.open;glassUniforms.mDepth.value=pose.depth
-      glassUniforms.mGlow.value=mix(.62,1.18,pose.open*pose.open)*mix(1,.35,night)
+      glassUniforms.mSize.value=pose.size*dpr;glassUniforms.mDepth.value=pose.depth;glassUniforms.mContact.value=pose.contact
+      glassUniforms.mGlow.value=.94*mix(1,.38,night)
     }
     if(gpu){
       mesh.material=skyMaterial;gpu.setClearColor(0,1);gpu.setRenderTarget(skyTarget);gpu.render(scene,camera)
@@ -394,6 +421,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
       mesh.material=glassMaterial;gpu.setClearColor(0,1);gpu.setRenderTarget(null);gpu.render(scene,camera)
     }else fallbackPaint(colors)
     Object.assign(canvas.dataset,{ready:'true',renderer:gpu?'webgl':'canvas',phase:env.phase,weather:env.weather,renderTime:(quiet?0:elapsed).toFixed(3),drops:String(drops.length),slides:String(stats.slides),merges:String(stats.merges),rimContacts:String(stats.contacts),detached:String(stats.detached),landings:String(stats.landings),rimDrops:String(drops.filter(d=>d.mode==='rim').length),cavityDrops:String(drops.filter(d=>d.mode==='cavity').length),morpho:morpho.pose()?morpho.variant:'away',fog:fog.toFixed(3),rain:rain.toFixed(3),wetness:wet.toFixed(3),paused:String(!active())})
+    Object.assign(canvas.dataset,{morphoState:morpho.state,morphoFace:'ventral',morphoPlanted:String(morpho.planted),footprints:String(footprintCount)})
     canvas.style.opacity='1'
     if(root.dataset.skyRendered!=='true')root.dataset.skyRendered='true'
     if(cloudsSettled&&fontsSettled)root.dataset.skyReady='true'
@@ -405,8 +433,11 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
     if(now-previous<1000/(gpu?30:15)){frame=requestAnimationFrame(tick);return}
     const dt=Math.min(.08,(now-previous)/1000);previous=now;elapsed+=dt
     rain=approach(rain,env.rain,2.5,dt);fog=approach(fog,env.fog,3,dt);wet=approach(wet,Math.max(rain,env.wetness),rain>wet?12:100,dt)
-    waterStep(dt)
     morpho.step(dt,{width,height,allowed:env.light.night<.4&&rain<.3,clearOfLetters:(x,y,r)=>field.sample(x,y+window.scrollY)<-r})
+    for(const mark of morpho.contacts())if(fog>.15||wet>.04){
+      footHistory.deposit(mark.x*.5,(mark.y+window.scrollY)*.5,mark.toX*.5,(mark.toY+window.scrollY)*.5,Math.max(1,mark.radius*.9));footprintCount++
+    }
+    waterStep(dt)
     paint();frame=requestAnimationFrame(tick)
   }
   function schedule(){if(frame)cancelAnimationFrame(frame);frame=0;previous=performance.now();if(active())frame=requestAnimationFrame(tick)}
@@ -440,7 +471,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
       window.removeEventListener('scroll',onScroll)
       canvas.removeEventListener('webglcontextlost',onLoss);canvas.removeEventListener('webglcontextrestored',onRestore)
       cloudImage.onload=cloudImage.onerror=null
-      for(const t of [morphoTexture,cloudTexture,letterTexture,traceTexture,fieldTexture,skyTarget,blurA,blurB,waterTarget])t.dispose()
+      for(const t of [morphoTexture,morphoBodyTexture,cloudTexture,letterTexture,traceTexture,fieldTexture,skyTarget,blurA,blurB,waterTarget])t.dispose()
       for(const m of [skyMaterial,blurMaterial,glassMaterial,dropMaterial])m.dispose();dropGeometry.dispose();plane.dispose();gpu?.dispose()
       delete document.documentElement.dataset.skyDark
       delete document.documentElement.dataset.skyRendered

@@ -72,6 +72,14 @@ try{
   const initial=await first.newPage();await initial.goto(base,{waitUntil:'commit'})
   await initial.locator('.sky-startup-flight').waitFor({state:'visible'})
   assert.equal(await initial.locator('.portfolio-entrance').evaluate(e=>getComputedStyle(e).visibility),'hidden')
+  const crossing=await initial.evaluate(()=>{
+    const flight=document.querySelector('.sky-startup-flight'),drift=document.querySelector('.sky-startup-drift'),motions=[...flight.getAnimations(),...drift.getAnimations()]
+    motions.forEach(a=>a.pause())
+    return [.2,.5,.8].map(t=>{motions.forEach(a=>a.currentTime=t*7600);const r=drift.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,width:flight.getBoundingClientRect().width}})
+  })
+  assert.ok(crossing[0].x<crossing[1].x&&crossing[1].x<crossing[2].x,'loader flies from left to right')
+  assert.ok(Math.max(...crossing.map(p=>p.y))-Math.min(...crossing.map(p=>p.y))>35,'crossing follows a curved vertical path')
+  assert.ok(crossing.every(p=>p.width<=50),'loading butterfly stays small')
   await initial.screenshot({path:'artifacts/startup-first-paint.png'})
   startJS();await first.close();console.log('PASS glass and butterfly before hydration')
   assert.deepEqual(failures,[])
