@@ -37,3 +37,11 @@ Wet traces use a persistent Float32 history, converted to 8-bit only for display
 `npm run test:scene` now includes contact physics and wet-trace decay. `tests/window-contact-browser.mjs` finds the actual warped letter mask and runs a directed drop through the frame/cavity/sill/free-fall sequence; it saves stage images and a WebM to `artifacts/`. No production injection API is exposed.
 
 The open-source skill research, exact source version and integration decisions are in `docs/wet-glass-skill-research.md`.
+
+## First-paint transition
+
+`components/SkyStartup.tsx` renders a full-screen, opaque frosted pane and a blue morpho on its front using inline SVG and CSS. These appear in the exported HTML before hydration or Three.js loading. Navigation, text, buttons and scene settings stay visually hidden and unavailable to keyboard focus while retaining measurable layout for the aperture mask. The renderer loads as a separate dynamic chunk, and the cloud plate is preloaded from the document head. Once the scene has painted with settled cloud and font resources, the pane dissolves and the complete interface fades in over one second. The wings keep moving throughout that transition; the overlay is then unmounted.
+
+A failed cloud image uses the existing sky fallback, and a stalled image has an eight-second deadline. Renderer-chunk failure reveals the static interface. A noscript rule skips the intro entirely when JavaScript is disabled. There is no minimum artificial wait for normal loading.
+
+OS reduced-motion and the saved scene-motion preference show a still butterfly. `tests/startup-browser.mjs` covers desktop/phone delayed assets, hidden content and focus isolation, scroll locking, the ready crossfade, working navigation after reveal, first paint before hydration, no-JavaScript fallback, failed assets and reduced motion. Screenshots are saved in `artifacts/startup-*.png`.

@@ -209,7 +209,8 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
   let drops:GlassDrop[]=[],field=createApertureField(new Uint8Array(1),1,1)
   let wetHistory=createWetHistory(1,1),trailImage:ImageData|null=null
   const stats=dropStats(),morpho=createMorpho()
-  const cloudImage=new Image();cloudImage.src='/scene/glass-clouds-v1.webp'
+  let cloudsSettled=false,fontsSettled=document.fonts.status==='loaded'
+  const cloudImage=new Image()
   const mask=document.createElement('canvas'), trail=document.createElement('canvas'), scratch=document.createElement('canvas'),fieldCanvas=document.createElement('canvas')
   const maskCtx=mask.getContext('2d')!, trailCtx=trail.getContext('2d')!, scratchCtx=scratch.getContext('2d')!
   let renderer:THREE.WebGLRenderer|null=null
@@ -263,10 +264,12 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
       scratch.width=Math.ceil((rect.width+24)*dpr);scratch.height=Math.ceil((rect.height+12)*dpr)
       scratchCtx.scale(dpr,dpr);scratchCtx.font=font;scratchCtx.textAlign='center';scratchCtx.textBaseline='alphabetic';scratchCtx.fillStyle='#fff'
       scratchCtx.letterSpacing=style.letterSpacing
-      const metrics=scratchCtx.measureText(word.innerText),baseline=(rect.height+metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2
+      // The opening is built while the main interface is hidden behind the intro.
+      const text=word.textContent||''
+      const metrics=scratchCtx.measureText(text),baseline=(rect.height+metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2
       words.push({left:rect.left,right:rect.right,top,height:rect.height,inkTop:top+baseline-metrics.actualBoundingBoxAscent,inkHeight:metrics.actualBoundingBoxAscent+metrics.actualBoundingBoxDescent})
       scratchCtx.transform(1,0,-.10,1,rect.height*.05+12,0)
-      scratchCtx.fillText(word.innerText,rect.width/2,baseline)
+      scratchCtx.fillText(text,rect.width/2,baseline)
       maskCtx.drawImage(scratch,rect.left*dpr-12*dpr,top*dpr)
     }
     // Warp the actual silhouette once, with bilinear alpha. CPU collisions and GPU edges now agree.
@@ -365,7 +368,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
     const glassLight=colors.milk[0]*.2126+colors.milk[1]*.7152+colors.milk[2]*.0722,dark=glassLight<.42
     const root=document.documentElement
     if(root.dataset.skyDark!==String(dark))root.dataset.skyDark=String(dark)
-    for(const [key,color]of [['--sky-ink',dark?'#e3eaf3':glassLight<.65?'#0f2437':'#263e4e'],['--sky-muted',dark?'#b6c7dc':glassLight<.65?'#142a3c':'#30495b']]){
+    for(const [key,color]of [['--sky-ink',dark?'#e3eaf3':glassLight<.65?'#0f2437':'#263e4e'],['--sky-muted',dark?'#b6c7dc':glassLight<.65?'#142a3c':'#30495b'],['--sky-startup-pane',`rgb(${colors.milk.map(c=>Math.round(c*255)).join(',')})`]]){
       if(root.style.getPropertyValue(key)!==color)root.style.setProperty(key,color)
     }
     skyUniforms.topColor.value.set(...colors.top);skyUniforms.bottomColor.value.set(...colors.bottom);skyUniforms.cloudColor.value.set(...colors.cloud)
@@ -393,6 +396,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
     Object.assign(canvas.dataset,{ready:'true',renderer:gpu?'webgl':'canvas',phase:env.phase,weather:env.weather,renderTime:(quiet?0:elapsed).toFixed(3),drops:String(drops.length),slides:String(stats.slides),merges:String(stats.merges),rimContacts:String(stats.contacts),detached:String(stats.detached),landings:String(stats.landings),rimDrops:String(drops.filter(d=>d.mode==='rim').length),cavityDrops:String(drops.filter(d=>d.mode==='cavity').length),morpho:morpho.pose()?morpho.variant:'away',fog:fog.toFixed(3),rain:rain.toFixed(3),wetness:wet.toFixed(3),paused:String(!active())})
     canvas.style.opacity='1'
     if(root.dataset.skyRendered!=='true')root.dataset.skyRendered='true'
+    if(cloudsSettled&&fontsSettled)root.dataset.skyReady='true'
   }
   function active(){return !disposed&&!lost&&visible&&!document.hidden&&!quiet}
   function tick(now:number){
@@ -410,14 +414,16 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
   const onScroll=()=>{if(quiet&&visible)paint()}
   const onLoss=(event:Event)=>{event.preventDefault();lost=true;canvas.style.opacity='0';canvas.dataset.renderer='fallback';delete document.documentElement.dataset.skyRendered;schedule()}
   const onRestore=()=>{lost=false;cloudTexture.needsUpdate=letterTexture.needsUpdate=traceTexture.needsUpdate=true;resize();schedule()}
-  cloudImage.onload=()=>{cloudTexture.needsUpdate=true;canvas.dataset.clouds='ready';paint()}
-  cloudImage.onerror=()=>{canvas.dataset.clouds='fallback';paint()}
+  const cloudDeadline=setTimeout(()=>{if(!disposed){cloudsSettled=true;canvas.dataset.clouds='fallback';paint()}},8000)
+  cloudImage.onload=()=>{clearTimeout(cloudDeadline);cloudsSettled=true;cloudTexture.needsUpdate=true;canvas.dataset.clouds='ready';paint()}
+  cloudImage.onerror=()=>{clearTimeout(cloudDeadline);cloudsSettled=true;canvas.dataset.clouds='fallback';paint()}
+  cloudImage.src='/scene/glass-clouds-v1.webp'
   window.addEventListener('resize',onResize);document.addEventListener('visibilitychange',onVisibility)
   window.addEventListener('scroll',onScroll,{passive:true})
   canvas.addEventListener('webglcontextlost',onLoss);canvas.addEventListener('webglcontextrestored',onRestore)
   let layoutObserver:ResizeObserver|null=null
   const content=document.querySelector('.sky-hero-content');if(content){layoutObserver=new ResizeObserver(()=>{textMask();paint()});layoutObserver.observe(content)}
-  document.fonts.ready.then(()=>{if(!disposed){textMask();paint()}})
+  document.fonts.ready.then(()=>{if(!disposed){fontsSettled=true;textMask();paint()}})
   resize();schedule()
   return {
     update(next,nextReduced){
@@ -429,7 +435,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
     },
     setVisible(next){visible=next;canvas.dataset.paused=String(!active());if(next)paint();schedule()},
     destroy(){
-      disposed=true;if(frame)cancelAnimationFrame(frame);layoutObserver?.disconnect()
+      disposed=true;clearTimeout(cloudDeadline);if(frame)cancelAnimationFrame(frame);layoutObserver?.disconnect()
       window.removeEventListener('resize',onResize);document.removeEventListener('visibilitychange',onVisibility)
       window.removeEventListener('scroll',onScroll)
       canvas.removeEventListener('webglcontextlost',onLoss);canvas.removeEventListener('webglcontextrestored',onRestore)
@@ -438,7 +444,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
       for(const m of [skyMaterial,blurMaterial,glassMaterial,dropMaterial])m.dispose();dropGeometry.dispose();plane.dispose();gpu?.dispose()
       delete document.documentElement.dataset.skyDark
       delete document.documentElement.dataset.skyRendered
-      document.documentElement.style.removeProperty('--sky-ink');document.documentElement.style.removeProperty('--sky-muted')
+      document.documentElement.style.removeProperty('--sky-ink');document.documentElement.style.removeProperty('--sky-muted');document.documentElement.style.removeProperty('--sky-startup-pane')
     },
   }
 }

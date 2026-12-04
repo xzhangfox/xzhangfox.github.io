@@ -36,7 +36,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" data-theme="sky" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <head><script dangerouslySetInnerHTML={{__html:themeBootstrap}} /></head>
+      <head><link rel="preload" as="image" href="/scene/glass-clouds-v1.webp" /><script dangerouslySetInnerHTML={{__html:themeBootstrap}} /></head>
       <body className="font-sans bg-bg text-white antialiased">
         <LanguageProvider>{children}</LanguageProvider>
       </body>

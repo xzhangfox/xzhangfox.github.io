@@ -7,7 +7,7 @@ import {Settings} from '../flux-ui/Settings';
 import {useStoredTheme} from '../flux-ui/ThemeContext';
 import {getPreferences,getServerPreferences,getObservation,getServerObservation,subscribe,startWeatherService,currentEnvironment} from '../flux-ui/ambient';
 import {environmentAt,SCENE_PHASES} from '@/lib/sceneEnvironment';
-import {createHeroScene,type SceneController} from '@/lib/renderHeroScene';
+import type {SceneController} from '@/lib/renderHeroScene';
 
 export default function HeroAtmosphere(){
  const {language,toggleLanguage}=useLanguage(),zh=language==='zh',{theme,setTheme}=useStoredTheme();
@@ -19,16 +19,24 @@ export default function HeroAtmosphere(){
   if(!canvas.current)return;
   const media=matchMedia('(prefers-reduced-motion: reduce)');let saved:string|null=null;
   try{saved=localStorage.getItem('portfolio-scene-motion');}catch{}
-  const quiet=saved==='reduced'||(saved!=='full'&&media.matches);setReduced(quiet);setNow(new Date());
-  const current=currentEnvironment();engine.current=createHeroScene(canvas.current,environmentAt(new Date(),current.hour,current.weather),quiet);
+  const quiet=saved==='reduced'||(saved!=='full'&&media.matches);document.documentElement.dataset.skyMotion=quiet?'reduced':'full';setReduced(quiet);setNow(new Date());
+  let cancelled=false,sceneVisible=true;
+  // The page and its CSS butterfly can paint before Three.js is downloaded and parsed.
+  void import('@/lib/renderHeroScene').then(({createHeroScene})=>{
+   if(cancelled||!canvas.current)return;
+   const current=currentEnvironment();
+   let motion=quiet;try{const value=localStorage.getItem('portfolio-scene-motion');motion=value==='reduced'||(value!=='full'&&media.matches);}catch{}
+   engine.current=createHeroScene(canvas.current,environmentAt(new Date(),current.hour,current.weather),motion);
+   engine.current.setVisible(sceneVisible);
+  }).catch(()=>{if(!cancelled)document.documentElement.dataset.skyReady='fallback';});
   const stop=startWeatherService(),timer=setInterval(()=>setNow(new Date()),15000);
   const onVisible=()=>{if(!document.hidden)setNow(new Date());};document.addEventListener('visibilitychange',onVisible);
   const hero=document.querySelector('[data-home-hero]');
-  const observer=new IntersectionObserver(([entry])=>{setVisible(entry.isIntersecting);engine.current?.setVisible(entry.isIntersecting);document.documentElement.dataset.heroActive=String(entry.isIntersecting);if(!entry.isIntersecting)setOpen(false);});
+  const observer=new IntersectionObserver(([entry])=>{sceneVisible=entry.isIntersecting;setVisible(entry.isIntersecting);engine.current?.setVisible(entry.isIntersecting);document.documentElement.dataset.heroActive=String(entry.isIntersecting);if(!entry.isIntersecting)setOpen(false);});
   if(hero)observer.observe(hero);
-  return()=>{clearInterval(timer);stop();observer.disconnect();document.removeEventListener('visibilitychange',onVisible);engine.current?.destroy();engine.current=null;delete document.documentElement.dataset.heroActive;};
+  return()=>{cancelled=true;clearInterval(timer);stop();observer.disconnect();document.removeEventListener('visibilitychange',onVisible);engine.current?.destroy();engine.current=null;delete document.documentElement.dataset.heroActive;};
  },[]);
- useEffect(()=>{if(now)engine.current?.update(environment,reduced);},[environment,reduced,now]);
+ useEffect(()=>{if(now){document.documentElement.dataset.skyMotion=reduced?'reduced':'full';engine.current?.update(environment,reduced);}},[environment,reduced,now]);
  const phase=SCENE_PHASES.find(p=>p.id===environment.phase)!;
  const Icon=environment.weather==='snow'||environment.weather==='frost'?Snowflake:environment.rain>.02?CloudRain:environment.fog>.3?CloudFog:environment.light.night>.6?Moon:Sun;
  const hour=String(Math.floor(environment.hour)).padStart(2,'0')+':'+String(Math.floor(environment.hour%1*60)).padStart(2,'0');

@@ -229,6 +229,25 @@ html[data-sky-dark=true] .hero-atmosphere{background:linear-gradient(150deg,#192
 /* A single frosted pane. The name is an aperture in the renderer, not a second sky. */
 .sky-hero{--hero-ink:var(--sky-ink,#263e4e);--hero-muted:var(--sky-muted,#30495b);position:relative;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:130px 28px 120px;color:var(--hero-ink);isolation:isolate}
 .sky-hero-content{width:min(1180px,100%);text-align:center}
+/* Only frosted glass and its foreground butterfly appear until the scene is ready. */
+html:has(.sky-startup):not([data-sky-ready]){overflow:hidden}
+.portfolio-entrance,.scene-controls{opacity:0;visibility:hidden;transition:opacity 1s ease .1s,visibility 0s 0s}
+html:not([data-sky-ready]) .portfolio-entrance *{visibility:hidden!important}
+html[data-sky-ready] .portfolio-entrance,html[data-sky-ready] .scene-controls{opacity:1;visibility:visible}
+.sky-startup{position:fixed;inset:0;z-index:200;isolation:isolate;overflow:hidden;opacity:1;visibility:visible;background-color:var(--sky-startup-pane,#d0e0e6);background-image:radial-gradient(ellipse at 22% 18%,#ffffff16,transparent 65%),radial-gradient(ellipse at 82% 92%,#73b3d00d,transparent 65%);transition:opacity 1s ease,visibility 0s 1s,background-color .8s ease}
+.sky-startup::before{content:"";position:absolute;inset:0;opacity:.14;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%2385a1ad' filter='url(%23grain)' opacity='.3' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
+.sky-startup-flight{position:absolute;left:50%;top:50%;width:92px;height:75px;margin:-37px 0 0 -46px;perspective:500px;animation:sky-startup-flight 5.8s ease-in-out infinite;will-change:transform}
+.sky-startup-morpho{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 6px #173f6420)}
+.sky-startup-wing{transform-box:view-box;transform-origin:80px 60px;animation:sky-startup-wings .42s ease-in-out infinite alternate}
+.sky-startup-wing-right{animation-name:sky-startup-wings-right}
+html[data-sky-ready] .sky-startup{opacity:0;visibility:hidden}
+html[data-sky-motion=reduced] .sky-startup-flight,html[data-sky-motion=reduced] .sky-startup-wing{animation:none;will-change:auto}
+html[data-sky-motion=reduced] .sky-startup-flight{transform:translateY(-10px)}
+@keyframes sky-startup-flight{0%,100%{transform:translate(-18vw,-12px) rotate(-16deg)}25%{transform:translate(-5vw,-36px) rotate(12deg)}50%{transform:translate(18vw,9px) rotate(24deg)}75%{transform:translate(5vw,26px) rotate(-18deg)}}
+@keyframes sky-startup-wings{from{transform:rotateY(-12deg)}to{transform:rotateY(-72deg)}}
+@keyframes sky-startup-wings-right{from{transform:rotateY(12deg)}to{transform:rotateY(72deg)}}
+@media(prefers-reduced-motion:reduce){.sky-startup-flight,.sky-startup-wing{animation:none;will-change:auto}.sky-startup-flight{transform:translateY(-10px)}.sky-startup,.portfolio-entrance,.scene-controls{transition-duration:.2s;transition-delay:0s}}
+@media(max-width:640px){.sky-startup-flight{width:76px;height:62px;margin:-31px 0 0 -38px}}
 .sky-eyebrow{font-family:var(--font-mono),monospace;font-size:10px;letter-spacing:.2em;font-weight:500;color:var(--hero-muted);margin-bottom:48px}
 .sky-eyebrow span{opacity:.4;margin:0 13px}
 .sky-name{display:flex;align-items:center;justify-content:center;gap:.21em;font-size:clamp(72px,14.6vw,210px);font-weight:900;line-height:.96;letter-spacing:-.055em;margin:0 auto 44px;user-select:none;color:transparent}
