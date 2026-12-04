@@ -40,15 +40,15 @@ The open-source skill research, exact source version and integration decisions a
 
 ## First-paint transition
 
-`components/SkyStartup.tsx` renders a full-screen, opaque frosted pane and a blue morpho on its front using inline SVG and CSS. These appear in the exported HTML before hydration or Three.js loading. Navigation, text, buttons and scene settings stay visually hidden and unavailable to keyboard focus while retaining measurable layout for the aperture mask. The renderer loads as a separate dynamic chunk, and the cloud plate is preloaded from the document head. Once the scene has painted with settled cloud and font resources, the pane dissolves and the complete interface fades in over one second. The wings keep moving throughout that transition; the overlay is then unmounted.
+`components/SkyStartup.tsx` renders only a full-screen, opaque frosted pane using CSS. It appears in the exported HTML before hydration or Three.js loading. Navigation, text, buttons and scene settings stay visually hidden and unavailable to keyboard focus while retaining measurable layout for the aperture mask. The renderer loads as a separate dynamic chunk, and the cloud plate is preloaded from the document head. Once the scene has painted with settled cloud and font resources, the pane dissolves and the complete interface fades in over one second; the overlay is then unmounted. There is no loading butterfly or visible loading text.
 
 A failed cloud image uses the existing sky fallback, and a stalled image has an eight-second deadline. Renderer-chunk failure reveals the static interface. A noscript rule skips the intro entirely when JavaScript is disabled. There is no minimum artificial wait for normal loading.
 
-OS reduced-motion and the saved scene-motion preference show a still butterfly. `tests/startup-browser.mjs` covers desktop/phone delayed assets, hidden content and focus isolation, scroll locking, the ready crossfade, working navigation after reveal, first paint before hydration, no-JavaScript fallback, failed assets and reduced motion. Screenshots are saved in `artifacts/startup-*.png`.
+OS reduced-motion shortens the dissolve. `tests/startup-browser.mjs` covers a plain frosted pane without butterfly artwork, desktop/phone delayed assets, hidden content and focus isolation, scroll locking, the ready crossfade, working navigation after reveal, first paint before hydration, no-JavaScript fallback, failed assets and reduced motion. Screenshots are saved in `artifacts/startup-*.png`.
 
 ## Butterfly motion and contact
 
-The loading butterfly is a small dorsal-blue silhouette crossing from left to right. Horizontal travel, vertical weaving, heading/banking, abdomen movement and intermittent wingbeats use separate CSS channels so it does not move like a single rigid sticker. The entire flight resets off screen if loading lasts longer than one crossing.
+The butterfly only belongs to the completed sky scene; it does not appear on the loading pane.
 
 The occasional animal on the sky side of the pane uses a deliberately stylized blue ventral wing surface, matching the original soft blue silhouette rather than a biological brown underside. `morphoArtwork.ts` caches wing artwork and draws independent fore/hind-wing flex, clubbed antennae and four articulated walking legs with reduced forelegs. The abdomen is deliberately faint. `morphoKinematics.ts` stores planted feet in glass coordinates; the body advances over those anchors while one leg at a time swings forward. The main motion controller has approach, landing, pause, walk and departure states. It checks the shared letter-aperture field before walking or planting a foot.
 

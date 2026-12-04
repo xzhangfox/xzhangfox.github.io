@@ -19,7 +19,7 @@ try{
     await page.goto(base,{waitUntil:'domcontentloaded'})
     await page.waitForFunction(()=>document.querySelector('.hero-atmosphere-canvas')?.dataset.ready==='true',null,{timeout:60000})
     assert.equal(await page.locator('html').getAttribute('data-sky-ready'),null,'wait for cloud imagery before dismissing')
-    const startup=page.locator('.sky-startup'),flight=page.locator('.sky-startup-flight')
+    const startup=page.locator('.sky-startup')
     assert.equal(await startup.evaluate(e=>getComputedStyle(e).visibility),'visible')
     assert.equal(await page.locator('.portfolio-entrance').evaluate(e=>getComputedStyle(e).visibility),'hidden','the entire main interface stays hidden')
     assert.equal(await page.locator('.scene-controls').evaluate(e=>getComputedStyle(e).visibility),'hidden','settings stay hidden too')
@@ -29,9 +29,7 @@ try{
     assert.equal(await page.evaluate(()=>document.activeElement===document.body),true,'cannot tab into the hidden interface: '+await page.evaluate(()=>document.activeElement?.outerHTML.slice(0,500)))
     await page.mouse.wheel(0,600);await page.waitForTimeout(100)
     assert.equal(await page.evaluate(()=>scrollY),0,'intro cannot scroll away')
-    const before=await flight.evaluate(e=>getComputedStyle(e).transform)
-    await page.waitForTimeout(200)
-    assert.notEqual(await flight.evaluate(e=>getComputedStyle(e).transform),before,'CSS flight runs while renderer waits')
+    assert.equal(await startup.locator('svg').count(),0,'loading contains only the frosted pane')
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no phone overflow')
     await page.screenshot({path:`artifacts/startup-${viewport.width}.png`})
     release()
@@ -47,7 +45,7 @@ try{
     await page.getByRole('button',{name:'View Projects',exact:true}).click()
     await page.waitForFunction(()=>scrollY>200)
     await context.close()
-    console.log(`PASS ${viewport.width}px: glass-only intro, foreground flight, hidden UI, ready crossfade and CTA`)
+    console.log(`PASS ${viewport.width}px: plain glass intro, hidden UI, ready crossfade and CTA`)
   }
   // With JavaScript disabled, skip the intro and provide a readable static page.
   const noJS=await browser.newContext({javaScriptEnabled:false,viewport:{width:1180,height:726}})
@@ -61,7 +59,7 @@ try{
     await reduced.route('**/scene/glass-clouds-v1.webp',route=>route.abort())
     const page=await reduced.newPage();watch(page);await page.goto(base,{waitUntil:'domcontentloaded'})
     await page.waitForFunction(()=>document.documentElement.dataset.skyReady==='true',null,{timeout:60000})
-    assert.equal(await page.locator('.sky-startup-flight').evaluate(e=>getComputedStyle(e).animationName),'none')
+    assert.equal(await page.locator('.sky-startup svg').count(),0)
     assert.equal(await page.locator('.hero-atmosphere-canvas').getAttribute('data-clouds'),'fallback')
     await reduced.close();console.log(`PASS ${preference} reduced motion and failed cloud asset fallback`)
   }
@@ -70,17 +68,10 @@ try{
   let startJS;const scriptGate=new Promise(resolve=>startJS=resolve)
   await first.route('**/_next/static/chunks/*.js',async route=>{await scriptGate;await route.continue()})
   const initial=await first.newPage();await initial.goto(base,{waitUntil:'commit'})
-  await initial.locator('.sky-startup-flight').waitFor({state:'visible'})
+  await initial.locator('.sky-startup').waitFor({state:'visible'})
   assert.equal(await initial.locator('.portfolio-entrance').evaluate(e=>getComputedStyle(e).visibility),'hidden')
-  const crossing=await initial.evaluate(()=>{
-    const flight=document.querySelector('.sky-startup-flight'),drift=document.querySelector('.sky-startup-drift'),motions=[...flight.getAnimations(),...drift.getAnimations()]
-    motions.forEach(a=>a.pause())
-    return [.2,.5,.8].map(t=>{motions.forEach(a=>a.currentTime=t*7600);const r=drift.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,width:flight.getBoundingClientRect().width}})
-  })
-  assert.ok(crossing[0].x<crossing[1].x&&crossing[1].x<crossing[2].x,'loader flies from left to right')
-  assert.ok(Math.max(...crossing.map(p=>p.y))-Math.min(...crossing.map(p=>p.y))>35,'crossing follows a curved vertical path')
-  assert.ok(crossing.every(p=>p.width<=50),'loading butterfly stays small')
+  assert.equal(await initial.locator('.sky-startup svg').count(),0)
   await initial.screenshot({path:'artifacts/startup-first-paint.png'})
-  startJS();await first.close();console.log('PASS glass and butterfly before hydration')
+  startJS();await first.close();console.log('PASS plain frosted glass before hydration')
   assert.deepEqual(failures,[])
 }finally{await browser.close()}
