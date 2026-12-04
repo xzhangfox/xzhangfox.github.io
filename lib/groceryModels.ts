@@ -1,8 +1,35 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
-const C = { cream: '#efe0bc', red: '#ae3c2a', teal: '#245d58', ink: '#3c352a', metal: '#b6b6a4', paper: '#c9a16c' }
-const paint = (color: THREE.ColorRepresentation, roughness = .64, metalness = .05) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
+const C = { cream: '#eee0bc', red: '#a93624', teal: '#174c48', ink: '#3c352a', metal: '#b9ac8b', paper: '#c9a16c' }
+let atlas: THREE.Texture | undefined
+let atlasReady = false
+const pendingMaps = new Set<THREE.Texture>()
+function printMap(index: number) {
+  if (!atlas) {
+    atlas = new THREE.TextureLoader().load('/cinema/grocery-materials.webp', () => { atlasReady = true; pendingMaps.forEach(map => { map.needsUpdate = true }); pendingMaps.clear() })
+    // WebGL immutable texture storage keeps its first allocation dimensions.
+    // A small placeholder would prevent the final atlas uploading correctly.
+    const placeholder = document.createElement('canvas'); placeholder.width = 1448; placeholder.height = 1086
+    const ctx = placeholder.getContext('2d')!
+    ;['#b7432a','#b7432a','#e8d5aa','#e8d5aa','#c8994d','#e8d5aa','#24544a','#cc9b47','#e8d5aa','#e8d5aa','#24544a','#bf985d'].forEach((color, cell) => { ctx.fillStyle = color; ctx.fillRect(cell % 4 * 362, Math.floor(cell / 4) * 362, 362, 362) })
+    atlas.image = placeholder; atlas.needsUpdate = true
+  }
+  const map = atlas.clone()
+  map.colorSpace = THREE.SRGBColorSpace; map.minFilter = THREE.LinearFilter; map.generateMipmaps = false
+  // Two pixels of inset prevent the adjacent printed panels bleeding into the UVs.
+  map.repeat.set((1 - 4 / 362) / 4, (1 - 4 / 362) / 3)
+  map.offset.set((index % 4) / 4 + 2 / 1448, 1 - (Math.floor(index / 4) + 1) / 3 + 2 / 1086)
+  if (!atlasReady) pendingMaps.add(map)
+  map.addEventListener('dispose', () => pendingMaps.delete(map))
+  return map
+}
+const paint = (color: THREE.ColorRepresentation, roughness = .56, metalness = .08) => {
+  const enamel = color === C.cream || color === C.teal
+  return new THREE.MeshPhysicalMaterial({ color: enamel ? '#ffffff' : color, map: enamel ? printMap(color === C.cream ? 9 : 10) : null, roughness: enamel ? .42 : roughness, metalness: enamel ? .12 : metalness, clearcoat: enamel ? .5 : .12, clearcoatRoughness: .28, envMapIntensity: .8 })
+}
+const brass = () => new THREE.MeshStandardMaterial({ color: '#b5a38b', metalness: .9, roughness: .24, envMapIntensity: 1.35 })
 function mesh(parent: THREE.Object3D, geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) {
   const result = new THREE.Mesh(geometry, material)
   result.position.set(x, y, z); result.castShadow = true; result.receiveShadow = true; parent.add(result)
@@ -17,33 +44,50 @@ function rod(parent: THREE.Object3D, a: number[], b: number[], radius = .018, co
   result.position.copy(start.add(end).multiplyScalar(.5)); result.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize())
   return result
 }
-function labelTexture(title: string, subtitle: string, color: string, cream = C.cream) {
-  const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 512
-  const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = cream; ctx.fillRect(0, 0, 512, 512)
-  ctx.strokeStyle = color; ctx.lineWidth = 8; ctx.strokeRect(18, 18, 476, 476)
-  ctx.fillStyle = color; ctx.fillRect(30, 32, 452, 73)
-  ctx.fillStyle = cream; ctx.font = '22px monospace'; ctx.textAlign = 'center'; ctx.fillText('FLUX · GENERAL STORE', 256, 78)
-  ctx.fillStyle = color; ctx.font = 'bold 62px Georgia'
-  const words = title.split(' '); words.forEach((word, i) => ctx.fillText(word, 256, 186 + i * 65))
-  const cy = words.length > 1 ? 345 : 305
-  ctx.beginPath(); ctx.ellipse(256, cy, 51, 34, -.2, 0, Math.PI * 2); ctx.fill()
-  ctx.fillStyle = cream; ctx.font = 'bold 36px Georgia'; ctx.fillText('F', 256, cy + 12)
-  ctx.fillStyle = color; ctx.font = '20px monospace'; ctx.fillText(subtitle, 256, 430); ctx.font = '15px monospace'; ctx.fillText('EST. 2021   •   MADE WITH CARE', 256, 469)
-  const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace
-  return texture
-}
 function frontLabel(parent: THREE.Object3D, title: string, subtitle: string, color: string, w: number, h: number, y: number, z: number) {
-  return mesh(parent, new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: labelTexture(title, subtitle, color), roughness: .86 }), 0, y, z)
+  const index = PRODUCTS.findIndex(product => product[0] === title)
+  return mesh(parent, new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: printMap(index < 0 ? 11 : index), roughness: .78, metalness: .01 }), 0, y, z)
 }
 function can(parent: THREE.Object3D, title: string, subtitle: string, color: string, radius = .27, h = .85) {
-  const solid = title === 'COLA' || title === 'COFFEE'
-  const body = mesh(parent, new THREE.CylinderGeometry(radius, radius, h, 32), new THREE.MeshStandardMaterial({ map: labelTexture(title, subtitle, solid ? C.cream : color, solid ? color : C.cream), roughness: .48, metalness: .15 }))
-  body.rotation.y = Math.PI
-  for (const side of [-1, 1]) {
-    mesh(parent, new THREE.CylinderGeometry(radius * 1.02, radius * 1.02, .035, 32), paint(C.metal, .28, .45), 0, side * h / 2)
-    const rim = mesh(parent, new THREE.TorusGeometry(radius * .94, .012, 6, 32), paint('#d6d0b9', .25, .4), 0, side * (h / 2 + .019)); rim.rotation.x = Math.PI / 2
+  const cola = title === 'COLA'
+  const profile = (cola ? [[.83,-.5],[.96,-.47],[1,-.39],[1,.29],[.96,.38],[.85,.46],[.85,.49]] : [[.97,-.5],[1,-.47],[1,.46],[.97,.5]]).map(([r,y]) => new THREE.Vector2(r * radius, y * h))
+  const geometry = new THREE.LatheGeometry(profile, 48), positions = geometry.getAttribute('position'), uv = geometry.getAttribute('uv')
+  for (let i = 0; i < positions.count; i++) {
+    const a = Math.atan2(positions.getX(i), positions.getZ(i))
+    uv.setXY(i, THREE.MathUtils.clamp(a / Math.PI + .5, .005, .995), (positions.getY(i) + h / 2) / h)
   }
+  mesh(parent, geometry, new THREE.MeshPhysicalMaterial({ map: printMap(title === 'COLA' ? 1 : title === 'COFFEE' ? 6 : 0), roughness: .45, metalness: .22, clearcoat: .34, clearcoatRoughness: .3 }))
+  for (const side of [-1, 1]) {
+    const capR = radius * (cola && side > 0 ? .86 : 1.02)
+    mesh(parent, new THREE.CylinderGeometry(capR, capR, .025, 40), brass(), 0, side * h / 2)
+    for (const multiplier of [.96, .81]) {
+      const rim = mesh(parent, new THREE.TorusGeometry(capR * multiplier, .008, 6, 40), brass(), 0, side * (h / 2 + .015)); rim.rotation.x = Math.PI / 2
+    }
+  }
+}
+function roundShape(w: number, h: number, r: number) {
+  const shape = new THREE.Shape(), x = -w / 2, y = -h / 2
+  shape.moveTo(x + r, y); shape.lineTo(x + w - r, y); shape.quadraticCurveTo(x + w, y, x + w, y + r)
+  shape.lineTo(x + w, y + h - r); shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h)
+  shape.lineTo(x + r, y + h); shape.quadraticCurveTo(x, y + h, x, y + h - r)
+  shape.lineTo(x, y + r); shape.quadraticCurveTo(x, y, x + r, y)
+  return shape
+}
+function trim(parent: THREE.Object3D, w: number, h: number, r: number, thickness: number, x: number, y: number, z: number) {
+  const shape = roundShape(w, h, r)
+  shape.holes.push(new THREE.Path(roundShape(w - thickness * 2, h - thickness * 2, r - thickness).getPoints(10).reverse()))
+  return mesh(parent, new THREE.ExtrudeGeometry(shape, { depth: .022, bevelEnabled: true, bevelSize: .008, bevelThickness: .008, bevelSegments: 2, curveSegments: 10 }), brass(), x, y, z)
+}
+function panelGeometry(w: number, h: number, radius: number) {
+  const geometry = new THREE.ExtrudeGeometry(roundShape(w, h, radius), { depth: .085, bevelEnabled: true, bevelThickness: .012, bevelSize: .012, bevelSegments: 2 })
+  const positions = geometry.getAttribute('position'), uv = geometry.getAttribute('uv')
+  for (let i = 0; i < positions.count; i++) uv.setXY(i, THREE.MathUtils.clamp(positions.getX(i) / w + .5, 0, 1), THREE.MathUtils.clamp(positions.getY(i) / h + .5, 0, 1))
+  return geometry
+}
+function cap(parent: THREE.Object3D, radius: number, y: number, color = '#b39858') {
+  const geometry = new THREE.CylinderGeometry(radius, radius, .09, 64), positions = geometry.getAttribute('position')
+  for (let i = 0; i < positions.count; i++) { const a = Math.atan2(positions.getX(i), positions.getZ(i)), factor = 1 + .012 * Math.cos(a * 32); positions.setX(i, positions.getX(i) * factor); positions.setZ(i, positions.getZ(i) * factor) }
+  return mesh(parent, geometry, new THREE.MeshStandardMaterial({ color, roughness: .3, metalness: .72 }), 0, y)
 }
 const PRODUCTS = [
   ['TOMATO', 'GARDEN SELECT', C.red], ['COLA', 'ICE COLD', C.red], ['POP CORN', 'FRESHLY POPPED', C.red],
@@ -61,29 +105,36 @@ export function createGroceryProduct(index: number, height = .85) {
       const tab = mesh(group, new THREE.TorusGeometry(.055, .017, 6, 16), paint(C.metal, .3, .4), 0, .497, .03); tab.rotation.x = Math.PI / 2
     }
   } else if (index === 4 || index === 8) {
-    const honey = index === 4, radius = honey ? .29 : .19, h = honey ? .58 : .8
-    mesh(group, new THREE.CylinderGeometry(radius * .91, radius, h, 28), paint(honey ? '#c78525' : '#c6c067', .25, .05))
-    mesh(group, new THREE.CylinderGeometry(radius * .85, radius * .96, .16, 28), paint(honey ? '#c89037' : '#ddd19d', .22), 0, h / 2 + .06)
-    const glass = mesh(group, new THREE.CylinderGeometry(radius * 1.02, radius * 1.025, h * .97, 28), new THREE.MeshPhysicalMaterial({ color: '#f5e5b2', transparent: true, opacity: .18, roughness: .16, metalness: .05, depthWrite: false })); glass.castShadow = false
-    mesh(group, new THREE.CylinderGeometry(radius * .9, radius * .9, .1, 28), paint(honey ? C.teal : C.red, .4, .18), 0, h / 2 + .17)
-    frontLabel(group, title, subtitle, color, radius * 1.65, h * .68, -.02, radius + .008)
+    const honey = index === 4, r = honey ? .3 : .22
+    const profile = (honey ? [[.82,-.4],[.98,-.36],[1,-.28],[1,.22],[.94,.32],[.77,.38],[.77,.46]] : [[.87,-.5],[1,-.45],[1,.1],[.96,.23],[.55,.4],[.43,.48],[.43,.72]]).map(([radius,y]) => new THREE.Vector2(radius * r, y))
+    const liquid = mesh(group, new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(p.x * .93, p.y * .94)), 40), new THREE.MeshPhysicalMaterial({ color: honey ? '#a86013' : '#c6c883', roughness: .23, metalness: .02, clearcoat: .85 }))
+    liquid.scale.y = .93
+    const glass = mesh(group, new THREE.LatheGeometry(profile, 48), new THREE.MeshPhysicalMaterial({ color: honey ? '#ffe4a0' : '#bdd2a5', transparent: true, opacity: .26, roughness: .1, metalness: .05, clearcoat: 1, clearcoatRoughness: .12, envMapIntensity: 1.25, depthWrite: false })); glass.castShadow = false
+    cap(group, r * (honey ? .82 : .46), honey ? .49 : .75)
+    mesh(group, new THREE.CylinderGeometry(r * .92, r * .92, .045, 40), paint(honey ? '#a97124' : '#9ba978', .22), 0, honey ? -.36 : -.46)
+    mesh(group, new THREE.CylinderGeometry(r * 1.013, r * 1.013, honey ? .48 : .57, 48, 1, true, -1.08, 2.16), new THREE.MeshStandardMaterial({ map: printMap(index), roughness: .82, polygonOffset: true, polygonOffsetFactor: -1 }), 0, honey ? -.01 : -.12)
   } else if (index === 2) {
-    const shape = new THREE.Shape(); shape.moveTo(-.24, -.45); shape.lineTo(.24, -.45); shape.lineTo(.34, .38); shape.lineTo(-.34, .38); shape.closePath()
-    const body = mesh(group, new THREE.ExtrudeGeometry(shape, { depth: .43, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, bevelSegments: 1 }), paint(C.cream), 0, 0, -.215)
+    const shape = new THREE.Shape(); shape.moveTo(-.24, -.45); shape.lineTo(.24, -.45); shape.lineTo(.34, .38)
+    for (let i = 0; i < 10; i++) shape.quadraticCurveTo(.34 - (i + .5) * .068, .43, .34 - (i + 1) * .068, .38)
+    shape.closePath()
+    const geometry = new THREE.ExtrudeGeometry(shape, { depth: .43, bevelEnabled: true, bevelSize: .008, bevelThickness: .008, bevelSegments: 2 })
+    const positions = geometry.getAttribute('position'), uv = geometry.getAttribute('uv')
+    for (let i = 0; i < positions.count; i++) uv.setXY(i, (positions.getX(i) + .35) / .7, (positions.getY(i) + .46) / .9)
+    const body = mesh(group, geometry, new THREE.MeshStandardMaterial({ map: printMap(2), roughness: .85 }), 0, 0, -.215)
     body.userData.package = 'tapered-popcorn-box'
-    for (const side of [-1, 1]) for (let i = 0; i < 5; i++) {
-      const stripe = box(group, .052, .7, .008, C.red, (i - 2) * .11, -.02, side * .231, .002); stripe.rotation.z = -(i - 2) * .02
+    for (let i = 0; i < 28; i++) {
+      const kernel = mesh(group, new THREE.IcosahedronGeometry(.065 + (i % 4) * .009, 1), paint(i % 3 ? '#f1deaa' : '#d6af61', .86), Math.sin(i * 2.4) * (.13 + i % 3 * .045), .38 + Math.sin(i * 1.3) * .04 + i % 3 * .025, Math.cos(i * 2.4) * .15)
+      kernel.scale.set(1, .8 + i % 3 * .14, .85); kernel.rotation.set(i, i * .3, i * .8)
     }
-    frontLabel(group, title, subtitle, color, .37, .42, -.02, .24)
-    for (let i = 0; i < 15; i++) mesh(group, new THREE.IcosahedronGeometry(.065 + (i % 3) * .01, 1), paint(i % 3 ? '#f7e8b5' : '#d9b972'), Math.sin(i * 2.4) * .23, .38 + (i % 3) * .035, Math.cos(i * 2.4) * .15)
   } else {
     const milk = index === 5, w = milk ? .5 : .64, h = milk ? .77 : .94, d = milk ? .42 : .28
-    box(group, w, h, d, C.cream)
+    const body = box(group, w, h, d, C.cream)
+    body.material.dispose(); body.material = new THREE.MeshStandardMaterial({ map: printMap(9), roughness: .86 })
     frontLabel(group, title, subtitle, color, w * .94, h * .94, 0, d / 2 + .005)
     frontLabel(group, title, subtitle, color, w * .94, h * .94, 0, -d / 2 - .005).rotation.y = Math.PI
     if (milk) {
       const ridge = new THREE.Shape(); ridge.moveTo(-d / 2, 0); ridge.lineTo(0, .22); ridge.lineTo(d / 2, 0); ridge.closePath()
-      const roof = mesh(group, new THREE.ExtrudeGeometry(ridge, { depth: w, bevelEnabled: false }), paint(C.teal), -w / 2, h / 2, 0); roof.rotation.y = Math.PI / 2
+      const roof = mesh(group, new THREE.ExtrudeGeometry(ridge, { depth: w, bevelEnabled: false }), new THREE.MeshStandardMaterial({ map: printMap(10), roughness: .79 }), -w / 2, h / 2, 0); roof.rotation.y = Math.PI / 2
       box(group, w, .06, .03, C.cream, 0, h / 2 + .22, 0)
     } else box(group, w * .96, .02, d * .96, color, 0, h / 2 + .012)
   }
@@ -94,43 +145,77 @@ export function createGroceryProduct(index: number, height = .85) {
 
 export function createVendingMachine() {
   const group = new THREE.Group(); group.userData.kind = 'vending-machine'
-  box(group, 1.86, 3.45, .94, C.teal, 0, 1.82, 0, .1)
-  box(group, 1.76, 3.3, .12, C.cream, 0, 1.83, .5, .055)
-  box(group, 1.22, 2.21, .035, '#172f2c', -.17, 2.1, .58)
+  box(group, 2.62, 3.86, 1.14, C.teal, 0, 2.04, 0, .2)
+  mesh(group, panelGeometry(2.48, 3.71, .17), paint(C.cream), 0, 2.04, .56)
+  box(group, 2.44, 1.0, .055, C.teal, 0, .66, .66, .08)
+  trim(group, 2.52, 3.75, .2, .032, 0, 2.04, .67)
+  trim(group, 2.47, .53, .14, .026, 0, 3.62, .72)
+  box(group, 1.83, 2.31, .045, '#15251d', -.29, 2.21, .665, .15)
   for (let row = 0; row < 4; row++) {
-    for (let col = 0; col < 3; col++) {
-      const product = createGroceryProduct((row * 3 + col) % 9, .36); product.position.set(-.56 + col * .37, 1.37 + row * .48, .66); group.add(product)
+    for (let col = 0; col < 5; col++) {
+      const product = createGroceryProduct([5, 4, 1, 0][row], .36)
+      product.position.set(-.95 + col * .33, 1.34 + row * .52, .77); group.add(product)
     }
-    box(group, 1.2, .045, .32, C.metal, -.17, 1.13 + row * .48, .64)
+    mesh(group, new THREE.BoxGeometry(1.76, .034, .36), brass(), -.29, 1.12 + row * .52, .77)
+    for (let col = 0; col < 5; col++) box(group, .18, .045, .008, '#d5bd8a', -.95 + col * .33, 1.11 + row * .52, .965, .004)
   }
-  const glass = mesh(group, new THREE.PlaneGeometry(1.24, 2.23), new THREE.MeshPhysicalMaterial({ color: '#cde4d5', transparent: true, opacity: .12, roughness: .15, metalness: .05, depthWrite: false }), -.17, 2.1, .85); glass.castShadow = false
-  for (const x of [-.81, .47]) box(group, .045, 2.33, .07, C.teal, x, 2.1, .87)
-  box(group, 1.3, .045, .07, C.teal, -.17, 3.25, .87)
-  const sign = document.createElement('canvas'); sign.width = 1024; sign.height = 180
-  const ink = sign.getContext('2d')!; ink.fillStyle = C.cream; ink.fillRect(0, 0, 1024, 180); ink.fillStyle = C.red; ink.textAlign = 'center'; ink.font = 'bold 93px Georgia'; ink.fillText('FLUX', 512, 100); ink.font = '23px monospace'; ink.fillText('THE GENERAL STORE', 512, 148)
+  const glass = mesh(group, new THREE.PlaneGeometry(1.79, 2.25), new THREE.MeshPhysicalMaterial({ color: '#e3dcc0', transparent: true, opacity: .11, roughness: .1, metalness: .06, clearcoat: 1, clearcoatRoughness: .1, envMapIntensity: 1.45, depthWrite: false }), -.29, 2.21, .995); glass.castShadow = false
+  trim(group, 1.91, 2.41, .19, .05, -.29, 2.21, 1.0)
+  const lamp = mesh(group, new THREE.BoxGeometry(1.5, .022, .06), new THREE.MeshStandardMaterial({ color: '#ffce7c', emissive: '#ffad46', emissiveIntensity: 1.8, roughness: .4 }), -.29, 3.29, .8); lamp.castShadow = false
+  const warm = new THREE.PointLight('#ffc477', 1.1, 2.5, 2); warm.position.set(-.29, 3.15, 1.02); group.add(warm)
+  const sign = document.createElement('canvas'); sign.width = 1024; sign.height = 210
+  const ink = sign.getContext('2d')!; ink.fillStyle = C.red; ink.textAlign = 'center'; ink.font = 'italic bold 156px Georgia'; ink.fillText('FLUX', 512, 161)
+  ink.strokeStyle = C.red; ink.lineWidth = 8; ink.beginPath(); ink.moveTo(319, 182); ink.quadraticCurveTo(520, 205, 720, 173); ink.stroke()
+  for (const x of [80, 774]) { ink.fillStyle = C.teal; ink.fillRect(x, 100, 170, 5); ink.fillRect(x, 115, 170, 3) }
   const signMap = new THREE.CanvasTexture(sign); signMap.colorSpace = THREE.SRGBColorSpace
-  mesh(group, new THREE.PlaneGeometry(1.41, .28), new THREE.MeshStandardMaterial({ map: signMap, roughness: .8 }), 0, 3.35, .58)
-  box(group, .26, .09, .06, '#193c36', .68, 2.97, .62)
-  for (let i = 0; i < 8; i++) box(group, .07, .07, .05, i === 7 ? C.red : C.teal, .62 + (i % 2) * .12, 2.68 - Math.floor(i / 2) * .14, .62)
-  box(group, .21, .025, .05, C.metal, .68, 2.02, .64)
-  box(group, .14, .13, .06, C.teal, .68, 1.76, .62)
-  box(group, 1.27, .32, .035, '#152e2b', -.13, .67, .58)
-  box(group, 1.28, .045, .22, C.teal, -.13, .49, .65)
-  for (let i = 0; i < 7; i++) box(group, .8, .014, .015, '#376a60', -.13, .29 + i * .019, .57, .003)
-  for (const x of [-.65, .65]) for (const z of [-.28, .28]) box(group, .16, .13, .16, '#2a332d', x, .065, z)
+  mesh(group, new THREE.PlaneGeometry(2.28, .43), new THREE.MeshStandardMaterial({ map: signMap, transparent: true, roughness: .75, depthWrite: false }), 0, 3.62, .76)
+  const controls = box(group, .43, 2.29, .045, '#8e7357', .96, 2.21, .72, .04); controls.material.dispose(); controls.material = brass()
+  trim(group, .19, .34, .035, .025, .96, 3.02, .77)
+  box(group, .055, .26, .02, '#211b13', .96, 3.02, .785, .008)
+  for (let i = 0; i < 4; i++) {
+    const y = 2.62 - i * .31
+    trim(group, .35, .235, .05, .019, .96, y, .78)
+    box(group, .295, .19, .05, C.cream, .96, y, .79, .025)
+    mesh(group, new THREE.SphereGeometry(.022, 10, 8), paint(C.red, .25), 1.065, y, .832)
+    const text = document.createElement('canvas'); text.width = 256; text.height = 100
+    const ctx = text.getContext('2d')!; ctx.fillStyle = '#382b1e'; ctx.font = 'bold 28px Georgia'; ctx.textAlign = 'center'; ctx.fillText(['TOMATO','COLA','HONEY','MILK'][i], 115, 61)
+    const map = new THREE.CanvasTexture(text); map.colorSpace = THREE.SRGBColorSpace
+    mesh(group, new THREE.PlaneGeometry(.27, .11), new THREE.MeshStandardMaterial({ map, transparent: true, roughness: .8 }), .943, y, .827)
+  }
+  const lock = mesh(group, new THREE.CylinderGeometry(.072, .072, .025, 28), brass(), .96, 1.35, .77); lock.rotation.x = Math.PI / 2
+  box(group, .012, .05, .01, '#2b231b', .96, 1.35, .79, .002)
+  box(group, 1.86, .58, .035, '#251f18', -.19, .64, .69, .11)
+  mesh(group, new THREE.BoxGeometry(1.7, .025, .36), brass(), -.19, .39, .83)
+  trim(group, 1.96, .68, .14, .045, -.19, .64, .91)
+  for (let i = 0; i < 8; i++) {
+    const vent = box(group, .27, .018, .012, '#172e29', 1.317, .38 + i * .055, -.17, .003); vent.rotation.y = Math.PI / 2
+  }
+  for (const x of [-.95, .95]) for (const z of [-.33, .33]) box(group, .23, .13, .23, '#4d4538', x, .065, z, .028)
   return group
 }
 
 export function createShoppingCarrier(index: number) {
   const group = new THREE.Group(); group.userData.kind = index % 2 ? 'shopping-cart' : 'shopping-bag'
   if (index % 2 === 0) {
-    box(group, .6, .69, .34, C.paper, 0, -.02, 0, .015)
-    frontLabel(group, 'FLUX', 'TAKE SOMETHING GOOD', C.teal, .48, .5, -.04, .178)
+    const paper = new THREE.MeshStandardMaterial({ map: printMap(11), roughness: .88, side: THREE.DoubleSide })
+    const open = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    const geometry = new THREE.BoxGeometry(.6, .69, .34, 6, 8, 3), positions = geometry.getAttribute('position')
+    for (let i = 0; i < positions.count; i++) {
+      const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i), fold = Math.sin(x * 39 + y * 21 + z * 13)
+      positions.setXYZ(i, x + .007 * fold, y + (y > .3 ? .008 * Math.sin(x * 70 + z * 30) : 0), z + .006 * Math.sin(y * 35 + x * 17))
+    }
+    geometry.computeVertexNormals()
+    const bag = new THREE.Mesh(geometry, [paper, paper, open, paper, paper, paper]); bag.position.y = -.02; bag.castShadow = true; bag.receiveShadow = true; group.add(bag)
     for (const z of [-.11, .11]) {
       const path = new THREE.CatmullRomCurve3([new THREE.Vector3(-.19, .31, z), new THREE.Vector3(-.17, .57, z), new THREE.Vector3(.17, .57, z), new THREE.Vector3(.19, .31, z)])
       mesh(group, new THREE.TubeGeometry(path, 16, .021, 6, false), paint('#6c5434'))
     }
-    const fold = box(group, .025, .6, .005, '#ad8454', .29, -.01, .175, .001); fold.rotation.z = .06
+    const bread = mesh(group, new THREE.CapsuleGeometry(.078, .4, 6, 14), paint('#bd853e', .88), .06, .49, -.015); bread.rotation.z = -.24
+    for (let i = 0; i < 9; i++) {
+      const leaf = mesh(group, new THREE.IcosahedronGeometry(.08 + i % 3 * .012, 1), paint(i % 2 ? '#5e793a' : '#738448', .86), -.13 + Math.sin(i * 2.4) * .08, .37 + i % 3 * .03, .02 + Math.cos(i * 2.4) * .065)
+      leaf.scale.set(1.3, .5, 1); leaf.rotation.set(i * .4, i, i * .7)
+    }
+    mesh(group, new THREE.SphereGeometry(.07, 14, 10), paint('#b84427', .45), .16, .345, .075)
   } else {
     for (const x of [-.26, .26]) {
       rod(group, [x, -.32, -.3], [x, .22, .22], .025)
@@ -141,7 +226,11 @@ export function createShoppingCarrier(index: number) {
       }
     }
     rod(group, [-.29, .53, .35], [.29, .53, .35], .046, C.red)
-    const positions: number[] = [], add = (a: number[], b: number[]) => positions.push(...a, ...b)
+    const wires: THREE.BufferGeometry[] = [], add = (a: number[], b: number[]) => {
+      const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b), direction = end.clone().sub(start)
+      const geometry = new THREE.CylinderGeometry(.009, .009, direction.length(), 6)
+      geometry.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize())); geometry.translate(...start.add(end).multiplyScalar(.5).toArray() as [number, number, number]); wires.push(geometry)
+    }
     for (let i = 0; i <= 8; i++) {
       const x = -.32 + i * .08
       add([x, .03, -.34], [x, .4, -.4]); add([x, .03, .26], [x, .4, .3]); add([x, .03, -.34], [x, .03, .26])
@@ -150,8 +239,8 @@ export function createShoppingCarrier(index: number) {
       const y = .03 + i * .074, front = -.34 - i * .012, back = .26 + i * .008
       add([-.32, y, front], [.32, y, front]); add([-.32, y, back], [.32, y, back]); add([-.32, y, front], [-.32, y, back]); add([.32, y, front], [.32, y, back])
     }
-    const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-    group.add(new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: '#c6c4ad' })))
+    const combined = mergeGeometries(wires); wires.forEach(wire => wire.dispose())
+    mesh(group, combined, new THREE.MeshStandardMaterial({ color: '#bab5a2', roughness: .24, metalness: .85, envMapIntensity: 1.1 }))
     const tin = createGroceryProduct(0, .28); tin.position.set(.06, .17, -.02); group.add(tin)
   }
   return group

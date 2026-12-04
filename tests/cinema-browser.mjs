@@ -6,6 +6,7 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 const base = process.env.PORTFOLIO_TEST_URL || 'http://127.0.0.1:4240'
 fs.mkdirSync('artifacts', { recursive: true })
 const results = []
+let activePage
 async function at(page, id) {
   await page.locator(id === 'home' ? '[data-home-hero]' : '#' + id).evaluate(e => window.scrollTo({ top: scrollY + e.getBoundingClientRect().top - 88, behavior: 'instant' }))
   await page.waitForFunction(id => document.documentElement.dataset.cinemaScene === id, id)
@@ -17,6 +18,7 @@ try {
     await context.addInitScript(() => { if (!localStorage.getItem('portfolio-language')) localStorage.setItem('portfolio-language', 'en'); if (!localStorage.getItem('portfolio-scene-motion')) localStorage.setItem('portfolio-scene-motion', 'full') })
     await context.route('**/api.counterapi.dev/**', r => r.fulfill({ json: { count: 0 } }))
     const page = await context.newPage(), errors = [], missing = []
+    activePage = page
     page.on('pageerror', error => errors.push(error.message))
     page.on('response', response => { if (response.url().includes('/cinema/') && response.status() >= 400) missing.push(response.url()) })
     await page.goto(base)
@@ -33,6 +35,12 @@ try {
     assert.equal(await world.getAttribute('data-renderer'), 'mesh-3d')
     assert.equal(await world.getAttribute('data-sprites'), '0')
     assert.ok(Number(await world.getAttribute('data-meshes')) > 150)
+    const vendingHeight = Number(await world.getAttribute('data-machine-height')), perspective = Number(await world.getAttribute('data-perspective-range'))
+    assert.ok(vendingHeight > 5.5, 'larger hero vending machine')
+    assert.ok(perspective > 1.25, 'visible near/far perspective')
+    const orientation = await world.getAttribute('data-orientation-sample')
+    await page.waitForTimeout(650)
+    assert.notEqual(await world.getAttribute('data-orientation-sample'), orientation, 'independent multi-axis drift is active')
     const ground = await world.getAttribute('data-ground-y')
     await page.evaluate(() => scrollBy({ top: 180, behavior: 'instant' })); await page.waitForTimeout(180)
     assert.equal(await world.getAttribute('data-ground-y'), ground, 'vending machine stays on the ground while scrolling')
@@ -112,8 +120,14 @@ try {
     await page.reload(); await page.waitForFunction(() => document.documentElement.dataset.cinemaReady === 'true')
     assert.equal(await page.locator('html').getAttribute('data-presentation'), 'depends')
     assert.deepEqual(errors, []); assert.deepEqual(missing, [])
-    results.push({ width, sections: 7, themes: 2, persistent: true, bilingual: true, projects: width === 1440 || width === 390 ? '4 groups + 9 cards' : 'overview', fireworks: true, reducedMotion: true, noOverflow: true })
+    results.push({ width, sections: 7, themes: 2, persistent: true, bilingual: true, projects: width === 1440 || width === 390 ? '4 groups + 9 cards' : 'overview', true3D: true, vendingHeight, perspective, multiAxisMotion: true, anchoredOnScroll: true, fireworks: true, reducedMotion: true, noOverflow: true })
     await context.close(); console.log('PASS Depends', width)
   }
   fs.writeFileSync('artifacts/cinema-checks.json', JSON.stringify(results, null, 2))
+} catch (error) {
+  if (activePage && !activePage.isClosed()) {
+    await activePage.screenshot({ path: 'artifacts/depends-browser-failure.png' }).catch(() => {})
+    console.error('Failure state:', await activePage.evaluate(() => ({ root: { ...document.documentElement.dataset }, sky: { ...document.querySelector('.hero-atmosphere-canvas')?.dataset }, scroll: scrollY })).catch(() => null))
+  }
+  throw error
 } finally { await browser.close() }

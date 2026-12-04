@@ -1,0 +1,36 @@
+{
+  "generator": "Built-in image_gen",
+  "mode": "style-transfer",
+  "date": "2026-12-04",
+  "asset": "public/cinema/grocery-materials.webp",
+  "references": [
+    "public/cinema/products.webp",
+    "public/cinema/vending.webp"
+  ],
+  "purpose": "Flat albedo label and enamel atlas applied to real 3D geometry; no billboard props.",
+  "grid": {
+    "columns": 4,
+    "rows": 3,
+    "cells": [
+      "tomato",
+      "cola",
+      "popcorn",
+      "cake-flour",
+      "honey",
+      "milk",
+      "coffee",
+      "cereal",
+      "lemonade",
+      "cream-enamel",
+      "teal-enamel",
+      "kraft-paper"
+    ]
+  },
+  "prompt": "Use case: style-transfer.\nAsset type: ONE production texture atlas for actual 3D grocery props, exactly four columns by three rows, twelve equally sized rectangular cells, landscape 4:3 image.\nInput image 1 is the existing grocery prop atlas to transform; input image 2 is the vending machine style reference.\nPrimary request: reinterpret the printed packaging artwork and aged material appearance of these reference props as FLAT, FRONT-ON, PRINT-READY ALBEDO TEXTURES. Keep the exact nostalgic cream / tomato-red / petrol-teal / amber palette and detailed hand-illustrated mid-century packaging, including tomato fruit, wheat, cow, bee, coffee cup and citrus illustrations. These will wrap onto real 3D models. Rich lithographic ink, delicate old paper fibers, small scratches, subtly worn corners; beautiful original grocery reference aesthetic, not cartoon graphics.\nCRITICAL layout: exact 4 columns x 3 rows edge-to-edge aligned grid. No margins between cells, no frames outside cells. Every cell filled entirely with its own flat printed paper/enamel texture. NO object silhouettes, NO transparency, NO photographed cans or bottles, NO perspective, NO extruded shapes, NO cast shadows, NO studio lighting baked in.\nCells left to right:\nRow 1: (1) TOMATO SOUP label, red upper field, aged cream lower field with detailed painted red tomatoes and green leaves. (2) COLA wrap label, rich red with a sweeping diagonal cream band and bold vintage italic COLA lettering. (3) POPCORN tub wrap print, alternating red and cream vertical stripes and an ornate cream central POPCORN cartouche. (4) CAKE FLOUR front print, aged cream paper with red top and bottom bands, bold red serif lettering, golden wheat illustration.\nRow 2: (5) HONEY jar label, ornamental cream paper frame, red-brown serif HONEY and a delicate bee engraving. (6) MILK carton print, aged cream with dark petrol-teal top and bottom panels, large teal serif MILK and a detailed vintage cow illustration. (7) COFFEE tin wrap label, petrol-teal enamel with ornate cream panel, red serif COFFEE, dark-teal coffee-cup illustration. (8) BREAKFAST CEREAL carton print, mustard yellow, red title panel, illustrated bowl of cereal, red-and-cream gingham bottom border.\nRow 3: (9) LEMONADE bottle label, cream oval frame, green outline, red script Lemonade and a detailed lemon slice. (10) blank worn butter-cream enamel, fine warm patina, delicate scattered scuffs, NO TEXT. (11) blank worn deep petrol-teal enamel, fine tactile paint patina and restrained edge wear, NO TEXT. (12) warm kraft grocery-bag paper, natural crumple and grain, two thin red horizontal stripes at lower part, NO large lettering.\nOnly the exact packaging words specified. No watermarks, no people, no UI. Uniform diffuse neutral scan lighting so real-time 3D lighting will add highlights later. Preserve the sophisticated tactile realism of the references.",
+  "bytes": 603190,
+  "sha256": "9820199b1dc18ae85f9ebe5bba644d195e23d41371640026ba5b6cadf04025ce",
+  "rendering": "Atlas panels are UV-mapped onto physical 3D packaging and worn enamel. Cylinders use front-half label UVs; the rounded cabinet panel uses normalized planar UVs. Shared studio environment reflections light brass, glass, and coated enamel.",
+  "coldLoadValidation": "tests/grocery-materials-browser.mjs delays the atlas response, freezes scene motion and compares actual WebGL pixels before and after upload at desktop and mobile sizes. The placeholder matches the final 1448x1086 dimensions to preserve immutable texture storage.",
+  "width": 1448,
+  "height": 1086
+}

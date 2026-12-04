@@ -472,7 +472,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
       canvas.removeEventListener('webglcontextlost',onLoss);canvas.removeEventListener('webglcontextrestored',onRestore)
       cloudImage.onload=cloudImage.onerror=null
       for(const t of [morphoTexture,morphoBodyTexture,cloudTexture,letterTexture,traceTexture,fieldTexture,skyTarget,blurA,blurB,waterTarget])t.dispose()
-      for(const m of [skyMaterial,blurMaterial,glassMaterial,dropMaterial])m.dispose();dropGeometry.dispose();plane.dispose();gpu?.dispose()
+      for(const m of [skyMaterial,blurMaterial,glassMaterial,dropMaterial])m.dispose();dropGeometry.dispose();plane.dispose();gpu?.dispose();gpu?.forceContextLoss()
       delete document.documentElement.dataset.skyDark
       delete document.documentElement.dataset.skyRendered
       document.documentElement.style.removeProperty('--sky-ink');document.documentElement.style.removeProperty('--sky-muted');document.documentElement.style.removeProperty('--sky-startup-pane')

@@ -1,6 +1,7 @@
 'use client'
 
 import * as THREE from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import { createGroceryProduct, createReceipt, createShoppingCarrier, createVendingMachine, disposeGroceryModel } from '@/lib/groceryModels'
 import type { PlanetSite, ScreenRect, SolarSystemGalleryHandle } from './SolarSystemGallery'
@@ -12,12 +13,13 @@ type Props = {
   onActivePlanetChange?: (id: string | null) => void
   onHoverChange?: (info: { localIndex: number; clientX: number; clientY: number } | null) => void
 }
-type Product = { site: PlanetSite; model: THREE.Group; path: THREE.Line; angle: number; index: number; target: THREE.Vector3 }
+type Product = { site: PlanetSite; model: THREE.Group; path: THREE.Line; angle: number; index: number; depthScale: number; target: THREE.Vector3 }
 const ORIENTATIONS = [[25, -28, 8], [48, 27, -11], [65, -13, 13], [31, 42, -7], [55, -37, 9], [39, 7, -12], [68, 35, 5], [29, -49, -8], [48, 18, 10]]
 
 class GroceryScene {
   scene = new THREE.Scene()
-  camera = new THREE.PerspectiveCamera(32, 1, .1, 120)
+  camera = new THREE.PerspectiveCamera(46, 1, .1, 120)
+  environment: THREE.WebGLRenderTarget
   renderer: THREE.WebGLRenderer
   products: Product[] = []
   machine = createVendingMachine()
@@ -33,6 +35,7 @@ class GroceryScene {
   raf = 0
   time = 0
   last = 0
+  lastMetrics = 0
   phase = 0
   width = 1
   height = 1
@@ -52,7 +55,10 @@ class GroceryScene {
     this.renderer.setClearColor(0, 0); this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5))
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.04
-    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap
+    const pmrem = new THREE.PMREMGenerator(this.renderer), room = new RoomEnvironment()
+    this.environment = pmrem.fromScene(room, .035); this.scene.environment = this.environment.texture; this.scene.environmentIntensity = .62
+    room.dispose(); pmrem.dispose()
     this.renderer.domElement.className = 'grocery-world-canvas'
     container.appendChild(this.renderer.domElement)
     this.scene.add(new THREE.HemisphereLight('#f7efdc', '#998269', 1.8))
@@ -60,15 +66,16 @@ class GroceryScene {
     key.shadow.mapSize.set(1024, 1024); key.shadow.camera.left = -10; key.shadow.camera.right = 10; key.shadow.camera.top = 10; key.shadow.camera.bottom = -10; key.shadow.normalBias = .025; key.shadow.bias = -.0002; key.shadow.radius = 4
     this.scene.add(key)
     const fill = new THREE.DirectionalLight('#c3e0dc', 1.4); fill.position.set(5, 5, -2); this.scene.add(fill)
-    this.machine.rotation.y = -.17; this.scene.add(this.machine)
+    this.machine.rotation.y = -.17; this.machine.scale.setScalar(1.4); this.scene.add(this.machine)
+    container.dataset.machineHeight = new THREE.Box3().setFromObject(this.machine).getSize(new THREE.Vector3()).y.toFixed(3)
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(36, 24), new THREE.ShadowMaterial({ color: '#403021', opacity: .18 }))
     floor.rotation.x = -Math.PI / 2; floor.position.y = -.006; floor.receiveShadow = true; floor.userData.kind = 'ground'; this.scene.add(floor)
     props.planets.filter(site => site.id !== 'sun').forEach((site, index) => {
-      const model = createGroceryProduct(site.groceryIndex ?? index, [.7, .73, .87, .86, .69, .83, .88, .85, .72][site.groceryIndex ?? index])
+      const model = createGroceryProduct(site.groceryIndex ?? index, [.9, .94, 1.08, 1.05, .9, 1.02, 1.04, 1.08, 1.07][site.groceryIndex ?? index])
       model.userData.planetId = site.id; model.rotation.y = -.35 + Math.sin(index * 1.3) * .5
       const path = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: '#b33b2c', transparent: true, opacity: site.items?.length ? .45 : .14, dashSize: .105, gapSize: .08, depthWrite: false }))
       path.userData.kind = 'red-dashed-orbit'; this.scene.add(model, path)
-      this.products.push({ site, model, path, angle: site.orbitPhase ?? index * 2.399963, index, target: new THREE.Vector3() })
+      this.products.push({ site, model, path, angle: site.orbitPhase ?? index * 2.399963, index, depthScale: 1, target: new THREE.Vector3() })
     })
     this.resize()
     const listen = (target: EventTarget, type: string, callback: EventListener, options?: AddEventListenerOptions) => {
@@ -91,9 +98,9 @@ class GroceryScene {
   orbitPoint(product: Product, angle: number, result: THREE.Vector3) {
     const radius = 2.05 + product.index * .48, [tilt, node, roll] = ORIENTATIONS[product.index % 9]
     this.rotation.set(THREE.MathUtils.degToRad(tilt), THREE.MathUtils.degToRad(node), THREE.MathUtils.degToRad(roll))
-    result.set(radius * Math.cos(angle), 0, radius * .5 * Math.sin(angle)).applyEuler(this.rotation)
-    const horizontal = this.compact ? .43 : this.width < 1000 ? .7 : 1
-    result.x *= horizontal; result.z *= horizontal; result.y *= this.compact ? .65 : .72; result.y += this.centerY
+    result.set(radius * Math.cos(angle), 0, radius * .8 * Math.sin(angle)).applyEuler(this.rotation)
+    const horizontal = this.compact ? .4 : this.width < 1000 ? .7 : 1
+    result.x *= horizontal; result.z *= product.depthScale; result.y *= this.compact ? .52 : .56; result.y += this.centerY + .35
     return result
   }
 
@@ -101,7 +108,7 @@ class GroceryScene {
     this.width = innerWidth; this.height = innerHeight; this.compact = this.width < 700
     this.camera.aspect = this.width / this.height
     this.viewWidth = this.compact ? 7.4 : this.width < 1000 ? 12.2 : 18.4
-    const viewHeight = this.viewWidth / this.camera.aspect, distance = viewHeight / (2 * Math.tan(THREE.MathUtils.degToRad(16)))
+    const viewHeight = this.viewWidth / this.camera.aspect, distance = viewHeight / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)))
     this.centerY = Math.max(3.2, viewHeight * .245)
     let targetY = viewHeight * .31
     for (let i = 0; i < 3; i++) {
@@ -112,6 +119,12 @@ class GroceryScene {
     }
     this.renderer.setSize(this.width, this.height)
     this.products.forEach(product => {
+      const radius = 2.05 + product.index * .48, [tilt, node, roll] = ORIENTATIONS[product.index % 9]
+      this.rotation.set(THREE.MathUtils.degToRad(tilt), THREE.MathUtils.degToRad(node), THREE.MathUtils.degToRad(roll))
+      const u = new THREE.Vector3(radius, 0, 0).applyEuler(this.rotation), v = new THREE.Vector3(0, 0, radius * .8).applyEuler(this.rotation)
+      // Bound the full orbit, not just the current phase: foreground goods
+      // stay safely in front of the camera even on short, wide viewports.
+      product.depthScale = Math.min(this.compact ? 2.05 : 1.65, this.camera.position.z * .35 / Math.hypot(u.z, v.z))
       const positions: number[] = []
       for (let i = 0; i <= 200; i++) { this.orbitPoint(product, i / 200 * Math.PI * 2, this.position); positions.push(...this.position.toArray()) }
       product.path.geometry.dispose(); product.path.geometry = new THREE.BufferGeometry(); product.path.geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3)); product.path.computeLineDistances()
@@ -222,8 +235,21 @@ class GroceryScene {
     this.products.forEach(product => {
       product.path.visible = !this.active; product.model.visible = !this.active || product === this.active
       if (this.active === product) product.target.set(this.compact ? -1.8 : -3.1, this.centerY + .25, 2)
-      else { if (!quiet) product.angle += dt * (.045 + product.index * .003); this.orbitPoint(product, product.angle, product.target) }
-      product.model.position.lerp(product.target, lerp); if (!quiet) product.model.rotation.y += dt * .1
+      else {
+        if (!quiet) product.angle += dt * (.045 + product.index * .003)
+        this.orbitPoint(product, product.angle, product.target)
+        const seed = product.index * 2.399963
+        product.target.x += .055 * Math.sin(this.time * .29 + seed)
+        product.target.y += .10 * Math.sin(this.time * .43 + seed * 1.3)
+        product.target.z += .12 * Math.sin(this.time * .31 + seed * .7)
+      }
+      product.model.position.lerp(product.target, lerp)
+      const seed = product.index * 2.399963, t = this.time
+      product.model.rotation.set(
+        .18 * Math.sin(seed * 1.4) + .19 * Math.sin(t * (.19 + product.index * .009) + seed),
+        -.35 + Math.sin(product.index * 1.3) * .5 + t * (.052 + product.index * .003) + .12 * Math.sin(t * .17 + seed),
+        .17 * Math.cos(seed) + .17 * Math.sin(t * (.15 + product.index * .007) + seed * .8),
+      )
       const scale = this.active === product ? 1.25 : 1
       // Product geometry is normalized at construction; keep its packaging proportions.
       const base = product.model.userData.displayScale ?? (product.model.userData.displayScale = product.model.scale.x)
@@ -233,7 +259,10 @@ class GroceryScene {
       const a = this.phase + index / this.carriers.length * Math.PI * 2
       if (this.selected === index) this.position.set(this.compact ? -1.6 : 2, this.centerY + .35, 5)
       else this.position.set(this.active!.model.position.x + Math.cos(a) * (this.compact ? 1.05 : 1.45), this.centerY + Math.sin(a) * .7, 2.2 + Math.sin(a) * .5)
-      carrier.position.lerp(this.position, lerp); carrier.rotation.y = -.25 + Math.sin(a) * .25; carrier.visible = !this.preview
+      if (this.selected !== index) this.position.y += .06 * Math.sin(this.time * .45 + index * 2.4)
+      carrier.position.lerp(this.position, lerp)
+      carrier.rotation.set(this.selected === index ? .02 : .13 * Math.sin(this.time * .25 + index * 2), -.25 + Math.sin(a) * .25, this.selected === index ? -.025 : .12 * Math.sin(this.time * .3 + index))
+      carrier.visible = !this.preview
       carrier.scale.setScalar(this.compact ? .8 : .9)
     })
     if (this.receipt) {
@@ -244,12 +273,18 @@ class GroceryScene {
       this.receipt.quaternion.copy(this.camera.quaternion); this.receipt.visible = !this.preview
     }
     this.renderer.render(this.scene, this.camera)
+    if (now - this.lastMetrics > 500) {
+      this.lastMetrics = now
+      const depths = this.products.filter(product => product.model.visible).map(product => -this.position.copy(product.model.position).applyMatrix4(this.camera.matrixWorldInverse).z)
+      this.container.dataset.perspectiveRange = (Math.max(...depths) / Math.min(...depths)).toFixed(3)
+      this.container.dataset.orientationSample = this.products[0].model.rotation.toArray().slice(0, 3).map(value => Number(value).toFixed(5)).join(',')
+    }
     this.container.dataset.receipt = this.receipt ? 'paper-3d' : 'none'
     if (this.visible) this.raf = requestAnimationFrame(this.draw)
   }
   destroy() {
     this.destroyed = true; cancelAnimationFrame(this.raf); this.observer.disconnect(); this.listeners.forEach(remove => remove())
-    disposeGroceryModel(this.scene); this.renderer.dispose(); this.renderer.forceContextLoss(); this.renderer.domElement.remove()
+    disposeGroceryModel(this.scene); this.environment.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); this.renderer.domElement.remove()
   }
 }
 

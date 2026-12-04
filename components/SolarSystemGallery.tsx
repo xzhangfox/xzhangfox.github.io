@@ -3866,6 +3866,7 @@ class App {
       }
     })
     this.renderer.dispose()
+    this.renderer.forceContextLoss()
     if (this.renderer.domElement.parentNode) this.renderer.domElement.parentNode.removeChild(this.renderer.domElement)
   }
 }
