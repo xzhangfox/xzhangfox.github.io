@@ -12,6 +12,8 @@ export interface Dict {
   }
   hero: {
     badge: string
+    eyebrow: string
+    intro: string
     titles: string[]
     description: string
     viewProjects: string
@@ -30,6 +32,13 @@ export interface Dict {
     bioFlux: string
     bioSuffix: string
     stats: { value: string; label: string; sub: string }[]
+    identityLabel: string
+    workflow: { title: string; desc: string }[]
+    roleFocus: {
+      label: string
+      hint: string
+      roles: { id: string; label: string; title: string; summary: string; evidence: string[]; stack: string[]; experienceId: string; linkLabel: string }[]
+    }
   }
   experience: {
     sectionLabel: string
@@ -38,7 +47,8 @@ export interface Dict {
     subDesc: string
     currentBadge: string
     role: string
-    bullets: { title: string; desc: string }[]
+    detailsLabel: string
+    bullets: { title: string; impact: string; desc: string }[]
   }
   skills: {
     sectionLabel: string
@@ -46,6 +56,7 @@ export interface Dict {
     headingGold: string
     subDesc: string
     categoryLabels: Record<string, string>
+    categoryDescriptions: Record<string, string>
   }
   projects: {
     sectionLabel: string
@@ -68,7 +79,7 @@ export interface Dict {
     sectionLabel: string
     headingPre: string
     headingGold: string
-    items: { school: string; degree: string; field: string }[]
+    items: { school: string; degree: string; field: string; description: string }[]
   }
   contact: {
     sectionLabel: string
@@ -102,81 +113,204 @@ export const translations: Record<Language, Dict> = {
       langToggle: '中文',
     },
     hero: {
-      badge: 'Irvine, CA · Available for opportunities',
-      titles: ['AI Engineer', 'LLM Systems Engineer', 'Full-Stack AI Builder', 'AI Engineer'],
-      description:
-        'Building AI systems that bridge intelligence with enterprise-grade platforms — from RAG pipelines to full-stack products that scale.',
-      viewProjects: 'View Projects',
-      getInTouch: 'Get In Touch',
-      scroll: 'scroll',
+      "badge": "Full-stack Data Scientist",
+      "eyebrow": "FULL-STACK DATA SCIENTIST",
+      "intro": "From business questions to working systems.",
+      "titles": [
+        "Full-stack Data Scientist",
+        "AI Engineer",
+        "Data Engineer",
+        "Forward Deployed Engineering"
+      ],
+      "description": "I build data products that connect business workflows, applied machine learning and governed AI—from the data pipeline to the interface people use.",
+      "viewProjects": "View Projects",
+      "getInTouch": "Get In Touch",
+      "scroll": "scroll"
     },
     about: {
-      sectionLabel: '01 · About',
-      title: 'AI Engineer',
-      headingPre: 'Where ',
-      headingGold: 'artificial intelligence',
-      headingMid: ' meets ',
-      headingWhite: 'scalable engineering.',
-      summary:
-        'I architect AI systems that turn raw data into intelligence — from LLM orchestration and RAG pipelines to full-stack platforms that scale. 5+ years building at the intersection of machine learning and product engineering.',
-      bioPre:
-        "At Stout, I've architected enterprise AI platforms that process thousands of governed LLM interactions daily — blending RAG pipelines, graph databases, and full-stack delivery. Outside of work, I ship the",
-      bioFlux: 'Flux',
-      bioSuffix:
-        'product suite: AI-powered platforms spanning career intelligence, financial management, metabolic tracking, Bazi/Ziwei astrology, and market bubble monitoring.',
-      stats: [
-        { value: '5+', label: 'Years Experience', sub: 'at Stout' },
-        { value: '5', label: 'AI Platforms', sub: 'Built & Shipped' },
-        { value: '95K', label: 'Token Context Budget', sub: 'production RAG' },
+      "sectionLabel": "01 · About",
+      "title": "Full-stack Data Scientist",
+      "headingPre": "Business problems. ",
+      "headingGold": "Working systems.",
+      "headingMid": " ",
+      "headingWhite": "Measurable results.",
+      "summary": "I’m a Full-stack Data Scientist at Stout, building across data science, AI and software delivery since May 2021. My work connects manufacturing and financial workflows with optimization models, reliable data pipelines and enterprise AI tools.",
+      "bioPre": "I build the path from a model to a usable product: scenario workflows, document retrieval, controlled data access, authentication, performance testing and deployment. Outside work, I independently develop the",
+      "bioFlux": "Flux",
+      "bioSuffix": "suite—hands-on work in multimodal AI, browser media processing and full-stack product engineering.",
+      "stats": [
+        {
+          "value": "200+",
+          "label": "Platform users",
+          "sub": "Manufacturing scenario portal"
+        },
+        {
+          "value": "84%",
+          "label": "Lower cold-load p95",
+          "sub": "30-user test · 65.7s → 10.2s"
+        },
+        {
+          "value": "2021",
+          "label": "At Stout since",
+          "sub": "Full-time · Irvine, CA"
+        }
       ],
+      "identityLabel": "THE WORK, IN CONTEXT",
+      "workflow": [
+        {
+          "title": "Understand",
+          "desc": "Start with the workflow and the decision."
+        },
+        {
+          "title": "Model",
+          "desc": "Make the data, constraints and evaluation explicit."
+        },
+        {
+          "title": "Deliver",
+          "desc": "Build, measure and operate the whole product."
+        }
+      ],
+      "roleFocus": {
+        "label": "Explore by role",
+        "hint": "Different lenses on the same hands-on experience.",
+        "roles": [
+          {
+            "id": "fde",
+            "label": "FDE",
+            "title": "Forward Deployed Engineering",
+            "summary": "Turn complex operating workflows into software that people can actually use.",
+            "evidence": [
+              "Built a manufacturing scenario portal used by 200+ people across supply-chain, manufacturing, finance, EE and IT teams.",
+              "Connected scenario inputs, queued optimization runs and visual comparisons; added SSO and English/Japanese localization."
+            ],
+            "stack": [
+              "Business workflows",
+              "Full-stack delivery",
+              "Optimization",
+              "SSO"
+            ],
+            "experienceId": "manufacturing",
+            "linkLabel": "See delivery experience"
+          },
+          {
+            "id": "ds",
+            "label": "Data Science",
+            "title": "Modeling with a defensible evaluation",
+            "summary": "Make assumptions visible, compare methods and communicate useful decision ranges.",
+            "evidence": [
+              "Benchmarked pricing models over 100 seeded evaluation runs per target asset, using RMSE and R².",
+              "Built comparable-asset indices with coverage checks, aligned windows, winsorization and median aggregation."
+            ],
+            "stack": [
+              "Model comparison",
+              "Feature engineering",
+              "Gurobi / MIP",
+              "Financial modeling"
+            ],
+            "experienceId": "valuation",
+            "linkLabel": "See modeling experience"
+          },
+          {
+            "id": "de",
+            "label": "Data Engineering",
+            "title": "Data systems that support the product",
+            "summary": "Design the storage, processing and access patterns behind a reliable user experience.",
+            "evidence": [
+              "Stored scenario results in Parquet partitions queried through DuckDB; separated optimizer jobs from web requests.",
+              "Built document-ingestion workflows with status polling, metadata persistence and failed-index cleanup."
+            ],
+            "stack": [
+              "DuckDB / Parquet",
+              "SQL / graph data",
+              "Ingestion",
+              "Data quality"
+            ],
+            "experienceId": "performance",
+            "linkLabel": "See systems experience"
+          },
+          {
+            "id": "ai",
+            "label": "AI Engineering",
+            "title": "Useful AI with explicit boundaries",
+            "summary": "Ground models in enterprise data, then control what they can retrieve and execute.",
+            "evidence": [
+              "Implemented typed MCP tools, read-only SQL and guarded Gremlin traversals with streamed responses.",
+              "Built adaptive RAG with hybrid retrieval, document scoping, token budgets and long-document summarization."
+            ],
+            "stack": [
+              "RAG / hybrid search",
+              "MCP / tool calling",
+              "Read-only guards",
+              "Observability"
+            ],
+            "experienceId": "analytics",
+            "linkLabel": "See AI experience"
+          }
+        ]
+      }
     },
     experience: {
-      sectionLabel: '02 · Experience',
-      headingLine1: 'Professional',
-      headingGold: 'Experience',
-      subDesc:
-        '5+ years of enterprise AI development, data science, and full-stack engineering in fast-moving, high-impact environments.',
-      currentBadge: 'Current',
-      role: 'Associate, Digital & Data Analyst',
-      bullets: [
+      "sectionLabel": "02 · Experience",
+      "headingLine1": "Enterprise work,",
+      "headingGold": "end to end.",
+      "subDesc": "From manufacturing decisions and financial research to governed AI. I work across the model, the data and the product people use.",
+      "currentBadge": "Current",
+      "role": "Full-stack Data Scientist",
+      "detailsLabel": "Approach & implementation",
+      "bullets": [
         {
-          title: 'Enterprise AI Analytics Platform',
-          desc: 'Architected LLM orchestration with schema-grounded NL-to-SQL pipeline and Cosmos Gremlin graph queries, processing up to 5 governed tool calls per interaction.',
+          "title": "A scenario portal for real operating decisions",
+          "impact": "200+ users across supply-chain, manufacturing, finance, EE and IT teams.",
+          "desc": "Built the self-service portal of a manufacturing cost-optimization application: scenario creation, queued optimizer runs and comparisons across 37 visualization tabs. Stored results as per-scenario Parquet partitions queried through DuckDB, with optimization builds isolated in child processes behind a FIFO queue. Extended cost calculations and integrated the workflow around a Gurobi optimization engine."
         },
         {
-          title: 'Document Intelligence & RAG',
-          desc: 'Engineered adaptive RAG platform with dynamic query routing and 95K token context budgeting. Built LangGraph map-reduce summarization managing 25K-token chunks.',
+          "title": "Performance improvements, measured under load",
+          "impact": "30-user cold-load p95: 65.7s → 10.2s. Interaction p95: 5.2s → 0.69s.",
+          "desc": "Built a multi-user load-test harness and tuned Waitress connection handling against that workload. Lazy-loading Plotly reduced the visualization page load from 4,022ms to 202ms; versioned cache headers reduced builder reloads from 1,304ms to about 150ms. Also fixed an out-of-memory failure involving more than 20 million intermediate rows in the cost engine. These are workload-specific measurements, not a blanket concurrency guarantee."
         },
         {
-          title: 'Scenario Optimization Platform',
-          desc: 'Full-stack application (Flask, JavaScript, SQL Server) reducing manual orchestration across a 9-step pipeline with integrated OpenAI function-calling and RAG.',
+          "title": "Governed AI access to relational and graph data",
+          "impact": "Natural-language analytics with typed tools and validated read-only retrieval.",
+          "desc": "Built an enterprise assistant using Azure OpenAI, MCP schema registration and Pydantic-enforced tool arguments. Grounded SQL in database metadata, applied sqlglot-based validation and blocked write operations in SQL and Gremlin workflows. Bounded the tool loop to up to five calls per interaction, streamed responses with SSE, and used Redis conversation state and Cosmos DB telemetry."
         },
         {
-          title: 'Data Pipelines & Infrastructure',
-          desc: 'Azure Functions ingestion supporting 50+ files/project. Concurrent app scaled to 100 Waitress threads, authenticated via Azure AD OAuth/OpenID Connect.',
+          "title": "Document intelligence beyond a chat interface",
+          "impact": "Project-scoped ingestion and retrieval, with up to 50 files per project.",
+          "desc": "Delivered upload, document Q&A and summarization workflows using Azure Functions, Azure AI Search and Cosmos DB. Combined hybrid retrieval and broad-versus-specific query routing with a context budget of up to 95K tokens. Built LangGraph map-reduce summarization, status polling, metadata persistence and failed-index cleanup, with project ownership, assigned access and a private mode for sensitive work."
         },
         {
-          title: 'Valuation & Pricing Research',
-          desc: 'Automated digital-asset valuation workflow with multi-model pricing (Random Forest, SVR, Ridge/Lasso) delivering scenario-based financial models.',
+          "title": "Reproducible valuation and pricing research",
+            "impact": "100 seeded evaluation runs per target asset, across multiple model families.",
+          "desc": "Trained and compared Ridge, Lasso, Decision Tree, Random Forest and SVR models across curated market and on-chain features, tracking train/test RMSE and R². Built proxy indices using coverage checks, aligned observation windows, winsorization and median aggregation. Automated scenario-based illiquidity discounts and Excel/CSV reporting to make assumptions and implied valuation ranges inspectable."
         },
         {
-          title: 'Business Intelligence & Telemetry',
-          desc: 'Power BI Prompt Intelligence Dashboard tracking engagement and funnel conversions. CI/CD pipelines via Azure DevOps with comprehensive exception handling.',
-        },
-      ],
+          "title": "The work that makes a system usable in practice",
+          "impact": "Identity, localization, telemetry and deployment alongside the core models.",
+          "desc": "Added Microsoft Entra ID SAML SSO and English/Japanese localization across 1,134 interface strings in the manufacturing application. Delivered Azure AD OAuth/OIDC-authenticated document workflows, per-user AI quotas, argument-level audit logs and usage dashboards. Maintained Azure DevOps CI/CD and Power BI engagement reporting as part of operating enterprise tools."
+        }
+      ]
     },
     skills: {
-      sectionLabel: '03 · Technical Skills',
-      headingPre: 'Tech',
-      headingGold: 'Stack',
-      subDesc: 'A deep toolkit spanning AI/ML research, production systems, full-stack development, and cloud infrastructure.',
-      categoryLabels: {
-        Languages: 'Languages',
-        'AI & Machine Learning': 'AI & Machine Learning',
-        'Full-Stack & Backend': 'Full-Stack & Backend',
-        'Data & Databases': 'Data & Databases',
-        'Cloud & Infrastructure': 'Cloud & Infrastructure',
+      "sectionLabel": "03 · Capabilities",
+      "headingPre": "Skills,",
+      "headingGold": "in context.",
+      "subDesc": "A selected toolkit tied to delivered work. The emphasis is on how the pieces fit together, not the length of the list.",
+      "categoryLabels": {
+        "Languages": "Languages",
+        "Applied AI": "Applied AI",
+        "Data Science & Optimization": "Data Science & Optimization",
+        "Data Engineering": "Data Engineering",
+        "Product Engineering": "Product Engineering",
+        "Delivery & Reliability": "Delivery & Reliability"
       },
+      "categoryDescriptions": {
+        "Languages": "The languages I use to connect analysis, backend logic and user interfaces.",
+        "Applied AI": "Grounded retrieval, typed tools and controlled execution for enterprise workflows.",
+        "Data Science & Optimization": "Compare predictive models, evaluate them honestly and encode business constraints.",
+        "Data Engineering": "Organize, query and validate the data that analytical products depend on.",
+        "Product Engineering": "Carry data and models into responsive, usable applications.",
+        "Delivery & Reliability": "Make systems accessible, observable and maintainable after the prototype."
+      }
     },
     projects: {
       sectionLabel: '04 · Projects',
@@ -251,31 +385,41 @@ export const translations: Record<Language, Dict> = {
       ],
     },
     education: {
-      sectionLabel: '05 · Education',
-      headingPre: 'Academic',
-      headingGold: 'Background',
-      items: [
-        { school: 'The George Washington University', degree: 'Master of Science', field: 'Data Science' },
-        { school: 'University of California, San Diego', degree: 'Bachelor of Science', field: 'Economics' },
-      ],
+      "sectionLabel": "05 · Education",
+      "headingPre": "Analytical",
+      "headingGold": "foundations.",
+      "items": [
+        {
+          "school": "The George Washington University",
+          "degree": "Master of Science",
+          "field": "Data Science",
+          "description": "Graduate project work in fraud detection, insurance-claim prediction and generative image models."
+        },
+        {
+          "school": "University of California, San Diego",
+          "degree": "Bachelor of Science",
+          "field": "Economics",
+          "description": "An economics foundation that informs my work on costs, valuation and business decisions."
+        }
+      ]
     },
     contact: {
-      sectionLabel: '06 · Contact',
-      heading1: "Let's",
-      headingGold: 'Connect',
-      description: 'Open to new opportunities, collaborations, and interesting conversations about AI, data, and products.',
-      copyLabel: 'Copy',
-      copiedLabel: '✓ Copied!',
-      builtWith: 'Built with Next.js',
-      visitsLabel: 'Visits',
-      modal: {
-        analyticsLabel: 'Analytics',
-        title: 'Visit History',
-        total: 'Total',
-        today: 'Today',
-        dailyAvg: 'Daily avg',
-        last14Days: 'Last 14 days',
-      },
+      "sectionLabel": "Let’s Connect",
+      "heading1": "Have a problem",
+      "headingGold": "worth solving?",
+      "description": "For FDE, Data Science, Data Engineering or AI Engineering opportunities, let’s talk about the workflow, the data and what a useful solution would look like.",
+      "copyLabel": "Copy email",
+      "copiedLabel": "Copied!",
+      "builtWith": "Built with Next.js & intention",
+      "visitsLabel": "visits",
+      "modal": {
+        "analyticsLabel": "Portfolio Analytics",
+        "title": "A little traffic report",
+        "total": "Total visits",
+        "today": "Today",
+        "dailyAvg": "Daily average",
+        "last14Days": "Last 14 days"
+      }
     },
   },
   zh: {
@@ -289,77 +433,204 @@ export const translations: Record<Language, Dict> = {
       langToggle: 'EN',
     },
     hero: {
-      badge: '美国尔湾 · 欢迎交流合作机会',
-      titles: ['AI 工程师', 'LLM 系统工程师', '全栈 AI 开发者', 'AI 工程师'],
-      description: '构建连接智能与企业级平台的 AI 系统 —— 从 RAG 检索增强管道到可扩展的全栈产品。',
-      viewProjects: '查看项目',
-      getInTouch: '联系我',
-      scroll: '下滑',
+      "badge": "全栈数据科学家",
+      "eyebrow": "全栈数据科学家",
+      "intro": "把业务问题，变成可用的系统。",
+      "titles": [
+        "全栈数据科学家",
+        "AI 工程师",
+        "数据工程师",
+        "前沿部署工程"
+      ],
+      "description": "我把业务流程、应用机器学习和受控 AI 连接成数据产品，从底层数据管道一直做到用户真正使用的界面。",
+      "viewProjects": "查看项目",
+      "getInTouch": "联系我",
+      "scroll": "向下探索"
     },
     about: {
-      sectionLabel: '01 · 关于我',
-      title: 'AI 工程师',
-      headingPre: '',
-      headingGold: '人工智能',
-      headingMid: ' 与 ',
-      headingWhite: '可扩展工程的完美结合。',
-      summary:
-        '我设计能将原始数据转化为智能的 AI 系统 —— 从大语言模型编排、RAG 检索增强管道，到可扩展的全栈平台。5 年多以来，一直在机器学习与产品工程的交汇处构建产品。',
-      bioPre: '在 Stout，我构建了每天处理数千次受管控 LLM 交互的企业级 AI 平台 —— 融合 RAG 管道、图数据库与全栈交付。工作之外，我打造了',
-      bioFlux: 'Flux',
-      bioSuffix: '产品套件：涵盖职业发展、财务管理、代谢追踪、八字紫微命理与市场泡沫监测的 AI 平台。',
-      stats: [
-        { value: '5+', label: '工作年限', sub: '就职于 Stout' },
-        { value: '5', label: 'AI 平台', sub: '已构建并上线' },
-        { value: '9.5万', label: 'Token 上下文预算', sub: '生产级 RAG' },
+      "sectionLabel": "01 · 关于我",
+      "title": "全栈数据科学家",
+      "headingPre": "真实业务问题。",
+      "headingGold": "可用的系统。",
+      "headingMid": "",
+      "headingWhite": "有依据的结果。",
+      "summary": "我是 Stout 的 Full-stack Data Scientist，自 2021 年 5 月起从事数据科学、AI 与软件交付工作。我将制造业和金融业务流程，与优化模型、可靠的数据管道及企业 AI 工具结合起来。",
+      "bioPre": "我关注从模型到可用产品的整条路径：场景分析、文档检索、受控数据访问、身份认证、性能测试和部署。工作之外，我独立开发",
+      "bioFlux": "Flux",
+      "bioSuffix": "产品系列，在多模态 AI、浏览器音视频处理与全栈产品工程中持续实践。",
+      "stats": [
+        {
+          "value": "200+",
+          "label": "平台使用者",
+          "sub": "制造业场景分析门户"
+        },
+        {
+          "value": "84%",
+          "label": "冷加载 p95 降幅",
+          "sub": "30 人压测 · 65.7 秒 → 10.2 秒"
+        },
+        {
+          "value": "2021",
+          "label": "加入 Stout",
+          "sub": "全职 · 加州尔湾"
+        }
       ],
+      "identityLabel": "从问题到交付",
+      "workflow": [
+        {
+          "title": "理解业务",
+          "desc": "先明确流程，以及需要支持的决策。"
+        },
+        {
+          "title": "建模验证",
+          "desc": "明确数据、约束与评估方法。"
+        },
+        {
+          "title": "交付迭代",
+          "desc": "把产品做出来，衡量表现并持续维护。"
+        }
+      ],
+      "roleFocus": {
+        "label": "按岗位查看",
+        "hint": "同一组实战经历，从不同岗位的视角展开。",
+        "roles": [
+          {
+            "id": "fde",
+            "label": "FDE",
+            "title": "前沿部署工程",
+            "summary": "把复杂的实际业务流程，做成使用者能够真正上手的软件。",
+            "evidence": [
+              "开发制造业场景分析门户，供供应链、制造、财务、EE 和 IT 团队的 200 多名用户使用。",
+              "贯通场景输入、优化任务排队与结果对比，并加入单点登录和英日双语界面。"
+            ],
+            "stack": [
+              "业务流程",
+              "全栈交付",
+              "优化建模",
+              "单点登录"
+            ],
+            "experienceId": "manufacturing",
+            "linkLabel": "查看交付经历"
+          },
+          {
+            "id": "ds",
+            "label": "数据科学",
+            "title": "建模与有依据的评估",
+            "summary": "把假设讲清楚，比较不同方法，并给出支持决策的合理区间。",
+            "evidence": [
+              "针对每个目标资产运行 100 次随机种子评估，以 RMSE 和 R² 比较定价模型。",
+              "构建可比资产指数，加入覆盖率检查、观测窗口对齐、缩尾与中位数聚合。"
+            ],
+            "stack": [
+              "模型比较",
+              "特征工程",
+              "Gurobi / MIP",
+              "金融建模"
+            ],
+            "experienceId": "valuation",
+            "linkLabel": "查看建模经历"
+          },
+          {
+            "id": "de",
+            "label": "数据工程",
+            "title": "支撑产品的数据系统",
+            "summary": "设计存储、处理和访问方式，让数据产品有可靠的运行基础。",
+            "evidence": [
+              "将场景结果按 Parquet 分区保存并通过 DuckDB 查询，把优化计算与网页请求分离。",
+              "构建包含状态轮询、元数据持久化与失败索引清理的文档摄取流程。"
+            ],
+            "stack": [
+              "DuckDB / Parquet",
+              "SQL 与图数据",
+              "数据摄取",
+              "数据质量"
+            ],
+            "experienceId": "performance",
+            "linkLabel": "查看系统经历"
+          },
+          {
+            "id": "ai",
+            "label": "AI 工程",
+            "title": "有边界的实用 AI",
+            "summary": "让模型基于企业数据工作，并控制它能检索什么、执行什么。",
+            "evidence": [
+              "实现强类型 MCP 工具、只读 SQL 与受保护的 Gremlin 查询，并流式返回结果。",
+              "构建结合混合检索、文档范围约束、token 预算和长文档摘要的自适应 RAG。"
+            ],
+            "stack": [
+              "RAG 与混合检索",
+              "MCP 与工具调用",
+              "只读保护",
+              "可观测性"
+            ],
+            "experienceId": "analytics",
+            "linkLabel": "查看 AI 经历"
+          }
+        ]
+      }
     },
     experience: {
-      sectionLabel: '02 · 工作经历',
-      headingLine1: '职业',
-      headingGold: '经历',
-      subDesc: '5 年多企业级 AI 开发、数据科学与全栈工程经验，深耕高速迭代、高影响力的团队环境。',
-      currentBadge: '在职',
-      role: '助理，数字与数据分析师',
-      bullets: [
+      "sectionLabel": "02 · 工作经历",
+      "headingLine1": "企业系统，",
+      "headingGold": "从头做到交付。",
+      "subDesc": "从制造业决策、金融研究到受控 AI，我的工作贯穿模型、数据，以及用户实际使用的产品。",
+      "currentBadge": "在职",
+      "role": "Full-stack Data Scientist · 全栈数据科学家",
+      "detailsLabel": "展开实现方式",
+      "bullets": [
         {
-          title: '企业级 AI 分析平台',
-          desc: '设计基于 Schema 约束的自然语言转 SQL 管道与 Cosmos Gremlin 图查询的 LLM 编排架构，单次交互最多处理 5 次受管控的工具调用。',
+          "title": "支持实际业务决策的场景分析门户",
+          "impact": "供供应链、制造、财务、EE 和 IT 团队的 200 多名用户使用。",
+          "desc": "开发制造成本优化应用的自助场景门户，支持创建场景、排队运行优化器，以及通过 37 个可视化页签比较结果。将场景结果按 Parquet 分区保存并使用 DuckDB 查询，以 FIFO 队列和独立子进程隔离优化计算。同时扩展成本计算，并围绕 Gurobi 优化引擎贯通业务流程。"
         },
         {
-          title: '文档智能与 RAG',
-          desc: '构建具备动态查询路由与 9.5 万 token 上下文预算管理的自适应 RAG 平台，并开发基于 LangGraph 的 Map-Reduce 摘要系统，处理 2.5 万 token 的文本分块。',
+          "title": "用压测验证性能改进",
+          "impact": "30 人冷加载压测：p95 从 65.7 秒降至 10.2 秒；交互 p95 从 5.2 秒降至 0.69 秒。",
+          "desc": "构建多用户压测工具，并针对该工作负载调整 Waitress 的连接处理。通过延迟加载 Plotly，将可视化页面加载从 4,022ms 降至 202ms；通过版本化缓存，将场景构建页重新加载从 1,304ms 降至约 150ms。还修复了成本引擎处理中间数据超过 2,000 万行时的内存不足问题。这些是特定工作负载的测量结果，并非对任意并发量的保证。"
         },
         {
-          title: '场景优化平台',
-          desc: '基于 Flask、JavaScript、SQL Server 的全栈应用，集成 OpenAI Function Calling 与 RAG，减少 9 步流程中的人工协调工作。',
+          "title": "受控的关系数据与图数据 AI 查询",
+          "impact": "以强类型工具和经过验证的只读检索，支持自然语言分析。",
+          "desc": "使用 Azure OpenAI、MCP schema 注册与 Pydantic 参数校验构建企业助手。让 SQL 基于数据库元数据生成，通过 sqlglot 校验查询，并限制 SQL 和 Gremlin 中的写入操作。每次交互最多执行五次工具调用，通过 SSE 流式输出，使用 Redis 保存对话状态，并将遥测写入 Cosmos DB。"
         },
         {
-          title: '数据管道与基础设施',
-          desc: '基于 Azure Functions 的数据摄取系统，支持每个项目 50+ 文件；应用并发扩展至 100 个 Waitress 线程，并通过 Azure AD OAuth / OpenID Connect 完成身份认证。',
+          "title": "不止聊天界面的文档智能系统",
+          "impact": "按项目隔离的摄取与检索，每个项目最多支持 50 个文件。",
+          "desc": "使用 Azure Functions、Azure AI Search 和 Cosmos DB 交付上传、文档问答与摘要流程。将混合检索、宽泛／具体问题路由与最高 9.5 万 token 的上下文预算结合，构建 LangGraph map-reduce 摘要、状态轮询、元数据持久化与失败索引清理，并加入项目归属、授权访问和敏感任务私密模式。"
         },
         {
-          title: '估值与定价研究',
-          desc: '自动化数字资产估值流程，结合随机森林、SVR、岭回归/Lasso 等多模型定价方法，交付基于场景的财务模型。',
+          "title": "可复现的估值与定价研究",
+            "impact": "围绕多个模型，对每个目标资产进行 100 次随机种子评估。",
+          "desc": "围绕精选的市场与链上特征，训练并比较 Ridge、Lasso、决策树、随机森林和 SVR，跟踪训练／测试 RMSE 与 R²。使用覆盖率检查、观测窗口对齐、缩尾与中位数聚合构建代理指数，自动生成非流动性折扣情景和 Excel／CSV 报告，使假设与隐含估值区间可检查、可追溯。"
         },
         {
-          title: '商业智能与遥测',
-          desc: '构建 Power BI Prompt Intelligence 仪表盘，追踪用户参与度与转化漏斗；通过 Azure DevOps 搭建 CI/CD 流水线，并完善异常处理机制。',
-        },
-      ],
+          "title": "让系统真正可用的交付工作",
+          "impact": "将身份认证、本地化、遥测和部署与核心模型一起交付。",
+          "desc": "为制造业应用接入 Microsoft Entra ID SAML 单点登录，完成 1,134 条界面文本的英日双语本地化。交付基于 Azure AD OAuth/OIDC 的文档工作流、每用户 AI 配额、参数级审计日志与用量看板，并维护 Azure DevOps CI/CD 和 Power BI 使用分析。"
+        }
+      ]
     },
     skills: {
-      sectionLabel: '03 · 技术技能',
-      headingPre: '技术',
-      headingGold: '栈',
-      subDesc: '涵盖 AI/ML 研究、生产系统、全栈开发与云基础设施的深厚技术工具箱。',
-      categoryLabels: {
-        Languages: '编程语言',
-        'AI & Machine Learning': 'AI 与机器学习',
-        'Full-Stack & Backend': '全栈与后端',
-        'Data & Databases': '数据与数据库',
-        'Cloud & Infrastructure': '云与基础设施',
+      "sectionLabel": "03 · 技术能力",
+      "headingPre": "技能，",
+      "headingGold": "放回实际场景。",
+      "subDesc": "精选与实际交付有关的工具和方法，重点是它们如何协同解决问题。",
+      "categoryLabels": {
+        "Languages": "编程语言",
+        "Applied AI": "应用 AI",
+        "Data Science & Optimization": "数据科学与优化",
+        "Data Engineering": "数据工程",
+        "Product Engineering": "产品工程",
+        "Delivery & Reliability": "交付与可靠性"
       },
+      "categoryDescriptions": {
+        "Languages": "连接分析、后端逻辑和用户界面的主要语言。",
+        "Applied AI": "面向企业流程的有依据检索、强类型工具与受控执行。",
+        "Data Science & Optimization": "比较预测方法，诚实评估模型，并将业务约束写进优化问题。",
+        "Data Engineering": "组织、查询并校验分析产品赖以运行的数据。",
+        "Product Engineering": "让数据和模型成为响应及时、可实际使用的应用。",
+        "Delivery & Reliability": "让原型之后的系统具备可访问性、可观测性与可维护性。"
+      }
     },
     projects: {
       sectionLabel: '04 · 项目作品',
@@ -433,31 +704,41 @@ export const translations: Record<Language, Dict> = {
       ],
     },
     education: {
-      sectionLabel: '05 · 教育背景',
-      headingPre: '学术',
-      headingGold: '背景',
-      items: [
-        { school: '乔治·华盛顿大学', degree: '理学硕士', field: '数据科学' },
-        { school: '加州大学圣地亚哥分校', degree: '理学学士', field: '经济学' },
-      ],
+      "sectionLabel": "05 · 教育背景",
+      "headingPre": "分析能力的",
+      "headingGold": "基础。",
+      "items": [
+        {
+          "school": "乔治·华盛顿大学",
+          "degree": "理学硕士",
+          "field": "数据科学",
+          "description": "研究生项目涵盖欺诈检测、保险理赔预测，以及生成式图像模型。"
+        },
+        {
+          "school": "加州大学圣迭戈分校",
+          "degree": "理学学士",
+          "field": "经济学",
+          "description": "经济学背景支持我对成本、估值及业务决策问题的理解。"
+        }
+      ]
     },
     contact: {
-      sectionLabel: '06 · 联系方式',
-      heading1: '让我们',
-      headingGold: '联系',
-      description: '欢迎新的工作机会、合作，以及关于 AI、数据与产品的有趣交流。',
-      copyLabel: '复制',
-      copiedLabel: '✓ 已复制!',
-      builtWith: '基于 Next.js 构建',
-      visitsLabel: '访问量',
-      modal: {
-        analyticsLabel: '访问分析',
-        title: '访问记录',
-        total: '总访问量',
-        today: '今日',
-        dailyAvg: '日均',
-        last14Days: '最近 14 天',
-      },
+      "sectionLabel": "保持联系",
+      "heading1": "一起解决",
+      "headingGold": "值得投入的问题。",
+      "description": "如果你正在招聘 FDE、数据科学、数据工程或 AI 工程岗位，欢迎聊聊业务流程、数据，以及一个真正有用的解决方案应该是什么样。",
+      "copyLabel": "复制邮箱",
+      "copiedLabel": "已复制",
+      "builtWith": "用 Next.js 与用心构建",
+      "visitsLabel": "次访问",
+      "modal": {
+        "analyticsLabel": "网站访问分析",
+        "title": "访问概览",
+        "total": "总访问量",
+        "today": "今日",
+        "dailyAvg": "日均",
+        "last14Days": "最近 14 天"
+      }
     },
   },
 }

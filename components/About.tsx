@@ -1,124 +1,83 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { useId, useState, type KeyboardEvent } from 'react'
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import FadeIn from './FadeIn'
-import { personalInfo } from '@/lib/data'
+import { personalInfo, experience } from '@/lib/data'
 import { useLanguage } from '@/lib/i18n'
+import { scrollToSection } from '@/lib/scrollToSection'
 
 export default function About() {
   const { t } = useLanguage()
-  const stats = t.about.stats
+  const [selected, setSelected] = useState('fde')
+  const id = useId()
+  const focus = t.about.roleFocus
+  const role = focus.roles.find(item => item.id === selected) || focus.roles[0]
+  const onKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let next = index
+    if (event.key === 'ArrowRight') next = (index + 1) % focus.roles.length
+    else if (event.key === 'ArrowLeft') next = (index + focus.roles.length - 1) % focus.roles.length
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = focus.roles.length - 1
+    else return
+    event.preventDefault()
+    setSelected(focus.roles[next].id)
+    document.getElementById(`${id}-tab-${focus.roles[next].id}`)?.focus()
+  }
   return (
-    <section id="about" className="relative py-32 px-6">
+    <section id="about" className="relative py-24 md:py-32 px-6">
       <div className="max-w-6xl mx-auto">
-        {/* Section header */}
-        <FadeIn>
-          <div className="section-divider">
-            <span className="section-label">{t.about.sectionLabel}</span>
-          </div>
-        </FadeIn>
-
-        <div className="grid md:grid-cols-2 gap-16 items-start">
-          {/* Left — monogram + decorative element */}
-          <FadeIn direction="left" delay={0.1}>
-            <div className="relative flex flex-col items-start">
-              {/* Large decorative letters */}
-              <div className="relative w-full aspect-square max-w-xs">
-                <div className="absolute inset-0 flex items-center justify-center">
-                  {/* Outer ring */}
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
-                    className="absolute w-full h-full rounded-full border border-gold/10"
-                    style={{
-                      background: 'conic-gradient(from 0deg, rgba(201,168,76,0.15), transparent, rgba(201,168,76,0.05), transparent)',
-                    }}
-                  />
-                  {/* Middle ring */}
-                  <motion.div
-                    animate={{ rotate: -360 }}
-                    transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-                    className="absolute w-3/4 h-3/4 rounded-full border border-gold/20"
-                    style={{ borderStyle: 'dashed' }}
-                  />
-                  {/* Core */}
-                  <div className="relative w-1/2 h-1/2 rounded-full bg-surface-card border border-gold/30 flex flex-col items-center justify-center gap-1">
-                    <span className="text-3xl font-bold gold-gradient tracking-widest">XZ</span>
-                    <span className="section-label text-white/30 text-[0.5rem] tracking-[0.3em]">PORTFOLIO</span>
-                  </div>
-                  {/* Orbit dots */}
-                  {[0, 60, 120, 180, 240, 300].map((deg) => (
-                    <motion.div
-                      key={deg}
-                      className="absolute w-1.5 h-1.5 rounded-full bg-gold/60"
-                      style={{
-                        top: `${(50 + Math.sin((deg * Math.PI) / 180) * 47).toFixed(4)}%`,
-                        left: `${(50 + Math.cos((deg * Math.PI) / 180) * 47).toFixed(4)}%`,
-                        transform: 'translate(-50%, -50%)',
-                      }}
-                      animate={{ opacity: [0.3, 1, 0.3] }}
-                      transition={{
-                        duration: 2,
-                        repeat: Infinity,
-                        delay: deg / 300,
-                        ease: 'easeInOut',
-                      }}
-                    />
-                  ))}
-                </div>
+        <FadeIn><div className="section-divider"><span className="section-label">{t.about.sectionLabel}</span></div></FadeIn>
+        <div className="grid md:grid-cols-5 gap-10 md:gap-14 items-start">
+          <FadeIn direction="left" className="md:col-span-2">
+            <div className="rounded-2xl border border-gold/20 bg-surface-card p-6 md:p-7">
+              <div className="flex items-center justify-between gap-4 mb-6">
+                <span className="w-11 h-11 flex items-center justify-center rounded-xl border border-gold/30 bg-gold/5 font-mono font-semibold text-gold">XZ</span>
+                <span className="text-[10px] text-white/40 font-mono">{personalInfo.location}</span>
               </div>
-
-              {/* Name card */}
-              <div className="mt-6 p-4 rounded-xl bg-surface-card border border-gold/15 w-full max-w-xs">
-                <p className="text-white font-semibold">{personalInfo.name}</p>
-                <p className="text-gold text-sm font-mono mt-0.5">{t.about.title}</p>
-                <div className="mt-2 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                  <span className="text-white/40 text-xs font-mono">{personalInfo.location}</span>
-                </div>
+              <p className="text-xl font-semibold text-white">{personalInfo.name}</p>
+              <p className="text-sm text-gold mt-1">{t.about.title}</p>
+              <p className="text-xs text-white/40 mt-2">Stout · {experience.period}</p>
+              <div className="mt-7 border-t border-white/10 pt-5">
+                <p className="text-[9px] font-mono tracking-[.15em] text-white/35 mb-5">{t.about.identityLabel}</p>
+                <ol className="grid grid-cols-3 gap-3 md:block md:space-y-5">
+                  {t.about.workflow.map((step, i) => <li key={step.title} className="flex flex-col md:flex-row gap-2 md:gap-3">
+                    <span className="font-mono text-[10px] text-gold/60 pt-1">0{i + 1}</span>
+                    <div><p className="text-xs md:text-sm text-white/85">{step.title}</p><p className="hidden md:block mt-1 text-xs leading-relaxed text-white/45">{step.desc}</p></div>
+                  </li>)}
+                </ol>
               </div>
             </div>
           </FadeIn>
-
-          {/* Right — bio + stats */}
-          <div className="space-y-8">
-            <FadeIn delay={0.2}>
-              <h2 className="text-3xl md:text-4xl font-bold leading-snug">
-                {t.about.headingPre}
-                <span className="gold-gradient">{t.about.headingGold}</span>
-                {t.about.headingMid}
-                <span className="text-white">{t.about.headingWhite}</span>
-              </h2>
-            </FadeIn>
-
-            <FadeIn delay={0.3}>
-              <p className="text-white/55 text-base leading-relaxed">
-                {t.about.summary}
-              </p>
-            </FadeIn>
-
-            <FadeIn delay={0.35}>
-              <p className="text-white/45 text-sm leading-relaxed">
-                {t.about.bioPre}{' '}
-                <span className="text-gold font-medium">{t.about.bioFlux}</span>{' '}
-                {t.about.bioSuffix}
-              </p>
-            </FadeIn>
-
-            {/* Stats */}
-            <FadeIn delay={0.45}>
-              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-white/5">
-                {stats.map((stat) => (
-                  <div key={stat.label} className="flex flex-col gap-1">
-                    <span className="text-2xl md:text-3xl font-bold gold-gradient">{stat.value}</span>
-                    <span className="text-white/70 text-xs leading-tight">{stat.label}</span>
-                    <span className="text-white/30 text-xs font-mono">{stat.sub}</span>
-                  </div>
-                ))}
-              </div>
+          <div className="md:col-span-3 space-y-6">
+            <FadeIn><h2 className="text-3xl md:text-4xl font-bold leading-tight tracking-tight">{t.about.headingPre}<span className="gold-gradient">{t.about.headingGold}</span>{t.about.headingMid}<span className="text-white">{t.about.headingWhite}</span></h2></FadeIn>
+            <FadeIn delay={.1}><p className="text-white/65 text-base leading-relaxed">{t.about.summary}</p></FadeIn>
+            <FadeIn delay={.15}><p className="text-white/45 text-sm leading-relaxed">{t.about.bioPre}{' '}<span className="text-gold font-medium">{t.about.bioFlux}</span>{' '}{t.about.bioSuffix}</p></FadeIn>
+            <FadeIn delay={.2}>
+              <dl className="grid grid-cols-3 gap-3 pt-5 border-t border-white/10">
+                {t.about.stats.map(stat => <div key={stat.label} className="min-w-0"><dd className="text-2xl md:text-3xl font-semibold gold-gradient">{stat.value}</dd><dt className="text-xs text-white/75 mt-2 leading-snug">{stat.label}</dt><dd className="text-[10px] text-white/35 mt-1.5 leading-relaxed">{stat.sub}</dd></div>)}
+              </dl>
             </FadeIn>
           </div>
         </div>
+        <FadeIn delay={.1}>
+          <div className="mt-12 rounded-2xl bg-surface-card border border-white/10 p-5 md:p-8" data-role-focus>
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 mb-7">
+              <div><p className="text-sm font-medium text-white/85">{focus.label}</p><p className="text-xs text-white/40 mt-1.5">{focus.hint}</p></div>
+              <div className="grid grid-cols-2 sm:flex gap-1 rounded-xl bg-black/20 p-1" role="tablist" aria-label={focus.label}>
+                {focus.roles.map((item, i) => <button key={item.id} type="button" role="tab" id={`${id}-tab-${item.id}`} aria-selected={selected === item.id} aria-controls={`${id}-panel`} tabIndex={selected === item.id ? 0 : -1} onKeyDown={event => onKey(event, i)} onClick={() => setSelected(item.id)} className={`px-4 py-2.5 rounded-lg text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold ${selected === item.id ? 'bg-gold/10 text-gold shadow-[inset_0_0_0_1px_rgba(201,168,76,.25)]' : 'text-white/45 hover:text-white/80'}`}>{item.label}</button>)}
+              </div>
+            </div>
+            <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${role.id}`} tabIndex={0} className="grid md:grid-cols-5 gap-6 md:gap-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold rounded-lg">
+              <div className="md:col-span-2"><h3 className="text-xl md:text-2xl font-semibold tracking-tight text-white">{role.title}</h3><p className="text-sm text-white/55 leading-relaxed mt-3">{role.summary}</p><div className="flex flex-wrap gap-2 mt-4">{role.stack.map(skill => <span key={skill} className="text-[10px] text-gold/75 bg-gold/5 border border-gold/15 rounded-md px-2 py-1">{skill}</span>)}</div></div>
+              <div className="md:col-span-3"><ul className="space-y-3">{role.evidence.map(point => <li key={point} className="flex gap-3 text-sm leading-relaxed text-white/65"><ArrowDownRight aria-hidden="true" size={15} className="shrink-0 text-gold/60 mt-1" /><span>{point}</span></li>)}</ul><button type="button" onClick={() => {
+                const target = document.getElementById(`experience-${role.experienceId}`) as HTMLDetailsElement | null
+                if (target) { target.open = true; target.querySelector('summary')?.focus({ preventScroll: true }) }
+                scrollToSection(`#experience-${role.experienceId}`)
+              }} className="inline-flex items-center gap-2 text-xs text-gold mt-5 py-2 hover:text-gold-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">{role.linkLabel}<ArrowUpRight size={13} aria-hidden="true" /></button></div>
+            </div>
+          </div>
+        </FadeIn>
       </div>
     </section>
   )

@@ -1,0 +1,61 @@
+{
+  "updated": "2026-12-04",
+  "source": "Owner-authorized, read-only retrieval of the owner's Flux Career profile; no raw account export is included in the site or repository.",
+  "reviewStatus": "Local editorial review; not published",
+  "confirmedByOwner": {
+    "publicRole": "Full-stack Data Scientist"
+  },
+  "evidence": [
+    {
+      "claim": "Employment at Stout since May 2021; M.S. Data Science and B.S. Economics",
+      "record": "Career experience and education entries",
+      "qualification": "Employment duration is separate from years of LLM experience."
+    },
+    {
+      "claim": "200+ users of the manufacturing cost-optimization application",
+      "record": "Manufacturing Cost Optimization & Supply Chain Model",
+      "qualification": "User adoption, not simultaneous active users or a daily usage count."
+    },
+    {
+      "claim": "Cold-load p95 65.7s to 10.2s; interaction p95 5.2s to 0.69s",
+      "record": "Manufacturing Cost Optimization & Supply Chain Model",
+      "qualification": "The recorded 30-user workload. The About section's 84% reduction is rounded from (65.7 - 10.2) / 65.7."
+    },
+    {
+      "claim": "Parquet / DuckDB workflow, queued optimizer jobs and 20M+ intermediate-row memory fix",
+      "record": "Manufacturing Cost Optimization & Supply Chain Model",
+      "qualification": "Describes specific implementation work; does not claim sole authorship of the entire optimization engine."
+    },
+    {
+      "claim": "Typed MCP tools, validated read-only SQL and guarded Gremlin retrieval",
+      "record": "Enterprise AI Analytics Platform",
+      "qualification": "The five-tool-call bound is a control limit, not a throughput result."
+    },
+    {
+      "claim": "Up to 50 files per project and a context budget of up to 95K tokens",
+      "record": "Enterprise AI Document Intelligence Platform",
+      "qualification": "Configured limits; not accuracy measures or user counts."
+    },
+    {
+      "claim": "100 seeded evaluation runs per target asset, RMSE / R² model comparison",
+      "record": "Automated Digital-Asset Valuation & Pricing Research Framework",
+      "qualification": "Repeated evaluations across models and feature sets, not 100 distinct model architectures or proof of future predictive accuracy."
+    },
+    {
+      "claim": "Independent market-research evaluation with time gaps and baselines",
+      "record": "AI Bubble Monitor",
+      "qualification": "The record reports no reliable improvement over historical-frequency baselines. No outperformance claim is made."
+    }
+  ],
+  "editorialDecisions": [
+    "The existing Projects section and its translations are preserved.",
+    "The 274 imported skill entries are curated into six capability groups; a skill's presence does not imply expert-level mastery.",
+    "Client identities, account IDs, application history, interview notes and account credentials are not included.",
+    "Unsupported old claims about thousands of daily LLM interactions, 40% AI latency reduction and 95+ Lighthouse scores are omitted from the refreshed profile and resume downloads.",
+    "No Spark, Kafka, Kubernetes or other unsubstantiated stack claims are added."
+  ],
+  "roleFramingReferences": [
+    "https://openai.com/careers/forward-deployed-software-engineer-seattle-seattle/",
+    "https://www.amazon.jobs/en/jobs/10562519/data-scientist-iii-amazon-devices-software-services"
+  ]
+}

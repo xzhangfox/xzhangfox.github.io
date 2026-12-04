@@ -48,6 +48,8 @@ export default function Education() {
                   </div>
                 </div>
 
+                <p className="mt-4 text-xs leading-relaxed text-white/45">{edu.description}</p>
+
                 <div className="mt-4 pt-4 border-t border-white/5 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     <span className="w-1 h-1 rounded-full bg-gold/50" />

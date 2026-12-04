@@ -1,103 +1,42 @@
 'use client'
 
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { ChevronDown } from 'lucide-react'
 import FadeIn from './FadeIn'
 import { experience } from '@/lib/data'
 import { useLanguage } from '@/lib/i18n'
 
 export default function Experience() {
-  const [expanded, setExpanded] = useState<number | null>(null)
-  const { t } = useLanguage()
-  const bullets = experience.bullets.map((b, i) => ({ ...b, ...t.experience.bullets[i] }))
-
+  const { t, language } = useLanguage()
+  const bullets = experience.bullets.map((item, i) => ({ ...item, ...t.experience.bullets[i] }))
   return (
-    <section id="experience" className="relative py-32 px-6">
-      {/* Subtle background line */}
-      <div className="absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-gold/10 to-transparent pointer-events-none" />
-
+    <section id="experience" className="relative py-24 md:py-32 px-6">
       <div className="max-w-6xl mx-auto">
-        <FadeIn>
-          <div className="section-divider">
-            <span className="section-label">{t.experience.sectionLabel}</span>
-          </div>
-        </FadeIn>
-
-        <div className="grid md:grid-cols-5 gap-12 items-start">
-          {/* Left — heading */}
-          <FadeIn direction="left" delay={0.1} className="md:col-span-2">
-            <h2 className="text-3xl md:text-4xl font-bold leading-tight mb-6">
-              {t.experience.headingLine1}<br />
-              <span className="gold-gradient">{t.experience.headingGold}</span>
-            </h2>
-            <p className="text-white/40 text-sm leading-relaxed">
-              {t.experience.subDesc}
-            </p>
-
-            {/* Company badge */}
-            <div className="mt-8 inline-flex items-center gap-3 px-4 py-3 rounded-xl bg-surface-card border border-gold/20">
-              <div className="w-9 h-9 rounded-lg bg-gold/10 border border-gold/30 flex items-center justify-center">
-                <span className="text-gold font-bold text-xs tracking-wider">S</span>
-              </div>
-              <div>
-                <p className="text-white font-semibold text-sm">{experience.company}</p>
-                <p className="text-white/40 text-xs font-mono">{experience.period}</p>
-              </div>
-            </div>
-
-            <div className="mt-4 flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded-md bg-surface-elevated text-white/50 text-xs font-mono border border-white/5">
-                {experience.location}
-              </span>
-              <span className="px-2.5 py-1 rounded-md bg-green-500/10 text-green-400 text-xs font-mono border border-green-500/20">
-                {t.experience.currentBadge}
-              </span>
+        <FadeIn><div className="section-divider"><span className="section-label">{t.experience.sectionLabel}</span></div></FadeIn>
+        <div className="grid md:grid-cols-5 gap-10 md:gap-14 items-start">
+          <FadeIn direction="left" className="md:col-span-2">
+            <h2 className="text-3xl md:text-4xl font-bold leading-tight tracking-tight mb-5">{t.experience.headingLine1}<br /><span className="gold-gradient">{t.experience.headingGold}</span></h2>
+            <p className="text-white/45 text-sm leading-relaxed">{t.experience.subDesc}</p>
+            <div className="mt-7 rounded-xl bg-surface-card border border-gold/20 p-5">
+              <div className="flex items-center justify-between gap-3"><p className="text-white font-semibold">{experience.company}</p><span className="text-[10px] text-green-300/80 bg-green-500/5 border border-green-500/15 px-2 py-1 rounded-md">{t.experience.currentBadge}</span></div>
+              <p className="text-sm text-gold mt-3">{t.experience.role}</p>
+              <p className="text-xs text-white/45 mt-3">{experience.period}</p>
+              <p className="text-xs text-white/35 mt-1">{experience.location}</p>
             </div>
           </FadeIn>
-
-          {/* Right — bullet cards */}
           <div className="md:col-span-3 space-y-3">
-            <FadeIn delay={0.1}>
-              <p className="text-white/60 text-sm mb-5 font-mono">{t.experience.role}</p>
-            </FadeIn>
-
             {bullets.map((bullet, i) => (
-              <FadeIn key={bullet.title} delay={0.1 + i * 0.07}>
-                <motion.div
-                  layout
-                  className="rounded-xl bg-surface-card border border-white/5 overflow-hidden cursor-pointer gold-glow-hover"
-                  onClick={() => setExpanded(expanded === i ? null : i)}
-                  whileHover={{ borderColor: 'rgba(201,168,76,0.25)' }}
-                >
-                  <div className="flex items-center justify-between px-5 py-4 gap-4">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-1.5 h-1.5 rounded-full bg-gold flex-shrink-0 animate-pulse-gold" />
-                      <span className="text-white text-sm font-medium truncate">{bullet.title}</span>
-                    </div>
-                    <motion.div
-                      animate={{ rotate: expanded === i ? 45 : 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-gold/60 text-lg flex-shrink-0 leading-none"
-                    >
-                      +
-                    </motion.div>
+              <FadeIn key={bullet.id} delay={Math.min(i * .035, .15)}>
+                <details id={`experience-${bullet.id}`} name="enterprise-work" open={i === 0} className="group scroll-mt-24 rounded-xl border border-white/10 bg-surface-card overflow-hidden open:border-gold/25">
+                  <summary className="list-none cursor-pointer p-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-[-3px] [&::-webkit-details-marker]:hidden">
+                    <span className="flex items-start justify-between gap-4"><span className="text-[15px] leading-snug font-medium text-white/90">{bullet.title}</span><ChevronDown aria-hidden="true" size={16} className="shrink-0 mt-1 text-gold/60 transition-transform group-open:rotate-180" /></span>
+                    <span className="block text-xs leading-relaxed text-gold/80 mt-2">{bullet.impact}</span>
+                    <span className="flex gap-2 mt-3 items-center text-[9px] font-mono tracking-wide text-white/30"><span>{bullet.roles.join(' / ')}</span><span aria-hidden="true">·</span><span>{t.experience.detailsLabel}</span></span>
+                  </summary>
+                  <div className="px-5 pb-5 pt-4 border-t border-white/5">
+                    <p className="text-sm leading-[1.85] text-white/55">{bullet.desc}</p>
+                    <ul aria-label={language === 'zh' ? '相关技术' : 'Technologies'} className="mt-4 flex flex-wrap gap-2">{bullet.tech.map(tech => <li key={tech} className="text-[10px] text-white/45 border border-white/10 rounded-md px-2 py-1">{tech}</li>)}</ul>
                   </div>
-
-                  <AnimatePresence initial={false}>
-                    {expanded === i && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                      >
-                        <div className="px-5 pb-4 pt-1 border-t border-white/5">
-                          <p className="text-white/50 text-sm leading-relaxed">{bullet.desc}</p>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.div>
+                </details>
               </FadeIn>
             ))}
           </div>

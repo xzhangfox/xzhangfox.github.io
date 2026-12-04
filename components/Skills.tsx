@@ -7,10 +7,11 @@ import { useLanguage } from '@/lib/i18n'
 
 const categoryIcons: Record<string, string> = {
   'Languages': '{ }',
-  'AI & Machine Learning': '⬡',
-  'Full-Stack & Backend': '◈',
-  'Data & Databases': '◎',
-  'Cloud & Infrastructure': '△',
+  'Applied AI': 'AI',
+  'Data Science & Optimization': 'ƒ',
+  'Data Engineering': 'DB',
+  'Product Engineering': '</>',
+  'Delivery & Reliability': '↗',
 }
 
 export default function Skills() {
@@ -44,14 +45,15 @@ export default function Skills() {
           </FadeIn>
         </div>
 
-        <div className="space-y-6">
+        <div className="grid md:grid-cols-2 gap-4">
           {skillCategories.map((cat, ci) => (
             <FadeIn key={cat.label} delay={0.1 + ci * 0.08}>
-              <div className="rounded-2xl bg-surface-card border border-white/5 p-6 gold-glow-hover">
+              <div className="h-full rounded-2xl bg-surface-card border border-white/10 p-6 gold-glow-hover">
                 <div className="flex items-center gap-3 mb-4">
                   <span className="text-gold font-mono text-sm w-6 text-center">{categoryIcons[cat.label] || '·'}</span>
                   <span className="section-label text-white/60">{t.skills.categoryLabels[cat.label] || cat.label}</span>
                 </div>
+                <p className="text-xs leading-relaxed text-white/45 mb-5">{t.skills.categoryDescriptions[cat.label]}</p>
                 <div className="flex flex-wrap gap-2">
                   {cat.skills.map((skill, si) => (
                     <motion.span

@@ -1,13 +1,13 @@
 export const personalInfo = {
   name: 'Xi Zhang',
-  title: 'AI Engineer',
+  title: 'Full-stack Data Scientist',
   location: 'Irvine, CA',
   email: 'xzhangfox@gmail.com',
   phone: '(619) 408-8347',
   linkedin: 'https://linkedin.com/in/xzhangfox',
   github: 'https://github.com/xzhangfox',
   summary:
-    'I architect AI systems that turn raw data into intelligence — from LLM orchestration and RAG pipelines to full-stack platforms that scale. 5+ years building at the intersection of machine learning and product engineering.',
+    "I’m a Full-stack Data Scientist at Stout, building across data science, AI and software delivery since May 2021. My work connects manufacturing and financial workflows with optimization models, reliable data pipelines and enterprise AI tools.",
 }
 
 export interface GalleryShot {
@@ -209,71 +209,166 @@ export const projects: Project[] = [
 
 export const skillCategories = [
   {
-    label: 'Languages',
-    skills: ['Python', 'SQL', 'R', 'JavaScript', 'TypeScript', 'HTML', 'CSS'],
+    "label": "Languages",
+    "skills": [
+      "Python",
+      "SQL",
+      "TypeScript",
+      "JavaScript"
+    ]
   },
   {
-    label: 'AI & Machine Learning',
-    skills: [
-      'Azure OpenAI',
-      'RAG Architecture',
-      'LangChain',
-      'LangGraph',
-      'Prompt Engineering',
-      'Semantic Search',
-      'FAISS',
-      'Scikit-learn',
-      'TensorFlow',
-      'PyTorch',
-      'Causal Inference',
-      'Time Series',
-    ],
+    "label": "Applied AI",
+    "skills": [
+      "Azure OpenAI",
+      "RAG",
+      "Hybrid retrieval",
+      "LangGraph",
+      "MCP",
+      "Tool calling",
+      "LLM evaluation",
+      "Gemini API"
+    ]
   },
   {
-    label: 'Full-Stack & Backend',
-    skills: ['React 19', 'Vite', 'Node.js', 'Express', 'Flask', 'Quart', 'REST APIs', 'SSE', 'SQLAlchemy', 'Pydantic'],
+    "label": "Data Science & Optimization",
+    "skills": [
+      "scikit-learn",
+      "Gurobi",
+      "Mixed-integer programming",
+      "Feature engineering",
+      "Ridge / Lasso",
+      "Random Forest / SVR",
+      "Temporal validation",
+      "PyTorch"
+    ]
   },
   {
-    label: 'Data & Databases',
-    skills: ['PostgreSQL', 'Supabase', 'SQL Server', 'Azure Cosmos DB', 'Gremlin Graph DB', 'Redis', 'MongoDB', 'Pandas', 'NumPy'],
+    "label": "Data Engineering",
+    "skills": [
+      "DuckDB",
+      "Parquet",
+      "pandas",
+      "SQL Server / Azure SQL",
+      "Cosmos DB",
+      "Gremlin",
+      "Azure Functions",
+      "Data quality"
+    ]
   },
   {
-    label: 'Cloud & Infrastructure',
-    skills: ['Azure Form Recognizer', 'Azure AI Search', 'Azure Blob', 'Azure Functions', 'Azure AD/OAuth', 'Docker', 'Git', 'CI/CD', 'Microservices'],
+    "label": "Product Engineering",
+    "skills": [
+      "Flask",
+      "Quart",
+      "React",
+      "Node.js / Express",
+      "REST APIs",
+      "SSE streaming",
+      "Web Workers",
+      "TypeScript"
+    ]
   },
+  {
+    "label": "Delivery & Reliability",
+    "skills": [
+      "Microsoft Entra ID",
+      "SAML 2.0",
+      "OAuth / OIDC",
+      "Azure DevOps",
+      "CI/CD",
+      "Redis",
+      "Load testing",
+      "Audit logging"
+    ]
+  }
 ]
 
 export const experience = {
-  company: 'Stout',
-  role: 'Associate, Digital & Data Analyst',
-  location: 'Irvine, CA',
-  period: 'May 2021 – Present',
-  bullets: [
+  "company": "Stout",
+  "role": "Full-stack Data Scientist",
+  "location": "Irvine, CA",
+  "period": "May 2021 – Present",
+  "bullets": [
     {
-      title: 'Enterprise AI Analytics Platform',
-      desc: 'Architected LLM orchestration with schema-grounded NL-to-SQL pipeline and Cosmos Gremlin graph queries, processing up to 5 governed tool calls per interaction.',
+      "id": "manufacturing",
+      "roles": [
+        "FDE",
+        "DS"
+      ],
+      "tech": [
+        "Flask",
+        "Gurobi",
+        "DuckDB",
+        "Parquet"
+      ]
     },
     {
-      title: 'Document Intelligence & RAG',
-      desc: 'Engineered adaptive RAG platform with dynamic query routing and 95K token context budgeting. Built LangGraph map-reduce summarization managing 25K-token chunks.',
+      "id": "performance",
+      "roles": [
+        "FDE",
+        "DE"
+      ],
+      "tech": [
+        "Load testing",
+        "Waitress",
+        "pandas",
+        "Plotly"
+      ]
     },
     {
-      title: 'Scenario Optimization Platform',
-      desc: 'Full-stack application (Flask, JavaScript, SQL Server) reducing manual orchestration across a 9-step pipeline with integrated OpenAI function-calling and RAG.',
+      "id": "analytics",
+      "roles": [
+        "AI",
+        "DE"
+      ],
+      "tech": [
+        "MCP",
+        "Azure OpenAI",
+        "SQL",
+        "Gremlin"
+      ]
     },
     {
-      title: 'Data Pipelines & Infrastructure',
-      desc: 'Azure Functions ingestion supporting 50+ files/project. Concurrent app scaled to 100 Waitress threads, authenticated via Azure AD OAuth/OpenID Connect.',
+      "id": "documents",
+      "roles": [
+        "AI",
+        "DE"
+      ],
+      "tech": [
+        "LangGraph",
+        "Azure AI Search",
+        "Azure Functions",
+        "Cosmos DB"
+      ]
     },
     {
-      title: 'Valuation & Pricing Research',
-      desc: 'Automated digital-asset valuation workflow with multi-model pricing (Random Forest, SVR, Ridge/Lasso) delivering scenario-based financial models.',
+      "id": "valuation",
+      "roles": [
+        "DS",
+        "DE"
+      ],
+      "tech": [
+        "scikit-learn",
+        "RMSE / R²",
+        "pandas",
+        "Excel"
+      ]
     },
     {
-      title: 'Business Intelligence & Telemetry',
-      desc: 'Power BI Prompt Intelligence Dashboard tracking engagement and funnel conversions. CI/CD pipelines via Azure DevOps with comprehensive exception handling.',
-    },
-  ],
+      "id": "delivery",
+      "roles": [
+        "FDE",
+        "AI"
+      ],
+      "tech": [
+        "Microsoft Entra ID",
+        "SAML 2.0",
+        "Azure DevOps",
+        "Power BI"
+      ]
+    }
+  ]
 }
 
 export const education = [

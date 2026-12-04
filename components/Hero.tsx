@@ -9,11 +9,11 @@ export default function Hero() {
   return (
     <section data-home-hero className="sky-hero">
       <div className="sky-hero-content">
-        <p className="sky-eyebrow">{language === 'zh' ? 'AI 工程师' : 'AI ENGINEER'} <span aria-hidden="true">/</span> {language === 'zh' ? '尔湾，加州' : 'IRVINE, CA'}</p>
+        <p className="sky-eyebrow">{t.hero.eyebrow} <span aria-hidden="true">/</span> {language === 'zh' ? '尔湾，加州' : 'IRVINE, CA'}</p>
         <h1 className="sky-name" aria-label="Xi Zhang">
           <span data-sky-word>XI</span><span data-sky-word>ZHANG</span>
         </h1>
-        <p className="sky-intro">{language === 'zh' ? '让想法，穿过技术，成为现实。' : 'Turning ideas into things that matter.'}</p>
+        <p className="sky-intro">{t.hero.intro}</p>
         <p className="sky-description">{t.hero.description}</p>
         <div className="sky-actions">
           <button className="sky-primary" onClick={() => scrollToSection('#projects')}>
