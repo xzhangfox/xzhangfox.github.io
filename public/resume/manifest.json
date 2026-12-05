@@ -1,14 +1,14 @@
 {
   "en": {
     "pdf": "/Resume.pdf",
-    "sha256": "97669911adfda75fedf784a177e16ad64f4450b84e0f3fe5e115b64afebea233",
+    "sha256": "d00d90c7c319f41126bbbb03d0f0786f60b5fa68e5674b747b83effc8ba43d06",
     "pages": [
       {
-        "src": "/resume/en-1.svg?v=b5354cbafc5b",
-        "sha256": "b5354cbafc5b9d07c5ceab2a675f2de1fd55f5a64eb6277e42a8d7e08cff9dd9",
+        "src": "/resume/en-1.svg?v=c7b967e977f8",
+        "sha256": "c7b967e977f81676b30a8aec88afc5cf18a313610527f8d38d656e16b65f1736",
         "width": 612.0,
         "height": 792.0,
-        "text": "Xi Zhang\nFull-stack Data Scientist\nApplied AI · Optimization · Data Systems · End-to-end Delivery\nIrvine, CA · xzhangfox@gmail.com · xzhangfox.com\nlinkedin.com/in/xzhangfox · github.com/xzhangfox\nFull-stack Data Scientist at Stout since May 2021. Builds manufacturing decision workflows, governed AI assistants and reliable\ndata pipelines across Python services, analytical models and user-facing applications. MS in Data Science with an economics\nbackground and hands-on financial modeling experience.\nEXPERIENCE\nStout · Full-stack Data Scientist\nMay 2021 – Present\nWorkflow delivery. Built the self-service portal for a manufacturing cost-optimization application used by 200+ people.\nConnected scenario creation, queued optimizer runs and comparisons across 37 visualization tabs; stored per-scenario results\nin Parquet and queried them through DuckDB.\nMeasured performance. In a 30-user load test, tuning Waitress connection handling reduced cold page-load p95 from 65.7s to\n10.2s and interaction p95 from 5.2s to 0.69s. Fixed a cost-engine out-of-memory failure involving 20M+ intermediate rows.\nGoverned AI analytics. Implemented schema-grounded SQL and Gremlin retrieval with typed MCP tools, Pydantic validation\nand read-only execution guards. Streamed results through SSE; managed conversation state in Redis and telemetry in\nCosmos DB.\nDocument intelligence. Delivered project-scoped ingestion supporting up to 50 files per project, hybrid retrieval and a context\nbudget of up to 95K tokens. Built LangGraph map-reduce summarization, upload-status polling, metadata persistence and\nfailed-index cleanup.\nPricing research. Benchmarked Ridge, Lasso, Decision Tree, Random Forest and SVR across curated feature sets and 100\nseeded evaluation runs per target asset, tracking RMSE and R². Automated comparable-asset indices, valuation scenarios and\ninspectable Excel/CSV reports.\nProduction delivery. Added Entra ID SAML SSO, 1,134 English/Japanese interface strings, per-user AI quotas and argument-\nlevel audit logs. Maintained Azure DevOps CI/CD and usage analytics alongside the core applications.\nSELECTED TECHNICAL SKILLS\nLanguages: Python, SQL, TypeScript, JavaScript\nApplied AI: Azure OpenAI, RAG, hybrid retrieval, LangGraph, MCP, Pydantic\nData Science & Optimization: scikit-learn, Gurobi / MIP, regression, model evaluation, PyTorch\nData Engineering: DuckDB, Parquet, pandas, SQL Server / Azure SQL, Cosmos DB, Gremlin\nProduct Engineering: Flask, Quart, React, Node.js / Express, REST APIs, SSE\nDelivery & Reliability: Entra ID, SAML / OAuth / OIDC, Azure DevOps CI/CD, Redis, load testing\nINDEPENDENT ENGINEERING\nBuild and operate the Flux product suite, including career workflows, browser-based audio and video processing, and multimodal\napplications. For AI Bubble Monitor, used time-gapped evaluation, baseline comparisons and source checks for market-research outputs.\nLive products and implementation details: xzhangfox.com.\nEDUCATION\nThe George Washington University · Master of Science, Data Science\nDec 2020\nUniversity of California, San Diego · Bachelor of Science, Economics\nDec 2017\n",
+        "text": "Xi Zhang\nFull-stack Data Scientist\nApplied AI · Optimization · Data Systems · End-to-end Delivery\nIrvine, CA · xzhangfox@gmail.com · xzhangfox.github.io\nlinkedin.com/in/xzhangfox · github.com/xzhangfox\nFull-stack Data Scientist at Stout since May 2021. Builds manufacturing decision workflows, governed AI assistants and reliable\ndata pipelines across Python services, analytical models and user-facing applications. MS in Data Science with an economics\nbackground and hands-on financial modeling experience.\nEXPERIENCE\nStout · Full-stack Data Scientist\nMay 2021 – Present\nWorkflow delivery. Built the self-service portal for a manufacturing cost-optimization application used by 200+ people.\nConnected scenario creation, queued optimizer runs and comparisons across 37 visualization tabs; stored per-scenario results\nin Parquet and queried them through DuckDB.\nMeasured performance. In a 30-user load test, tuning Waitress connection handling reduced cold page-load p95 from 65.7s to\n10.2s and interaction p95 from 5.2s to 0.69s. Fixed a cost-engine out-of-memory failure involving 20M+ intermediate rows.\nGoverned AI analytics. Implemented schema-grounded SQL and Gremlin retrieval with typed MCP tools, Pydantic validation\nand read-only execution guards. Streamed results through SSE; managed conversation state in Redis and telemetry in\nCosmos DB.\nDocument intelligence. Delivered project-scoped ingestion supporting up to 50 files per project, hybrid retrieval and a context\nbudget of up to 95K tokens. Built LangGraph map-reduce summarization, upload-status polling, metadata persistence and\nfailed-index cleanup.\nPricing research. Benchmarked Ridge, Lasso, Decision Tree, Random Forest and SVR across curated feature sets and 100\nseeded evaluation runs per target asset, tracking RMSE and R². Automated comparable-asset indices, valuation scenarios and\ninspectable Excel/CSV reports.\nProduction delivery. Added Entra ID SAML SSO, 1,134 English/Japanese interface strings, per-user AI quotas and argument-\nlevel audit logs. Maintained Azure DevOps CI/CD and usage analytics alongside the core applications.\nSELECTED TECHNICAL SKILLS\nLanguages: Python, SQL, TypeScript, JavaScript\nApplied AI: Azure OpenAI, RAG, hybrid retrieval, LangGraph, MCP, Pydantic\nData Science & Optimization: scikit-learn, Gurobi / MIP, regression, model evaluation, PyTorch\nData Engineering: DuckDB, Parquet, pandas, SQL Server / Azure SQL, Cosmos DB, Gremlin\nProduct Engineering: Flask, Quart, React, Node.js / Express, REST APIs, SSE\nDelivery & Reliability: Entra ID, SAML / OAuth / OIDC, Azure DevOps CI/CD, Redis, load testing\nINDEPENDENT ENGINEERING\nBuild and operate the Flux product suite, including career workflows, browser-based audio and video processing, and multimodal\napplications. For AI Bubble Monitor, used time-gapped evaluation, baseline comparisons and source checks for market-research outputs.\nLive products and implementation details: xzhangfox.github.io.\nEDUCATION\nThe George Washington University · Master of Science, Data Science\nDec 2020\nUniversity of California, San Diego · Bachelor of Science, Economics\nDec 2017\n",
         "links": [
           {
             "href": "mailto:xzhangfox@gmail.com",
@@ -18,10 +18,10 @@
             "height": 0.011363636363636364
           },
           {
-            "href": "https://xzhangfox.com/",
+            "href": "https://xzhangfox.github.io/",
             "x": 0.2855392156862745,
             "y": 0.13920454545454544,
-            "width": 0.09068627450980392,
+            "width": 0.11642156862745098,
             "height": 0.011363636363636364
           },
           {
@@ -44,14 +44,14 @@
   },
   "zh": {
     "pdf": "/Resume-zh.pdf",
-    "sha256": "63d893ccf5986260dae377a80e8eed114b5987cd306302cbe63d2235882b19bf",
+    "sha256": "43b115d3ae7bf246fcc5bd0d8f36b69038e840cb1032c0b079345dbb5c5fa983",
     "pages": [
       {
-        "src": "/resume/zh-1.svg?v=c2de5435837f",
-        "sha256": "c2de5435837fe69825919500b682786023386ccb7daf3fe69e02ce427d295684",
+        "src": "/resume/zh-1.svg?v=95f707468669",
+        "sha256": "95f707468669f94b6c87b83cb9325c891f499b9613817c43e6160befeecaa43c",
         "width": 612.0,
         "height": 792.0,
-        "text": "Xi Zhang\nFull-stack Data Scientist｜全栈数据科学家\n应用 AI · 优化建模 · 数据系统 · 端到端交付\nIrvine, CA · xzhangfox@gmail.com · xzhangfox.com\nlinkedin.com/in/xzhangfox · github.com/xzhangfox\n自 2021 年 5 月起在 Stout 从事全栈数据科学工作，围绕制造业决策、受控 AI 助手与可靠的数据管道，贯通 Python 服务、分析模型和\n用户界面。拥有数据科学硕士与经济学本科背景，并具备金融建模实战经历。\n工作经历\nStout · Full-stack Data Scientist｜全栈数据科学家\n2021 年 5 月至今\n业务流程交付. 开发制造成本优化应用的自助门户，供 200 多名用户使用。贯通场景创建、优化任务排队和 37 个可视化页签的结果\n对比，将场景结果按 Parquet 分区保存并通过 DuckDB 查询。\n可测量的性能改进. 在 30 人压测中调整 Waitress 连接处理，将冷加载 p95 从 65.7 秒降至 10.2 秒、交互 p95 从 5.2 秒降至 0.69\n秒。修复成本引擎处理中间数据超过 2,000 万行时的内存不足问题。\n受控 AI 分析. 通过强类型 MCP 工具、Pydantic 校验和只读执行保护，实现基于数据库 schema 的 SQL 与 Gremlin 检索。使用 SSE\n流式返回结果，以 Redis 管理对话状态、Cosmos DB 保存遥测。\n文档智能. 交付按项目隔离的摄取流程，每项目最多支持 50 个文件，结合混合检索和最高 9.5 万 token 的上下文预算。构建\nLangGraph map-reduce 摘要、上传状态轮询、元数据持久化与失败索引清理。\n定价研究. 围绕精选特征比较 Ridge、Lasso、决策树、随机森林和 SVR；每个目标资产运行 100 次随机种子评估，跟踪 RMSE 与\nR²，并自动生成可比资产指数、估值情景及可检查的 Excel／CSV 报告。\n生产交付. 接入 Entra ID SAML 单点登录，完成 1,134 条英日双语界面文本，加入每用户 AI 配额与参数级审计日志，并维护 Azure\nDevOps CI/CD 和用量分析。\n精选技术技能\n编程语言: Python, SQL, TypeScript, JavaScript\n应用 AI: Azure OpenAI, RAG, hybrid retrieval, LangGraph, MCP, Pydantic\n数据科学与优化: scikit-learn, Gurobi / MIP, regression, model evaluation, PyTorch\n数据工程: DuckDB, Parquet, pandas, SQL Server / Azure SQL, Cosmos DB, Gremlin\n产品工程: Flask, Quart, React, Node.js / Express, REST APIs, SSE\n交付与可靠性: Entra ID, SAML / OAuth / OIDC, Azure DevOps CI/CD, Redis, load testing\n独立产品工程\n独立开发和维护 Flux 产品系列，涵盖职业工作流、浏览器音视频处理及多模态应用。在 AI Bubble Monitor 中使用带时间间隔的验证、基线\n比较与来源核验，支持市场研究输出。在线产品与实现细节：xzhangfox.com。\n教育背景\n乔治·华盛顿大学 · 理学硕士, 数据科学\nDec 2020\n加州大学圣迭戈分校 · 理学学士, 经济学\nDec 2017\n",
+        "text": "Xi Zhang\nFull-stack Data Scientist｜全栈数据科学家\n应用 AI · 优化建模 · 数据系统 · 端到端交付\nIrvine, CA · xzhangfox@gmail.com · xzhangfox.github.io\nlinkedin.com/in/xzhangfox · github.com/xzhangfox\n自 2021 年 5 月起在 Stout 从事全栈数据科学工作，围绕制造业决策、受控 AI 助手与可靠的数据管道，贯通 Python 服务、分析模型和\n用户界面。拥有数据科学硕士与经济学本科背景，并具备金融建模实战经历。\n工作经历\nStout · Full-stack Data Scientist｜全栈数据科学家\n2021 年 5 月至今\n业务流程交付. 开发制造成本优化应用的自助门户，供 200 多名用户使用。贯通场景创建、优化任务排队和 37 个可视化页签的结果\n对比，将场景结果按 Parquet 分区保存并通过 DuckDB 查询。\n可测量的性能改进. 在 30 人压测中调整 Waitress 连接处理，将冷加载 p95 从 65.7 秒降至 10.2 秒、交互 p95 从 5.2 秒降至 0.69\n秒。修复成本引擎处理中间数据超过 2,000 万行时的内存不足问题。\n受控 AI 分析. 通过强类型 MCP 工具、Pydantic 校验和只读执行保护，实现基于数据库 schema 的 SQL 与 Gremlin 检索。使用 SSE\n流式返回结果，以 Redis 管理对话状态、Cosmos DB 保存遥测。\n文档智能. 交付按项目隔离的摄取流程，每项目最多支持 50 个文件，结合混合检索和最高 9.5 万 token 的上下文预算。构建\nLangGraph map-reduce 摘要、上传状态轮询、元数据持久化与失败索引清理。\n定价研究. 围绕精选特征比较 Ridge、Lasso、决策树、随机森林和 SVR；每个目标资产运行 100 次随机种子评估，跟踪 RMSE 与\nR²，并自动生成可比资产指数、估值情景及可检查的 Excel／CSV 报告。\n生产交付. 接入 Entra ID SAML 单点登录，完成 1,134 条英日双语界面文本，加入每用户 AI 配额与参数级审计日志，并维护 Azure\nDevOps CI/CD 和用量分析。\n精选技术技能\n编程语言: Python, SQL, TypeScript, JavaScript\n应用 AI: Azure OpenAI, RAG, hybrid retrieval, LangGraph, MCP, Pydantic\n数据科学与优化: scikit-learn, Gurobi / MIP, regression, model evaluation, PyTorch\n数据工程: DuckDB, Parquet, pandas, SQL Server / Azure SQL, Cosmos DB, Gremlin\n产品工程: Flask, Quart, React, Node.js / Express, REST APIs, SSE\n交付与可靠性: Entra ID, SAML / OAuth / OIDC, Azure DevOps CI/CD, Redis, load testing\n独立产品工程\n独立开发和维护 Flux 产品系列，涵盖职业工作流、浏览器音视频处理及多模态应用。在 AI Bubble Monitor 中使用带时间间隔的验证、基线\n比较与来源核验，支持市场研究输出。在线产品与实现细节：xzhangfox.github.io。\n教育背景\n乔治·华盛顿大学 · 理学硕士, 数据科学\nDec 2020\n加州大学圣迭戈分校 · 理学学士, 经济学\nDec 2017\n",
         "links": [
           {
             "href": "mailto:xzhangfox@gmail.com",
@@ -61,10 +61,10 @@
             "height": 0.011363636363636364
           },
           {
-            "href": "https://xzhangfox.com/",
+            "href": "https://xzhangfox.github.io/",
             "x": 0.2855392156862745,
             "y": 0.14867424242424243,
-            "width": 0.09068627450980392,
+            "width": 0.11642156862745098,
             "height": 0.011363636363636364
           },
           {
