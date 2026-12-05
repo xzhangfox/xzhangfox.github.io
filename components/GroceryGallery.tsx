@@ -51,7 +51,7 @@ class GroceryScene {
   centerY = 3.4
   compact = false
   fades = new WeakMap<THREE.Object3D, number>()
-  down: { x: number; y: number; phase: number; yaw: number; moved: boolean; pointerId: number } | null = null
+  down: { x: number; y: number; phase: number; yaw: number; moved: boolean; axis: 'x' | 'y' | null; pointerId: number } | null = null
   observer: MutationObserver
   destroyed = false
   position = new THREE.Vector3()
@@ -236,16 +236,18 @@ class GroceryScene {
   }
   pointerDown = (event: PointerEvent) => {
     if (!this.usableTarget(event.target) || this.down || event.button !== 0) return
-    this.down = { x: event.clientX, y: event.clientY, phase: this.phase, yaw: this.targetYaw, moved: false, pointerId: event.pointerId }
+    this.down = { x: event.clientX, y: event.clientY, phase: this.phase, yaw: this.targetYaw, moved: false, axis: null, pointerId: event.pointerId }
     this.container.setPointerCapture(event.pointerId)
   }
   pointerMove = (event: PointerEvent) => {
     if (this.down) {
       if (event.pointerId !== this.down.pointerId) return
       const dx = event.clientX - this.down.x, dy = event.clientY - this.down.y
-      if (Math.abs(dx) + Math.abs(dy) > 8) this.down.moved = true
-      if (!this.active && Math.abs(dx) > Math.abs(dy)) { this.targetYaw = this.down.yaw + dx / this.width * Math.PI * 2; this.container.dataset.dragging = 'true' }
-      if (this.active && this.selected === null && Math.abs(dx) > Math.abs(dy)) this.phase = this.down.phase + dx / this.width * Math.PI * 2
+      if (Math.abs(dx) + Math.abs(dy) > 8 && !this.down.moved) { this.down.moved = true; this.down.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y' }
+      // Same direction lock as SceneChapters: once sideways, keep rotating however the finger drifts.
+      const sideways = this.down.axis === 'x'
+      if (!this.active && sideways) { this.targetYaw = this.down.yaw + dx / this.width * Math.PI * 2; this.container.dataset.dragging = 'true' }
+      if (this.active && this.selected === null && sideways) this.phase = this.down.phase + dx / this.width * Math.PI * 2
     }
     if (!this.usableTarget(event.target) || event.pointerType === 'touch') return
     const hit = this.hit(event.clientX, event.clientY)
@@ -402,7 +404,7 @@ const GroceryGallery = forwardRef<SolarSystemGalleryHandle, Props>(function Groc
     }
     return () => { app.current?.destroy(); app.current = null }
   }, [props.planets])
-  return <div ref={container} className="grocery-world h-full w-full touch-pan-y" role="region" aria-label="3D general store project gallery. Drag horizontally or use left and right arrow keys to rotate the store together. Choose a product, then a project receipt. All projects are also available as cards." onKeyDown={event => {
+  return <div ref={container} className="grocery-world h-full w-full touch-none" role="region" aria-label="3D general store project gallery. Drag horizontally or use left and right arrow keys to rotate the store together. Choose a product, then a project receipt. All projects are also available as cards." onKeyDown={event => {
     if (app.current && !app.current.active && ['ArrowLeft', 'ArrowRight'].includes(event.key)) { event.preventDefault(); app.current.targetYaw += event.key === 'ArrowLeft' ? -.2 : .2 }
   }} />
 })

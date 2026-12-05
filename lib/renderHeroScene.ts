@@ -20,18 +20,20 @@ precision highp float;
 varying vec2 vUv;
 uniform sampler2D clouds;
 uniform vec3 topColor,bottomColor,cloudColor;
-uniform float time,aspect,night,rain,sunset,snow;
+uniform float time,aspect,night,rain,sunset,snow,fair;
 ${noise}
-vec4 cloud(vec2 p){p.x=1.-abs(mod(p.x,2.)-1.);return texture2D(clouds,clamp(p,vec2(.001),vec2(.999)));}
+vec4 cloud(vec2 p){p=1.-abs(mod(p,2.)-1.);return texture2D(clouds,clamp(p,vec2(.001),vec2(.999)));}
 void main(){
   vec2 p=vUv;
   vec3 sky=mix(bottomColor,topColor,pow(p.y,.65));
   float haze=pow(1.-p.y,3.);
   sky+=vec3(.04,.025,.015)*haze*(1.-night);
   // Two photographic layers have different distances and wind speeds. The camera stays fixed.
-  vec4 c=cloud(vec2(p.x*aspect/1.7+time*.009+.14,p.y*.75+.23+sin(time*.012)*.014));
+  // Fair weather shows smaller, thinner cumulus with blue between them; overcast keeps the full deck.
+  float zoom=1.+fair*.7;
+  vec4 c=cloud(vec2(p.x*aspect/1.7*zoom+time*.009+.14,(p.y*.75+.23)*zoom-.2*fair+sin(time*.012)*.014));
   vec4 farCloud=cloud(vec2(p.x*aspect/2.9-time*.003+.85,p.y*.68+.24));
-  float density=c.a*(1.-night*.45);
+  float density=c.a*(1.-night*.45)*(1.-fair*.35);
   float detail=dot(c.rgb,vec3(.299,.587,.114));
   vec3 shade=mix(cloudColor*vec3(.62,.68,.77),cloudColor,smoothstep(.32,.98,detail));
   shade=mix(shade,vec3(.27,.32,.40),rain*.78);
@@ -106,7 +108,7 @@ uniform float frostAmount;
 uniform sampler2D clearSky,softSky,letters,windowField,water,traces;
 uniform vec2 resolution;
 uniform vec3 milk;
-uniform float fog,night,scrollOffset,insetDepth;
+uniform float fog,night,scrollOffset,insetDepth,fair,overcast;
 uniform sampler2D morpho,morphoBody;
 uniform vec2 mCenter,mAxis;
 uniform float mSize,mDepth,mShow,mGlow,mContact,mResolution;
@@ -137,8 +139,12 @@ vec3 pane(vec2 p){
  blur=blur*(1.-shade.a)+shade.rgb;
  float breath=fbm(p*vec2(3.,2.)+7.);
  // Frost scatters less for things pressed close to it, so a resting butterfly reads a little clearer.
- float opacity=.77+fog*(.06+breath*.07)-trail*(.035+fog*.13)-footprint*.36-shade.a*(1.-mDepth)*.2;
- vec3 frost=mix(blur,milk,opacity);
+ float day=1.-night;
+ float opacity=.77-fair*day*.13+fog*(.06+breath*.07)-trail*(.035+fog*.13)-footprint*.36-shade.a*(1.-mDepth)*.2;
+ // Sunlit clear glass reads as bright azure; overcast daylight goes flat and grey.
+ vec3 tone=mix(milk,vec3(.80,.90,1.)*max(milk.r,max(milk.g,milk.b)),fair*day*.55);
+ tone=mix(tone,vec3(dot(milk,vec3(.2126,.7152,.0722)))*vec3(.95,.97,.99),overcast*day*.6);
+ vec3 frost=mix(blur,tone,opacity);
  // Only a soft antenna silhouette is allowed closer to the pane. The abdomen
  // stays within the same frosted blur as the wings; footprints carry the detail.
  if(mContact>.001&&mShow>0.){
@@ -210,6 +216,8 @@ const SKY: { h: number; top: RGB; bottom: RGB; cloud: RGB; milk: RGB }[] = [
   {h:22,top:[.025,.045,.11],bottom:[.13,.20,.34],cloud:[.42,.51,.68],milk:[.105,.145,.22]},
   {h:24,top:[.025,.045,.11],bottom:[.13,.20,.34],cloud:[.42,.51,.68],milk:[.105,.145,.22]},
 ]
+/** [clear-sky amount, overcast amount] per weather: how open the cloud deck is and how grey the daylight goes. */
+const WEATHER_SKY: Record<SceneEnvironment['weather'], [number, number]> = {clear:[1,0],frost:[.7,0],mist:[0,.55],snow:[0,.6],drizzle:[0,.75],storm:[0,1]}
 function paletteAt(hour: number) {
   const h=((hour%24)+24)%24, index=Math.max(1,SKY.findIndex((s,i)=>i>0&&h<=s.h))
   const a=SKY[index-1], b=SKY[index], t=smooth((h-a.h)/(b.h-a.h))
@@ -239,9 +247,9 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
   let footprintCount=0
   const target=()=>new THREE.WebGLRenderTarget(1,1,{depthBuffer:false,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter})
   const skyTarget=target(),blurA=target(),blurB=target(),waterTarget=target()
-  const skyUniforms={clouds:{value:cloudTexture},topColor:{value:new THREE.Vector3()},bottomColor:{value:new THREE.Vector3()},cloudColor:{value:new THREE.Vector3()},time:{value:0},aspect:{value:1},night:{value:0},rain:{value:0},sunset:{value:0},snow:{value:0}}
+  const skyUniforms={clouds:{value:cloudTexture},topColor:{value:new THREE.Vector3()},bottomColor:{value:new THREE.Vector3()},cloudColor:{value:new THREE.Vector3()},time:{value:0},aspect:{value:1},night:{value:0},rain:{value:0},sunset:{value:0},snow:{value:0},fair:{value:0}}
   const blurUniforms={source:{value:skyTarget.texture},stepSize:{value:new THREE.Vector2()}}
-  const glassUniforms={clearSky:{value:skyTarget.texture},softSky:{value:blurB.texture},letters:{value:letterTexture},windowField:{value:fieldTexture},water:{value:waterTarget.texture},traces:{value:traceTexture},resolution:{value:new THREE.Vector2()},milk:{value:new THREE.Vector3()},fog:{value:0},frostAmount:{value:0},night:{value:0},scrollOffset:{value:0},insetDepth:{value:5},morpho:{value:morphoTexture},morphoBody:{value:morphoBodyTexture},mResolution:{value:morpho.sprite.width},mCenter:{value:new THREE.Vector2()},mAxis:{value:new THREE.Vector2(0,1)},mSize:{value:1},mDepth:{value:.5},mShow:{value:0},mGlow:{value:1},mContact:{value:0}}
+  const glassUniforms={clearSky:{value:skyTarget.texture},softSky:{value:blurB.texture},letters:{value:letterTexture},windowField:{value:fieldTexture},water:{value:waterTarget.texture},traces:{value:traceTexture},resolution:{value:new THREE.Vector2()},milk:{value:new THREE.Vector3()},fog:{value:0},frostAmount:{value:0},night:{value:0},scrollOffset:{value:0},insetDepth:{value:5},fair:{value:0},overcast:{value:0},morpho:{value:morphoTexture},morphoBody:{value:morphoBodyTexture},mResolution:{value:morpho.sprite.width},mCenter:{value:new THREE.Vector2()},mAxis:{value:new THREE.Vector2(0,1)},mSize:{value:1},mDepth:{value:.5},mShow:{value:0},mGlow:{value:1},mContact:{value:0}}
   const skyMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:skyFragment,uniforms:skyUniforms,depthTest:false,depthWrite:false})
   const blurMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:blurFragment,uniforms:blurUniforms,depthTest:false,depthWrite:false})
   const glassMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:glassFragment,uniforms:glassUniforms,depthTest:false,depthWrite:false})
@@ -400,6 +408,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, initial: SceneEnviron
     }
     skyUniforms.topColor.value.set(...colors.top);skyUniforms.bottomColor.value.set(...colors.bottom);skyUniforms.cloudColor.value.set(...colors.cloud)
     skyUniforms.time.value=quiet?0:elapsed;skyUniforms.aspect.value=width/height;skyUniforms.night.value=night;skyUniforms.rain.value=rain;skyUniforms.snow.value=env.snow
+    const [fair,overcast]=WEATHER_SKY[env.weather];skyUniforms.fair.value=glassUniforms.fair.value=fair;glassUniforms.overcast.value=overcast
     glassUniforms.milk.value.set(...colors.milk);glassUniforms.fog.value=fog;glassUniforms.frostAmount.value=env.frost;glassUniforms.night.value=night;glassUniforms.scrollOffset.value=window.scrollY/height
     dropMaterial.uniforms.scrollOffset.value=window.scrollY/height
     const pose=quiet?null:morpho.pose()
