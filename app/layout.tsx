@@ -6,6 +6,7 @@ import { LanguageProvider } from '@/lib/i18n'
 import { PresentationProvider } from '@/lib/presentation'
 import './globals.css'
 import './cinema.css'
+import './resume.css'
 
 const inter = Inter({
   subsets: ['latin'],

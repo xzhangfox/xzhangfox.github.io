@@ -8,11 +8,13 @@ import { Settings as Gear } from 'lucide-react'
 import { Settings, SkySettings } from '@/flux-ui/Settings'
 import { useStoredTheme } from '@/flux-ui/ThemeContext'
 import PresentationPicker from './PresentationPicker'
+import ResumeViewer from './ResumeViewer'
 
 export default function Navigation() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false), [quiet, setQuiet] = useState(false)
+  const [resumeOpen, setResumeOpen] = useState(false)
   const { t, language, toggleLanguage } = useLanguage()
   const { theme, setTheme } = useStoredTheme()
   const zh = language === 'zh'
@@ -84,8 +86,9 @@ export default function Navigation() {
         <div className="hidden md:flex items-center gap-3">
           <a
             href={resumeHref}
-            target="_blank"
-            rel="noopener noreferrer"
+            onClick={event => { event.preventDefault(); setResumeOpen(true) }}
+            aria-haspopup="dialog"
+            aria-expanded={resumeOpen}
             className="px-4 py-1.5 text-xs font-mono tracking-widest uppercase border border-gold/40 text-gold rounded-md hover:bg-gold/10 hover:border-gold/70 transition-all duration-200"
           >
             {t.nav.resume}
@@ -138,8 +141,9 @@ export default function Navigation() {
               ))}
               <a
                 href={resumeHref}
-                target="_blank"
-                rel="noopener noreferrer"
+                onClick={event => { event.preventDefault(); setMenuOpen(false); setResumeOpen(true) }}
+                aria-haspopup="dialog"
+                aria-expanded={resumeOpen}
                 className="mt-2 py-2.5 text-center text-xs font-mono tracking-widest uppercase border border-gold/40 text-gold rounded-md"
               >
                 {t.nav.resume}
@@ -151,6 +155,7 @@ export default function Navigation() {
     </motion.header>
     {settingsOpen && <Settings app="portfolio" language={language} onLanguage={value => { if (value !== language) toggleLanguage() }} theme={theme} onTheme={setTheme} onClose={() => setSettingsOpen(false)} presentation={<><PresentationPicker /><SkySettings language={language} active={theme === 'sky'} onActivate={() => setTheme('sky')} /></>} hideAppearance description={zh ? 'Xi Zhang 的作品、经历与工程探索。' : 'Selected work, experience and engineering by Xi Zhang.'}>
       <label><input type="checkbox" checked={quiet} onChange={event => { setQuiet(event.target.checked); try { localStorage.setItem('portfolio-scene-motion', event.target.checked ? 'reduced' : 'full') } catch {} window.dispatchEvent(new Event('portfolio:motion')) }} /> {zh ? '减少动态效果' : 'Reduce motion'}</label>
-    </Settings>}</>
+    </Settings>}
+    {resumeOpen && <ResumeViewer onClose={() => setResumeOpen(false)} />}</>
   )
 }

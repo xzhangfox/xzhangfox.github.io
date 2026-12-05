@@ -1,0 +1,2 @@
+# Resume preview hashes must stay stable across Windows and deployment checkouts.
+public/resume/*.svg text eol=lf

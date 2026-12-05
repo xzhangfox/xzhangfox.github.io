@@ -28,9 +28,9 @@ export default function About() {
     <section id="about" className="relative py-24 md:py-32 px-6">
       <div className="max-w-6xl mx-auto" data-scene-scroll>
         <FadeIn><div className="section-divider"><span className="section-label">{t.about.sectionLabel}</span></div></FadeIn>
-        <div className="grid md:grid-cols-5 gap-10 md:gap-14 items-start">
-          <FadeIn direction="left" className="md:col-span-2">
-            <div className="rounded-2xl border border-gold/20 bg-surface-card p-6 md:p-7">
+        <div className="about-overview-grid grid md:grid-cols-5 gap-10 md:gap-14 items-stretch">
+          <FadeIn direction="left" className="md:col-span-2 md:h-full">
+            <div className="about-identity-card md:h-full rounded-2xl border border-gold/20 bg-surface-card p-6 md:p-7">
               <div className="flex items-center justify-between gap-4 mb-6">
                 <span className="w-11 h-11 flex items-center justify-center rounded-xl border border-gold/30 bg-gold/5 font-mono font-semibold text-gold">XZ</span>
                 <span className="text-[10px] text-white/40 font-mono">{personalInfo.location}</span>
@@ -49,7 +49,7 @@ export default function About() {
               </div>
             </div>
           </FadeIn>
-          <div className="cinema-reading-panel md:col-span-3 space-y-6">
+          <div className="about-summary-card cinema-reading-panel md:col-span-3 space-y-6">
             <FadeIn><h2 className="text-3xl md:text-4xl font-bold leading-tight tracking-tight">{t.about.headingPre}<span className="gold-gradient">{t.about.headingGold}</span>{t.about.headingMid}<span className="text-white">{t.about.headingWhite}</span></h2></FadeIn>
             <FadeIn delay={.1}><p className="text-white/65 text-base leading-relaxed">{t.about.summary}</p></FadeIn>
             <FadeIn delay={.15}><p className="text-white/45 text-sm leading-relaxed">{t.about.bioPre}{' '}<span className="text-gold font-medium">{t.about.bioFlux}</span>{' '}{t.about.bioSuffix}</p></FadeIn>
