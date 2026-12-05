@@ -42,7 +42,7 @@ export default function SceneChapters() {
         const index = nearest()
         mark(index)
         if (Math.abs(scrollY - sceneScrollTop(sections[index])) > 1) align(index)
-      }, 180)
+      }, Math.max(180, lockedUntil - performance.now() + 32))
     }
     const wheel = (event: WheelEvent) => {
       if (blocked() || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
@@ -69,23 +69,31 @@ export default function SceneChapters() {
       if (blocked() || event.touches.length !== 1) { touch = null; return }
       clearTimeout(settleTimer)
       const p = event.touches[0], panel = panelAt(event.target)
-      touch = { x: p.clientX, y: p.clientY, lastX: p.clientX, lastY: p.clientY, index: nearest(), outer: scrollY, panel, panelTop: panel?.scrollTop || 0, panelMax: panel ? panel.scrollHeight - panel.clientHeight : 0 }
+      touch = { x: p.clientX, y: p.clientY, lastX: p.clientX, lastY: p.clientY, index: performance.now() < lockedUntil ? current : nearest(), outer: scrollY, panel, panelTop: panel?.scrollTop || 0, panelMax: panel ? panel.scrollHeight - panel.clientHeight : 0 }
     }
     const moveTouch = (event: TouchEvent) => {
-      if (touch && event.touches.length === 1) { touch.lastX = event.touches[0].clientX; touch.lastY = event.touches[0].clientY }
+      if (!touch || event.touches.length !== 1) return
+      touch.lastX = event.touches[0].clientX; touch.lastY = event.touches[0].clientY
+      const dy = touch.y - touch.lastY, dx = touch.x - touch.lastX
+      const canRead = touch.panel && (dy > 0 ? touch.panelTop < touch.panelMax - 2 : touch.panelTop > 2)
+      // Leave article scrolling and horizontal 3D dragging native; stop page inertia at chapter edges.
+      if (!canRead && Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx) && event.cancelable) event.preventDefault()
     }
-    const endTouch = () => {
+    const endTouch = (event: TouchEvent) => {
       const gesture = touch; touch = null
-      if (!gesture || blocked()) return
+      if (!gesture || blocked() || event.touches.length) return
+      const last = event.changedTouches[0]
+      if (last) { gesture.lastX = last.clientX; gesture.lastY = last.clientY }
       const dy = gesture.y - gesture.lastY, dx = gesture.x - gesture.lastX
       if (Math.abs(dy) < 8 || Math.abs(dx) > Math.abs(dy)) { settle(); return }
-      const consumed = gesture.panel && Math.abs(gesture.panel.scrollTop - gesture.panelTop) > 2
-      const couldRead = gesture.panel && (dy > 0 ? gesture.panelTop < gesture.panelMax - 2 : gesture.panelTop > 2)
-      if (consumed || couldRead) { if (Math.abs(scrollY - gesture.outer) > 2) align(gesture.index); return }
-      const cross = Math.abs(dy) >= Math.max(64, innerHeight * .16) || Math.abs(scrollY - gesture.outer) > innerHeight * .2
+      const readingRoom = gesture.panel ? Math.max(0, dy > 0 ? gesture.panelMax - gesture.panelTop : gesture.panelTop) : 0
+      const cross = Math.abs(dy) - readingRoom >= 48
+      if (readingRoom > 2 && !cross) { if (Math.abs(scrollY - gesture.outer) > 2) align(gesture.index); return }
+      if (cross && gesture.panel) gesture.panel.scrollTop = dy > 0 ? gesture.panel.scrollHeight : 0
       window.scrollTo({ top: scrollY, behavior: 'instant' })
       mark(gesture.index); align(gesture.index + (cross ? Math.sign(dy) : 0), cross)
     }
+    const cancelTouch = () => { touch = null; settle() }
     const key = (event: KeyboardEvent) => {
       if (blocked() || event.altKey || event.ctrlKey || event.metaKey || event.target instanceof Element && event.target.closest('input,textarea,select,button,a,summary,[role=tab],[contenteditable=true]')) return
       const direction = event.key === ' ' && event.shiftKey ? -1 : ['PageDown', 'ArrowDown', ' '].includes(event.key) ? 1 : ['PageUp', 'ArrowUp'].includes(event.key) ? -1 : 0
@@ -107,14 +115,14 @@ export default function SceneChapters() {
     }
     mark(nearest()); resize()
     window.addEventListener('wheel', wheel, { passive: false })
-    window.addEventListener('touchstart', startTouch, { passive: true }); window.addEventListener('touchmove', moveTouch, { passive: true })
-    window.addEventListener('touchend', endTouch, { passive: true }); window.addEventListener('touchcancel', endTouch, { passive: true })
+    window.addEventListener('touchstart', startTouch, { passive: true }); window.addEventListener('touchmove', moveTouch, { passive: false })
+    window.addEventListener('touchend', endTouch, { passive: true }); window.addEventListener('touchcancel', cancelTouch, { passive: true })
     window.addEventListener('scroll', settle, { passive: true }); window.addEventListener('resize', resize); window.addEventListener('keydown', key)
     window.addEventListener('portfolio:navigate', navigate)
     return () => {
       clearTimeout(settleTimer); cancelAnimationFrame(resizeFrame)
       window.removeEventListener('wheel', wheel); window.removeEventListener('touchstart', startTouch); window.removeEventListener('touchmove', moveTouch)
-      window.removeEventListener('touchend', endTouch); window.removeEventListener('touchcancel', endTouch)
+      window.removeEventListener('touchend', endTouch); window.removeEventListener('touchcancel', cancelTouch)
       window.removeEventListener('scroll', settle); window.removeEventListener('resize', resize); window.removeEventListener('keydown', key)
       window.removeEventListener('portfolio:navigate', navigate)
       delete root.dataset.sceneSnap; delete root.dataset.activeChapter

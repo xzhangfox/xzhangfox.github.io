@@ -27,6 +27,12 @@ try {
     await page.waitForTimeout(1000)
   }
   await gesture(125, 520, 235, 520)
+  // The angle diagnostic updates every half second; let the preceding rotation settle.
+  await page.waitForFunction(() => {
+    const value = document.querySelector('.grocery-world').dataset.storeYaw, previous = window.groceryYawSample
+    if (!previous || previous.value !== value) { window.groceryYawSample = { value, at: performance.now() }; return false }
+    return performance.now() - previous.at > 650
+  })
   const rotatedYaw = Number(await world.getAttribute('data-store-yaw'))
   assert.ok(Math.abs(rotatedYaw - initialYaw) > 1, 'native horizontal swipe rotates the assembly')
   assert.ok(Math.abs(await page.evaluate(() => scrollY) - projectScroll) < 4, 'horizontal rotation does not scroll the page')
