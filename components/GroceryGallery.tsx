@@ -2,6 +2,9 @@
 
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { Line2 } from 'three/addons/lines/Line2.js'
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import { createGroceryProduct, createReceipt, createVendingMachine, disposeGroceryModel } from '@/lib/groceryModels'
 import type { PlanetSite, ScreenRect, SolarSystemGalleryHandle } from './SolarSystemGallery'
@@ -13,7 +16,7 @@ type Props = {
   onActivePlanetChange?: (id: string | null) => void
   onHoverChange?: (info: { localIndex: number; clientX: number; clientY: number } | null) => void
 }
-type Product = { site: PlanetSite; model: THREE.Group; path: THREE.Line; angle: number; index: number; depthScale: number; target: THREE.Vector3 }
+type Product = { site: PlanetSite; model: THREE.Group; path: Line2; angle: number; index: number; depthScale: number; target: THREE.Vector3 }
 const ORIENTATIONS = [[25, -28, 8], [48, 27, -11], [65, -13, 13], [31, 42, -7], [55, -37, 9], [39, 7, -12], [68, 35, 5], [29, -49, -8], [48, 18, 10]]
 
 class GroceryScene {
@@ -80,7 +83,7 @@ class GroceryScene {
     props.planets.filter(site => site.id !== 'sun').forEach((site, index) => {
       const model = createGroceryProduct(site.groceryIndex ?? index, [.9, .94, 1.08, 1.05, .9, 1.02, 1.04, 1.08, 1.07][site.groceryIndex ?? index])
       model.userData.planetId = site.id; model.rotation.y = -.35 + Math.sin(index * 1.3) * .5
-      const path = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: '#b33b2c', transparent: true, opacity: site.items?.length ? .45 : .14, dashSize: .105, gapSize: .08, depthWrite: false }))
+      const path = new Line2(new LineGeometry(), new LineMaterial({ color: '#b33b2c', transparent: true, opacity: site.items?.length ? .45 : .14, linewidth: 2, dashed: true, dashSize: .28, gapSize: .12, depthWrite: false }))
       path.userData.kind = 'red-dashed-orbit'; this.store.add(model, path)
       this.products.push({ site, model, path, angle: site.orbitPhase ?? index * 2.399963, index, depthScale: 1, target: new THREE.Vector3() })
     })
@@ -127,7 +130,8 @@ class GroceryScene {
       product.depthScale = Math.min(this.compact ? 2.05 : 1.65, this.camera.position.z * .35 / Math.hypot(u.z, v.z))
       const positions: number[] = []
       for (let i = 0; i <= 200; i++) { this.orbitPoint(product, i / 200 * Math.PI * 2, this.position); positions.push(...this.position.toArray()) }
-      product.path.geometry.dispose(); product.path.geometry = new THREE.BufferGeometry(); product.path.geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3)); product.path.computeLineDistances()
+      product.path.geometry.dispose(); product.path.geometry = new LineGeometry().setPositions(positions); product.path.computeLineDistances()
+      product.path.material.resolution.set(this.width, this.height)
       if (product !== this.active) this.orbitPoint(product, product.angle, product.model.position)
     })
     this.cameraYaw = Number.NaN
@@ -160,7 +164,7 @@ class GroceryScene {
       this.frameCamera(width)
       let extent = 1
       for (const product of this.products) {
-        const points = product.path.geometry.getAttribute('position')
+        const points = product.path.geometry.getAttribute('instanceStart')
         for (let i = 0; i < points.count; i += 5) {
           this.position.fromBufferAttribute(points, i).applyMatrix4(this.store.matrix)
           const depth = -this.position.clone().applyMatrix4(this.camera.matrixWorldInverse).z

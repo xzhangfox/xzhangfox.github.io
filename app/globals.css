@@ -20,6 +20,59 @@ html[data-scene-snap=true] #projects>.max-w-6xl{width:100%;flex-shrink:0}
 html[data-scene-snap=true] #projects>.max-w-6xl:first-child{max-height:35%;overflow-y:auto}
 @media(max-width:640px){html[data-scene-snap=true] .portfolio-body>section{padding:88px 16px 56px!important}html[data-scene-snap=true] #contact{padding-bottom:110px!important}html[data-scene-snap=true] [data-home-hero]{padding:100px 20px!important}}
 
+/* Laptop chapters keep the overview in frame; expanded detail still scrolls. */
+@media(min-width:1024px){
+  html[data-scene-snap=true] .portfolio-body>section{padding-top:92px!important;padding-bottom:64px!important}
+  html[data-scene-snap=true] .portfolio-body .section-divider{margin-bottom:24px}
+  html[data-scene-snap=true] .portfolio-body>section h2{font-size:clamp(30px,2.8vw,42px);line-height:1.12}
+  html[data-scene-snap=true] .about-overview-grid{gap:28px}
+  html[data-scene-snap=true] .about-identity-card{padding:22px}
+  html[data-scene-snap=true] .about-identity-card>div:first-child{margin-bottom:18px}
+  html[data-scene-snap=true] .about-identity-card>div:last-child{margin-top:20px;padding-top:16px}
+  html[data-scene-snap=true] .about-identity-card ol>li+li{margin-top:12px}
+  html[data-scene-snap=true] .about-identity-card>div:last-child>p{margin-bottom:12px}
+  html[data-scene-snap=true][data-presentation] .about-summary-card{padding:22px}
+  html[data-scene-snap=true] .about-summary-card>div+div{margin-top:14px}
+  html[data-scene-snap=true] .about-summary-card p.text-base{font-size:14px;line-height:1.65}
+  html[data-scene-snap=true] .about-summary-card p.text-sm{font-size:13px;line-height:1.6}
+  html[data-scene-snap=true] .about-summary-card dl{padding-top:16px}
+  html[data-scene-snap=true] .role-focus{margin-top:20px}
+  html[data-scene-snap=true] .role-focus>summary{padding:16px 22px}
+  html[data-scene-snap=true] #experience summary{padding:16px 20px}
+  html[data-scene-snap=true][data-presentation] .skills-heading{gap:24px;margin-bottom:20px;padding:20px 22px}
+  html[data-scene-snap=true] .skills-grid{gap:14px}
+  html[data-scene-snap=true] .skill-card{padding:18px}
+  html[data-scene-snap=true] .skill-card-heading{gap:8px;margin-bottom:10px}
+  html[data-scene-snap=true] .skill-card-heading .section-label{letter-spacing:.09em;line-height:1.4}
+  html[data-scene-snap=true] .skill-card-description{margin-bottom:12px}
+  html[data-scene-snap=true] .skill-tags{gap:6px}
+  html[data-scene-snap=true] .skill-tags>span{padding:4px 8px;font-size:11px}
+  html[data-scene-snap=true] #education h2{margin-bottom:28px}
+  html[data-scene-snap=true] #contact{padding-bottom:116px!important}
+  html[data-scene-snap=true] #contact h2{font-size:clamp(38px,4.5vw,66px)!important}
+  html[data-scene-snap=true] #contact .mb-8{margin-bottom:18px}
+  html[data-scene-snap=true] #contact :is(.mb-12,.mb-10){margin-bottom:20px}
+  html[data-scene-snap=true] #contact .mt-24{margin-top:24px;padding-top:18px}
+  html[data-scene-snap=true] #contact .cinema-credits{margin-top:14px}
+  html[data-scene-snap=true] #projects>.max-w-6xl:first-child{max-height:none;overflow:visible}
+  html[data-scene-snap=true] #projects>.max-w-6xl:last-child{margin-top:12px}
+}
+@media(min-width:1024px) and (max-height:800px){
+  html[data-scene-snap=true] .portfolio-body>section{padding-top:88px!important;padding-bottom:64px!important}
+  html[data-scene-snap=true] .portfolio-body .section-divider{margin-bottom:18px}
+  html[data-scene-snap=true][data-presentation] :is(.about-identity-card,.about-summary-card){padding:18px}
+  html[data-scene-snap=true] .about-summary-card>div+div{margin-top:12px}
+  html[data-scene-snap=true] .role-focus{margin-top:12px}
+  html[data-scene-snap=true] .role-focus>summary{padding:12px 18px}
+  html[data-scene-snap=true][data-presentation] .skills-heading{padding:16px 18px;margin-bottom:16px}
+  html[data-scene-snap=true] .skill-card{padding:14px}
+  html[data-scene-snap=true] .skill-card-heading{margin-bottom:8px}
+  html[data-scene-snap=true] .skill-card-description{margin-bottom:10px}
+  html[data-scene-snap=true] .skill-tags{gap:5px}
+  html[data-scene-snap=true] .skill-tags>span{padding:3px 8px}
+  html[data-scene-snap=true] #contact h2{font-size:clamp(36px,3.7vw,52px)!important}
+}
+
 :root {
   --gold: #C9A84C;
   --gold-light: #E8C15A;

@@ -32,7 +32,7 @@ export default function Skills() {
           </div>
         </FadeIn>
 
-        <div className="cinema-chapter grid md:grid-cols-2 gap-8 items-start mb-12">
+        <div className="skills-heading cinema-chapter grid md:grid-cols-2 gap-8 items-start mb-12">
           <FadeIn delay={0.1}>
             <h2 className="text-3xl md:text-4xl font-bold">
               {t.skills.headingPre} <span className="gold-gradient">{t.skills.headingGold}</span>
@@ -45,16 +45,16 @@ export default function Skills() {
           </FadeIn>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="skills-grid grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {skillCategories.map((cat, ci) => (
             <FadeIn key={cat.label} delay={0.1 + ci * 0.08}>
-              <div className="h-full rounded-2xl bg-surface-card border border-white/10 p-6 gold-glow-hover">
-                <div className="flex items-center gap-3 mb-4">
-                  <span className="text-gold font-mono text-sm w-6 text-center">{categoryIcons[cat.label] || '·'}</span>
+              <div className="skill-card h-full rounded-2xl bg-surface-card border border-white/10 p-6 gold-glow-hover">
+                <div className="skill-card-heading flex items-center gap-3 mb-4">
+                  <span className="text-gold font-mono text-sm w-6 shrink-0 whitespace-nowrap text-center">{categoryIcons[cat.label] || '·'}</span>
                   <span className="section-label text-white/60">{t.skills.categoryLabels[cat.label] || cat.label}</span>
                 </div>
-                <p className="text-xs leading-relaxed text-white/45 mb-5">{t.skills.categoryDescriptions[cat.label]}</p>
-                <div className="flex flex-wrap gap-2">
+                <p className="skill-card-description text-xs leading-relaxed text-white/45 mb-5">{t.skills.categoryDescriptions[cat.label]}</p>
+                <div className="skill-tags flex flex-wrap gap-2">
                   {cat.skills.map((skill, si) => (
                     <motion.span
                       key={skill}

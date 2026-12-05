@@ -34,6 +34,7 @@ try {
     await page.mouse.wheel(0, 200); await page.waitForTimeout(1300)
     await centered('about')
     const article = page.locator('#about [data-scene-scroll]'), outer = await page.evaluate(() => scrollY)
+    await page.locator('[data-role-focus]>summary').click()
     await article.hover(); await page.mouse.wheel(0, 180); await page.waitForTimeout(250)
     assert.ok(await article.evaluate(el => el.scrollTop > 0), 'long articles remain readable inside the scene')
     assert.equal(await page.evaluate(() => scrollY), outer)

@@ -23,7 +23,7 @@ export default function FadeIn({ children, delay = 0, className = '', direction 
     <motion.div
       initial={initial}
       whileInView={animate}
-      viewport={{ once: true, margin: '-80px' }}
+      viewport={{ once: true, margin: '-24px' }}
       transition={{ duration: 0.75, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >

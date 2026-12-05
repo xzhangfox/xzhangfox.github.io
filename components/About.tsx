@@ -1,7 +1,7 @@
 'use client'
 
 import { useId, useState, type KeyboardEvent } from 'react'
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, ChevronDown } from 'lucide-react'
 import FadeIn from './FadeIn'
 import { personalInfo, experience } from '@/lib/data'
 import { useLanguage } from '@/lib/i18n'
@@ -61,9 +61,13 @@ export default function About() {
           </div>
         </div>
         <FadeIn delay={.1}>
-          <div className="mt-12 rounded-2xl bg-surface-card border border-white/10 p-5 md:p-8" data-role-focus>
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 mb-7">
-              <div><p className="text-sm font-medium text-white/85">{focus.label}</p><p className="text-xs text-white/40 mt-1.5">{focus.hint}</p></div>
+          <details className="role-focus group mt-6 rounded-2xl bg-surface-card border border-white/10" data-role-focus>
+            <summary className="list-none cursor-pointer flex items-center justify-between gap-4 p-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold rounded-2xl [&::-webkit-details-marker]:hidden">
+              <span><span className="block text-sm font-medium text-white/85">{focus.label}</span><span className="block text-xs text-white/40 mt-1.5">{focus.hint}</span></span>
+              <ChevronDown size={17} aria-hidden="true" className="shrink-0 text-gold/70 transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="role-focus-content p-5 pt-0 md:p-7 md:pt-0">
+            <div className="flex justify-end mb-6">
               <div className="grid grid-cols-2 sm:flex gap-1 rounded-xl bg-black/20 p-1" role="tablist" aria-label={focus.label}>
                 {focus.roles.map((item, i) => <button key={item.id} type="button" role="tab" id={`${id}-tab-${item.id}`} aria-selected={selected === item.id} aria-controls={`${id}-panel`} tabIndex={selected === item.id ? 0 : -1} onKeyDown={event => onKey(event, i)} onClick={() => setSelected(item.id)} className={`px-4 py-2.5 rounded-lg text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold ${selected === item.id ? 'bg-gold/10 text-gold shadow-[inset_0_0_0_1px_rgba(201,168,76,.25)]' : 'text-white/45 hover:text-white/80'}`}>{item.label}</button>)}
               </div>
@@ -76,7 +80,8 @@ export default function About() {
                 scrollToSection(`#experience-${role.experienceId}`)
               }} className="inline-flex items-center gap-2 text-xs text-gold mt-5 py-2 hover:text-gold-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">{role.linkLabel}<ArrowUpRight size={13} aria-hidden="true" /></button></div>
             </div>
-          </div>
+            </div>
+          </details>
         </FadeIn>
       </div>
     </section>
