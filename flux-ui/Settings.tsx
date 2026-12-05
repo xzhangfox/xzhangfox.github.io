@@ -17,7 +17,7 @@ export function SkySettings({ language = 'en', active = true, onActivate }: { la
   const prefs = useSyncExternalStore(subscribe, getPreferences, getServerPreferences);
   const local = useSyncExternalStore(subscribe, getObservation, getServerObservation);
   const zh = language === 'zh', [refreshing, setRefreshing] = useState(false);
-  const phases = [[null, 'Local time', '当地时间'], [5, 'Before dawn', '凌晨'], [7, 'Morning', '清晨'], [12, 'Day', '白天'], [18.5, 'Dusk', '傍晚'], [21, 'Night', '夜晚'], [1.5, 'Deep night', '深夜']] as const;
+  const phases = [[null, 'Local time', '当地时间'], [7, 'Morning', '清晨'], [12, 'Day', '白天'], [18.5, 'Dusk', '傍晚'], [21, 'Night', '夜晚'], [1.5, 'Deep night', '深夜']] as const;
   const weathers = [['auto', 'Local weather', '当地天气'], ['clear', 'Clear', '晴朗'], ['drizzle', 'Rain', '下雨'], ['mist', 'Fog', '下雾'], ['snow', 'Snow', '下雪'], ['frost', 'Frost', '霜冻']] as const;
   return <details className="fx-sky-settings"><summary><span>{zh ? '天空与天气' : 'Sky & weather'}</span><span className="fx-meta">{prefs.hour === null && prefs.weather === 'auto' ? (zh ? '跟随当地' : 'Following local') : (zh ? '手动预览' : 'Preview')}</span></summary>
     <div className="fx-sky-body">

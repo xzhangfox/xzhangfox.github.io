@@ -1,7 +1,7 @@
 
 'use client';
 import {useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
-import {Settings as Gear,CloudRain,CloudFog,Moon,Sun,Snowflake} from 'lucide-react';
+import {CloudRain,CloudFog,Moon,Sun,Snowflake} from 'lucide-react';
 import {useLanguage} from '@/lib/i18n';
 import {getPreferences,getServerPreferences,getObservation,getServerObservation,subscribe,startWeatherService,currentEnvironment} from '../flux-ui/ambient';
 import {environmentAt,SCENE_PHASES} from '@/lib/sceneEnvironment';
@@ -40,6 +40,6 @@ export default function HeroAtmosphere(){
  const Icon=environment.weather==='snow'||environment.weather==='frost'?Snowflake:environment.rain>.02?CloudRain:environment.fog>.3?CloudFog:environment.light.night>.6?Moon:Sun;
  const hour=String(Math.floor(environment.hour)).padStart(2,'0')+':'+String(Math.floor(environment.hour%1*60)).padStart(2,'0');
  return <><div className="hero-atmosphere" aria-hidden="true"><canvas ref={canvas} className="hero-atmosphere-canvas"/></div>
-  <div className="scene-controls" hidden={!visible||!now}><div className="scene-trigger" role="group" aria-label={zh?'当地时间与天气':'Local time and weather'}><Icon size={15} aria-hidden="true"/><span>{zh?phase.zh:phase.en}</span><span className="scene-clock">{hour}</span><Gear size={15} aria-hidden="true"/></div></div>
+  <div className="scene-controls" hidden={!visible||!now}><div className="scene-trigger" role="group" aria-label={zh?'当地时间与天气':'Local time and weather'}><Icon size={15} aria-hidden="true"/><span>{zh?phase.zh:phase.en}</span><span className="scene-clock">{hour}</span></div></div>
  </>;
 }
