@@ -26,7 +26,7 @@ export default function About() {
   }
   return (
     <section id="about" className="relative py-24 md:py-32 px-6">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-6xl mx-auto" data-scene-scroll>
         <FadeIn><div className="section-divider"><span className="section-label">{t.about.sectionLabel}</span></div></FadeIn>
         <div className="grid md:grid-cols-5 gap-10 md:gap-14 items-start">
           <FadeIn direction="left" className="md:col-span-2">

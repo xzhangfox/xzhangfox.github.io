@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Full-height chapters keep the scenery composed; lengthy text scrolls inside. */
+html[data-scene-snap=true] :is([data-home-hero],.portfolio-body>section){height:100dvh!important;min-height:0!important;max-height:100dvh;scroll-margin:0!important}
+html[data-scene-snap=true] .portfolio-body>section{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 24px 64px!important}
+html[data-scene-snap=true] [data-home-hero]{padding:100px 24px!important}
+html[data-scene-snap=true] [data-scene-scroll]{width:100%;max-height:100%;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#b89a613d transparent;padding:4px 8px}
+html[data-scene-snap=true] #contact{padding-bottom:120px!important}
+html[data-scene-snap=true] #contact h2{font-size:clamp(38px,6vw,76px)!important;margin-bottom:20px!important}
+html[data-scene-snap=true] #contact :is(.mb-12,.mb-10){margin-bottom:24px}
+html[data-scene-snap=true] #contact .mt-24{margin-top:32px}
+html[data-scene-snap=true] #contact .chapter-contact-content{max-width:1152px;flex-shrink:0}
+html[data-scene-snap=true] #contact .chapter-contact-content>div:first-child{width:100%}
+@media(max-width:400px){html[data-scene-snap=true] #contact button:has(>span.font-mono){padding-left:12px;padding-right:12px;gap:8px;max-width:100%}html[data-scene-snap=true] #contact button>span.font-mono{font-size:12px}}
+html[data-scene-snap=true] #projects{padding-left:0!important;padding-right:0!important}
+html[data-scene-snap=true] #projects>#flux-galaxy{height:auto!important;min-height:0!important;max-height:none!important;flex:1}
+html[data-scene-snap=true] #projects>.max-w-6xl{width:100%;flex-shrink:0}
+html[data-scene-snap=true] #projects>.max-w-6xl:first-child{max-height:35%;overflow-y:auto}
+@media(max-width:640px){html[data-scene-snap=true] .portfolio-body>section{padding:88px 16px 56px!important}html[data-scene-snap=true] #contact{padding-bottom:110px!important}html[data-scene-snap=true] [data-home-hero]{padding:100px 20px!important}}
+
 :root {
   --gold: #C9A84C;
   --gold-light: #E8C15A;

@@ -87,7 +87,7 @@ try {
     assert.ok(rail.buttons.every(b => b.y < rail.hint.bottom && b.bottom > rail.hint.y), 'hint and selectors share one row')
     await page.screenshot({ path: `artifacts/focus-overview-${width}.png` })
     const background = await page.locator('.cinema-store-backdrop').evaluate(el => getComputedStyle(el).filter)
-    assert.match(background, /blur\((7|10)px\)/)
+    assert.match(background, /blur\((3|4)px\)/)
     const backgroundBounds = await page.locator('.cinema-store-backdrop').boundingBox()
     assert.ok(backgroundBounds.x <= -30 && backgroundBounds.x + backgroundBounds.width >= width + 30, 'blur overscan covers both viewport edges')
     // Real pointer drag rotates the whole assembly without separating it.

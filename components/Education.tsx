@@ -10,7 +10,7 @@ export default function Education() {
   const items = education.map((edu, i) => ({ ...edu, ...t.education.items[i] }))
   return (
     <section id="education" className="relative py-32 px-6">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-6xl mx-auto" data-scene-scroll>
         <FadeIn>
           <div className="section-divider">
             <span className="section-label">{t.education.sectionLabel}</span>

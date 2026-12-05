@@ -25,7 +25,7 @@ export default function Skills() {
         }}
       />
 
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-6xl mx-auto" data-scene-scroll>
         <FadeIn>
           <div className="section-divider">
             <span className="section-label">{t.skills.sectionLabel}</span>

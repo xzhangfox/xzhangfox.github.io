@@ -8,7 +8,7 @@ export default function Hero() {
   const { t, language } = useLanguage()
   return (
     <section data-home-hero className="sky-hero">
-      <div className="sky-hero-content">
+      <div className="sky-hero-content" data-scene-scroll>
         <p className="sky-eyebrow">{t.hero.eyebrow} <span aria-hidden="true">/</span> {language === 'zh' ? '尔湾，加州' : 'IRVINE, CA'}</p>
         <h1 className="sky-name" aria-label="Xi Zhang">
           <span data-sky-word>XI</span><span data-sky-word>ZHANG</span>

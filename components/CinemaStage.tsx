@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { CINEMA_SCENES } from '@/lib/cinema'
 import { useLanguage } from '@/lib/i18n'
 import CinemaEffects from './CinemaEffects'
+import { revealSceneTarget, sceneScrollTop } from '@/lib/scrollToSection'
 
 export default function CinemaStage() {
   const { language } = useLanguage(), zh = language === 'zh'
@@ -60,12 +61,13 @@ export default function CinemaStage() {
         const section = target.closest('section') || target
         const index = CINEMA_SCENES.findIndex(s => section.matches(s.section))
         if (index >= 0) setSceneIndex(index)
-        let top = window.scrollY + target.getBoundingClientRect().top - 88
-        if (href === '#projects') {
+        let top = document.documentElement.dataset.sceneSnap === 'true' ? sceneScrollTop(target) : window.scrollY + target.getBoundingClientRect().top - 88
+        if (href === '#projects' && document.documentElement.dataset.sceneSnap !== 'true') {
           const gallery = document.getElementById('flux-galaxy'), heading = target.querySelector('h2')
           if (gallery && heading) top = window.scrollY + Math.min(gallery.getBoundingClientRect().bottom - innerHeight + 45, heading.getBoundingClientRect().top - 105)
         }
         window.scrollTo({ top, behavior: 'instant' })
+        if (document.documentElement.dataset.sceneSnap === 'true') revealSceneTarget(target)
         timers.push(setTimeout(() => setCurtain(false), reduced ? 0 : 100))
       }
       if (reduced) arrive()
@@ -86,7 +88,7 @@ export default function CinemaStage() {
   return <>
     <div className="cinema-stage" aria-hidden="true" data-scene={scene.id} style={{ opacity: sceneIndex === 0 ? 0 : 1 }}>
       <AnimatePresence initial={false}>
-        {sceneIndex > 0 && <motion.img key={scene.id} src={`/cinema/${scene.image}.webp`} alt="" onLoad={ready} onError={ready} className={`cinema-scene-image ${scene.id === 'projects' ? 'cinema-store-backdrop' : ''}`} style={{ objectPosition: scene.position }} initial={{ opacity: 0, scale: reduced ? 1 : 1.035 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? .15 : .85, ease: [.22, 1, .36, 1] }} />}
+        {sceneIndex > 0 && <motion.img key={scene.id} src={`/cinema/${scene.image}.webp`} alt="" onLoad={ready} onError={ready} className={`cinema-scene-image ${scene.id === 'projects' ? 'cinema-store-backdrop' : scene.id === 'contact' ? 'cinema-finale-backdrop' : ''}`} style={{ objectPosition: scene.position }} initial={{ opacity: 0, scale: reduced ? 1 : 1.035 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? .15 : .85, ease: [.22, 1, .36, 1] }} />}
       </AnimatePresence>
       <div className="cinema-scene-grade" /><div className="cinema-grain" />
     </div>

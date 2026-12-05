@@ -7,7 +7,6 @@ import { useLanguage } from '@/lib/i18n'
 import { Settings as Gear } from 'lucide-react'
 import { Settings, SkySettings } from '@/flux-ui/Settings'
 import { useStoredTheme } from '@/flux-ui/ThemeContext'
-import { usePresentation } from '@/lib/presentation'
 import PresentationPicker from './PresentationPicker'
 
 export default function Navigation() {
@@ -15,7 +14,6 @@ export default function Navigation() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false), [quiet, setQuiet] = useState(false)
   const { t, language, toggleLanguage } = useLanguage()
-  const { presentation } = usePresentation()
   const { theme, setTheme } = useStoredTheme()
   const zh = language === 'zh'
   const resumeHref = language === 'zh' ? '/Resume-zh.pdf' : '/Resume.pdf'
@@ -95,15 +93,6 @@ export default function Navigation() {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Language toggle */}
-          <button
-            onClick={toggleLanguage}
-            aria-label="Switch language"
-            className="px-3 py-1.5 text-xs font-mono tracking-widest border border-gold/30 text-gold/80 rounded-md hover:bg-gold/10 hover:border-gold/60 hover:text-gold transition-all duration-200 active:scale-95"
-          >
-            {t.nav.langToggle}
-          </button>
-
           <button
             type="button"
             onClick={() => { setMenuOpen(false); setSettingsOpen(true) }}
@@ -160,7 +149,7 @@ export default function Navigation() {
         )}
       </AnimatePresence>
     </motion.header>
-    {settingsOpen && <Settings app="portfolio" language={language} onLanguage={value => { if (value !== language) toggleLanguage() }} theme={theme} onTheme={setTheme} onClose={() => setSettingsOpen(false)} presentation={<><PresentationPicker />{presentation === 'depends' && <SkySettings language={language} active={theme === 'sky'} onActivate={() => setTheme('sky')} />}</>} hideAppearance={presentation === 'depends'} description={zh ? 'Xi Zhang 的作品、经历与工程探索。' : 'Selected work, experience and engineering by Xi Zhang.'}>
+    {settingsOpen && <Settings app="portfolio" language={language} onLanguage={value => { if (value !== language) toggleLanguage() }} theme={theme} onTheme={setTheme} onClose={() => setSettingsOpen(false)} presentation={<><PresentationPicker /><SkySettings language={language} active={theme === 'sky'} onActivate={() => setTheme('sky')} /></>} hideAppearance description={zh ? 'Xi Zhang 的作品、经历与工程探索。' : 'Selected work, experience and engineering by Xi Zhang.'}>
       <label><input type="checkbox" checked={quiet} onChange={event => { setQuiet(event.target.checked); try { localStorage.setItem('portfolio-scene-motion', event.target.checked ? 'reduced' : 'full') } catch {} window.dispatchEvent(new Event('portfolio:motion')) }} /> {zh ? '减少动态效果' : 'Reduce motion'}</label>
     </Settings>}</>
   )

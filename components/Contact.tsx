@@ -276,6 +276,7 @@ export default function Contact() {
         }}
       />
 
+      <div className="chapter-contact-content relative z-10" data-scene-scroll>
       <div className="max-w-4xl mx-auto text-center relative z-10">
         <FadeIn>
           <div className="flex items-center justify-center gap-3 mb-8">
@@ -386,6 +387,7 @@ export default function Contact() {
         <CinemaCredits />
       </FadeIn>
 
+      </div>
       {/* Visit chart modal */}
       <AnimatePresence>
         {showChart && <VisitModal onClose={() => setShowChart(false)} totalVisits={visits} />}

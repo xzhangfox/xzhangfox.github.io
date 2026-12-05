@@ -96,8 +96,12 @@ html[data-presentation=depends] #projects .receipt-preview .project-backdrop{bac
   .receipt-sheet h3{font-size:25px}
 }
 @media(max-width:360px){.grocery-hint{max-width:111px;font-size:7px}.grocery-toolbar{gap:5px}.grocery-toolbar .grocery-badge{font-size:7px}.grocery-project-tab{max-width:57px}}
-.cinema-scene-image.cinema-store-backdrop{inset:-32px;width:calc(100% + 64px);height:calc(100% + 64px);max-width:none;filter:blur(10px) saturate(.85) brightness(.9)}
+.cinema-scene-image.cinema-store-backdrop{inset:-32px;width:calc(100% + 64px);height:calc(100% + 64px);max-width:none;filter:blur(4px) saturate(.85) brightness(.9)}
 .cinema-stage[data-scene=projects] .cinema-scene-grade{background:radial-gradient(ellipse at 50% 56%,transparent 24%,#30231730 100%)}
 .grocery-world{cursor:grab}.grocery-world[data-dragging=true]{cursor:grabbing}
 .grocery-world:focus-visible{outline:1px dashed #9c7456;outline-offset:-8px}
-@media(max-width:640px){.cinema-scene-image.cinema-store-backdrop{filter:blur(7px) saturate(.85) brightness(.9)}}
+@media(max-width:640px){.cinema-scene-image.cinema-store-backdrop{filter:blur(3px) saturate(.85) brightness(.9)}}
+.cinema-stage[data-scene=contact]{background:radial-gradient(ellipse at 40% 80%,#8b2a13,#530b08 75%)}
+.cinema-scene-image.cinema-finale-backdrop{inset:auto 0 0;height:auto;max-width:none;mask-image:linear-gradient(transparent,#000 16%)}
+.experience-icon{width:32px;height:32px;display:grid;place-items:center;border:1px solid currentColor;border-radius:9px;background:#c9a84c09}
+html[data-presentation=depends] .experience-icon{border-radius:4px;background:#fff0d30a;box-shadow:inset 0 0 0 2px #f0c08009;transform:rotate(-3deg)}
