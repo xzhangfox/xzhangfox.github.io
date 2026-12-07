@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { scrollToSection } from '@/lib/scrollToSection'
 import { useLanguage } from '@/lib/i18n'
+import HoloName from './HoloName'
 
 export default function Hero() {
   const { t, language } = useLanguage()
@@ -13,6 +14,13 @@ export default function Hero() {
         <h1 className="sky-name" aria-label="Xi Zhang">
           <span data-sky-word>XI</span><span data-sky-word>ZHANG</span>
         </h1>
+        {/* Galaxy only (CSS): the name and title as a pixel projection under the mothership. */}
+        <div className="holo" aria-hidden="true">
+          <HoloName text={language === 'zh' ? '张汐' : 'XI ZHANG'} />
+          <div className="holo-track holo-title">
+            <div className="holo-run">{[0, 1].map(copy => <span key={copy}><b>{t.hero.eyebrow}</b><b>{language === 'zh' ? '尔湾，加州' : 'IRVINE, CA'}</b></span>)}</div>
+          </div>
+        </div>
         <p className="sky-intro">{t.hero.intro}</p>
         <p className="sky-description">{t.hero.description}</p>
         <div className="sky-actions">
