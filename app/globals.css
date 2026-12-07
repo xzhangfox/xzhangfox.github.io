@@ -359,3 +359,35 @@ html:not([data-sky-dark=true]) .scene-dot{background:#35516670}
 html:not([data-theme]) .hero-atmosphere{filter:sepia(.5) brightness(.58) saturate(.7)}
 [data-theme=nature] .hero-atmosphere{filter:hue-rotate(32deg) saturate(.65) brightness(.75)}
 [data-theme=attention] .hero-atmosphere{filter:hue-rotate(310deg) saturate(.72)}
+/* Galaxy: the mothership backdrop and the holographic name plate. */
+.mothership{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 85% 10%,#8fb8dc,#163250 45%,#03070d 80%)}
+.mothership canvas{display:block;width:100%;height:100%}
+.mothership::before{content:"";position:absolute;inset:0;z-index:1;opacity:.12;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E")}
+.mothership::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 88%,#cfe6ff18 92%,transparent 96%),radial-gradient(ellipse at 50% 55%,transparent 55%,#000a 100%);mix-blend-mode:screen}
+html[data-presentation=galaxy] .sky-startup{background-color:#04080f}
+.holo{display:none}
+html[data-presentation=galaxy] .sky-eyebrow,html[data-presentation=galaxy] .sky-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+html[data-presentation=galaxy] .sky-hero{--hero-ink:#e4f1ff;--hero-muted:#a9c3dc}
+html[data-presentation=galaxy] .sky-intro{text-shadow:0 2px 18px #000c}
+html[data-presentation=galaxy] .sky-description{text-shadow:0 1px 12px #000}
+html[data-presentation=galaxy] .holo{display:block;position:relative;width:min(760px,100%);margin:0 auto 40px;perspective:900px;--holo:#8ee8ff}
+.holo-beam{position:absolute;left:50%;bottom:100%;width:72%;height:min(34vh,300px);transform:translateX(-50%);clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);background:linear-gradient(180deg,#bff4ff00,#8ee8ff26 60%,#8ee8ff3a);filter:blur(1px);animation:holo-flicker 5s steps(1) infinite}
+.holo-beam::before{content:"";position:absolute;left:50%;top:0;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#e8fdff;box-shadow:0 0 12px 4px var(--holo,#8ee8ff),0 0 40px 10px #8ee8ff55}
+.holo-panel{position:relative;padding:14px 0 16px;transform:rotateX(14deg);transform-origin:50% 0;border-top:1px solid #8ee8ff80;border-bottom:1px solid #8ee8ff40;background:linear-gradient(180deg,#8ee8ff1c,#8ee8ff0a 70%,#8ee8ff16);overflow:hidden;color:var(--holo);text-shadow:0 0 6px #8ee8ffcc,0 0 22px #3fb7ff88;animation:holo-flicker 7s steps(1) infinite;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.holo-panel::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,#8ee8ff14 0 1px,transparent 1px 3px),linear-gradient(180deg,transparent 40%,#bff4ff22 50%,transparent 60%) 0 0/100% 300%;animation:holo-scan 4.5s linear infinite}
+.holo-meta{display:flex;justify-content:space-between;padding:0 14%;margin-bottom:6px;font:9px var(--font-mono),monospace;letter-spacing:.3em;opacity:.75}
+.holo-track{overflow:hidden;white-space:nowrap}
+.holo-run{display:inline-flex;animation:holo-run 26s linear infinite}
+.holo-run>span{display:inline-flex;padding-right:0}
+.holo-run b{font-weight:800;padding:0 .7em}
+.holo-run b::after{content:"◆";font-size:.35em;vertical-align:middle;margin-left:1.4em;opacity:.6}
+.holo-name{font:clamp(44px,8.5vw,104px)/1.05 var(--font-mono),monospace;letter-spacing:.06em}
+.holo-title .holo-run{animation-duration:18s;animation-direction:reverse}
+.holo-title{margin-top:4px;font:clamp(11px,1.4vw,15px)/1.6 var(--font-mono),monospace;letter-spacing:.32em;opacity:.85}
+.holo-title b{font-weight:500}
+@keyframes holo-run{to{transform:translateX(-50%)}}
+@keyframes holo-scan{to{background-position:0 0,0 300%}}
+@keyframes holo-flicker{0%,100%{opacity:1}41%{opacity:.86}42%{opacity:1}77%{opacity:.92}78%{opacity:.7}79%{opacity:1}}
+@media(max-width:640px){html[data-presentation=galaxy] .holo{margin-bottom:30px}.holo-meta{padding:0 16%;font-size:8px}.holo-beam{height:24vh}}
+@media(prefers-reduced-motion:reduce){.holo-run,.holo-panel,.holo-panel::after,.holo-beam{animation:none}}
+html[data-sky-motion=reduced] :is(.holo-run,.holo-panel,.holo-panel::after,.holo-beam){animation:none}

@@ -52,7 +52,7 @@ try {
     assert.equal(await dialog.locator('[data-theme-option]').count(), 0)
     await page.keyboard.press('Escape'); await dialog.waitFor({ state: 'detached' })
     assert.ok(await button.evaluate(el => el === document.activeElement), 'closing restores focus to header settings')
-    await capsule.click(); assert.equal(await page.getByRole('dialog').count(), 0)
+    assert.equal(await capsule.count(), 0, 'Galaxy has the mothership, not the sky time/weather badge')
     await button.click()
     await dialog.locator('.fx-app-options>summary').click()
     await dialog.getByRole('checkbox', { name: 'Reduce motion', exact: true }).check()

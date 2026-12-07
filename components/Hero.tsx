@@ -13,6 +13,20 @@ export default function Hero() {
         <h1 className="sky-name" aria-label="Xi Zhang">
           <span data-sky-word>XI</span><span data-sky-word>ZHANG</span>
         </h1>
+        {/* Galaxy only (CSS): the name and title as a scrolling projection under the mothership. */}
+        <div className="holo" aria-hidden="true">
+          <div className="holo-beam" />
+          <div className="holo-panel">
+            <div className="holo-meta"><span>{language === 'zh' ? '身份档案' : 'PERSONNEL FILE'}</span><span>XZ-0001</span></div>
+            {[0, 1].map(row => (
+              <div key={row} className={row ? 'holo-track holo-title' : 'holo-track holo-name'}>
+                <div className="holo-run">
+                  {[0, 1].map(copy => <span key={copy}>{(row ? [t.hero.eyebrow, language === 'zh' ? '尔湾，加州' : 'IRVINE, CA'] : ['XI ZHANG', '张汐']).map(text => <b key={text}>{text}</b>)}</span>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
         <p className="sky-intro">{t.hero.intro}</p>
         <p className="sky-description">{t.hero.description}</p>
         <div className="sky-actions">
