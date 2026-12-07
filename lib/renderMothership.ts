@@ -3,6 +3,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 
 /** Galaxy hero: a procedurally greebled mothership drifting under a hard, backlit haze. */
 export interface MothershipController { setVisible(visible: boolean): void; setReduced(reduced: boolean): void; destroy(): void }
@@ -18,10 +19,10 @@ varying vec3 dir;
 uniform vec3 sun;
 void main(){
   float d=max(0.,dot(normalize(dir),sun));
-  vec3 deep=vec3(.010,.022,.045),mid=vec3(.10,.24,.40),haze=vec3(.62,.80,.95);
+  vec3 deep=vec3(.004,.010,.022),mid=vec3(.07,.18,.32),haze=vec3(.70,.86,1.);
   vec3 c=mix(deep,mid,pow(d,4.));
   c=mix(c,haze,pow(d,14.));
-  c+=vec3(1.,.98,.95)*pow(d,180.)*2.2;
+  c+=vec3(1.,.98,.95)*pow(d,120.)*3.;
   c+=vec3(.05,.09,.14)*(1.-abs(dir.y))*.6;
   gl_FragColor=vec4(c,1.);
 }`
@@ -31,9 +32,9 @@ const beamFragment = 'varying vec2 vUv;varying float edge;uniform float strength
 
 export function createMothership(canvas: HTMLCanvasElement, reduced: boolean): MothershipController {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1
   const scene = new THREE.Scene()
-  scene.fog = new THREE.FogExp2(0x16283c, .0013)
+  scene.fog = new THREE.FogExp2(0x122236, .0012)
   const camera = new THREE.PerspectiveCamera(48, 1, 1, 6000)
   const rand = random(7)
 
@@ -41,9 +42,9 @@ export function createMothership(canvas: HTMLCanvasElement, reduced: boolean): M
   scene.add(sky)
 
   // Hard backlight from the haze: faces turned to it catch the arc of light, the rest stays near black.
-  const key = new THREE.DirectionalLight(0xdcecff, 6); key.position.copy(SUN).multiplyScalar(600)
-  const rim = new THREE.DirectionalLight(0x9fc8ff, 1.6); rim.position.set(1, .25, -.3).multiplyScalar(500); scene.add(rim)
-  scene.add(new THREE.HemisphereLight(0x2a4566, 0x1c3048, .7))
+  const key = new THREE.DirectionalLight(0xe6f2ff, 8); key.position.copy(SUN).multiplyScalar(600)
+  const rim = new THREE.DirectionalLight(0x9fc8ff, 2.4); rim.position.set(1, .25, -.3).multiplyScalar(500); scene.add(rim)
+  scene.add(new THREE.HemisphereLight(0x2a4566, 0x16263a, .42))
 
   const ship = new THREE.Group(); scene.add(ship)
   // The light rides with the ship, so its shadows (the hull shading its own underside) are baked once.
@@ -198,6 +199,24 @@ export function createMothership(canvas: HTMLCanvasElement, reduced: boolean): M
   const composer = new EffectComposer(renderer)
   composer.addPass(new RenderPass(scene, camera))
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .7, .5, .82); composer.addPass(bloom)
+  // Lens falloff: the shadowed port side softens into a hazy blur, like a shallow-focus film frame.
+  const soften = new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, texel: { value: new THREE.Vector2() } },
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `uniform sampler2D tDiffuse;uniform vec2 texel;varying vec2 vUv;
+      void main(){
+        float w=smoothstep(.62,0.,vUv.x)*(.55+.45*smoothstep(.9,.2,vUv.y));
+        vec3 c=texture2D(tDiffuse,vUv).rgb;
+        if(w>.01){
+          vec3 sum=c;float r=w*11.;
+          for(int i=0;i<12;i++){float a=float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*r*sqrt(float(i+1)/12.)*texel;sum+=texture2D(tDiffuse,vUv+o).rgb;}
+          c=mix(c,sum/13.,clamp(w*1.4,0.,1.));
+          c=mix(c,vec3(.07,.12,.19),w*.22);
+        }
+        gl_FragColor=vec4(c,1.);
+      }`,
+  })
+  composer.addPass(soften)
   composer.addPass(new OutputPass())
 
   let width = 1, height = 1, visible = true, quiet = reduced, frame = 0, previous = 0, elapsed = 0, disposed = false
@@ -205,7 +224,7 @@ export function createMothership(canvas: HTMLCanvasElement, reduced: boolean): M
     width = canvas.clientWidth || innerWidth; height = canvas.clientHeight || innerHeight
     const dpr = Math.min(devicePixelRatio || 1, width < 700 ? 1.5 : 1.25)
     renderer.setPixelRatio(dpr); renderer.setSize(width, height, false); composer.setPixelRatio(dpr); composer.setSize(width, height)
-    bloom.resolution.set(width / 2, height / 2)
+    bloom.resolution.set(width / 2, height / 2); soften.uniforms.texel.value.set(1 / width, 1 / height)
     camera.aspect = width / height
     // Portrait screens see the ship from further below so both drums stay in frame.
     const portrait = width < height

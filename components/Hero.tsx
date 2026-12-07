@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { scrollToSection } from '@/lib/scrollToSection'
 import { useLanguage } from '@/lib/i18n'
+import HoloName from './HoloName'
 
 export default function Hero() {
   const { t, language } = useLanguage()
@@ -13,18 +14,11 @@ export default function Hero() {
         <h1 className="sky-name" aria-label="Xi Zhang">
           <span data-sky-word>XI</span><span data-sky-word>ZHANG</span>
         </h1>
-        {/* Galaxy only (CSS): the name and title as a scrolling projection under the mothership. */}
+        {/* Galaxy only (CSS): the name and title as a pixel projection under the mothership. */}
         <div className="holo" aria-hidden="true">
-          <div className="holo-beam" />
-          <div className="holo-panel">
-            <div className="holo-meta"><span>{language === 'zh' ? '身份档案' : 'PERSONNEL FILE'}</span><span>XZ-0001</span></div>
-            {[0, 1].map(row => (
-              <div key={row} className={row ? 'holo-track holo-title' : 'holo-track holo-name'}>
-                <div className="holo-run">
-                  {[0, 1].map(copy => <span key={copy}>{(row ? [t.hero.eyebrow, language === 'zh' ? '尔湾，加州' : 'IRVINE, CA'] : ['XI ZHANG', '张汐']).map(text => <b key={text}>{text}</b>)}</span>)}
-                </div>
-              </div>
-            ))}
+          <HoloName text={language === 'zh' ? '张汐' : 'XI ZHANG'} />
+          <div className="holo-track holo-title">
+            <div className="holo-run">{[0, 1].map(copy => <span key={copy}><b>{t.hero.eyebrow}</b><b>{language === 'zh' ? '尔湾，加州' : 'IRVINE, CA'}</b></span>)}</div>
           </div>
         </div>
         <p className="sky-intro">{t.hero.intro}</p>
