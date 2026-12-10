@@ -145,7 +145,7 @@ export function createMothership(canvas: HTMLCanvasElement, reduced: boolean): M
   }
 
   // Lights: a cold star ahead rims the hull's top edges, nebula glow fills from below.
-  const key = new THREE.DirectionalLight(0xeaf3ff, 2.6); key.position.copy(SUN).multiplyScalar(800); scene.add(key)
+  const key = new THREE.DirectionalLight(0xeaf3ff, 1.9); key.position.copy(SUN).multiplyScalar(800); scene.add(key)
   const fill = new THREE.DirectionalLight(0x4f7cc8, 1.2); fill.position.set(.6, -.8, .4).multiplyScalar(800); scene.add(fill)
   const back = new THREE.DirectionalLight(0x9ad8ff, .9); back.position.set(.2, .3, 1).multiplyScalar(800); scene.add(back)
   scene.add(new THREE.HemisphereLight(0x22344f, 0x0b1220, .5))
@@ -154,7 +154,7 @@ export function createMothership(canvas: HTMLCanvasElement, reduced: boolean): M
   const pg = panels.getContext('2d')!; pg.fillStyle = '#c4cad4'; pg.fillRect(0, 0, 256, 256); pg.strokeStyle = '#5d6470'; pg.lineWidth = 1.5
   for (let y = 0; y < 256; y += 64) { pg.beginPath(); pg.moveTo(0, y + .5); pg.lineTo(256, y + .5); pg.stroke(); for (let x = (y / 64) % 2 * 48; x < 256; x += 96) { pg.beginPath(); pg.moveTo(x + .5, y); pg.lineTo(x + .5, y + 64); pg.stroke() } }
   const panelTexture = new THREE.CanvasTexture(panels); panelTexture.wrapS = panelTexture.wrapT = THREE.RepeatWrapping; panelTexture.repeat.set(6, 3); panelTexture.colorSpace = THREE.SRGBColorSpace
-  const hull = new THREE.MeshStandardMaterial({ color: 0x2e343d, map: panelTexture, metalness: .9, roughness: .36 })
+  const hull = new THREE.MeshStandardMaterial({ color: 0x2e343d, map: panelTexture, metalness: .85, roughness: .46 })
   const trim = new THREE.MeshStandardMaterial({ color: 0x262b33, metalness: .85, roughness: .35 })
   const accent = new THREE.MeshBasicMaterial({ color: 0x7fe3ff })
   const ship = buildShip(hull, trim, accent); scene.add(ship)
