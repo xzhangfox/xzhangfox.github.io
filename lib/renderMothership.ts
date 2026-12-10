@@ -70,10 +70,15 @@ void main(){
 }`
 const infallFragment = 'varying float fade;void main(){vec2 c=gl_PointCoord-.5;gl_FragColor=vec4(vec3(1.,.78,.4)*fade*(1.-smoothstep(.2,.5,length(c))),1.);}'
 // Gravitational lensing: the picture around the hole is pulled toward it, so stars smear into arcs and the shadow grows.
-const lensFragment = `uniform sampler2D tDiffuse;uniform vec2 center;uniform float radius,aspect;varying vec2 vUv;
+const HOLES = 7
+const lensFragment = `uniform sampler2D tDiffuse;uniform vec3 holes[${HOLES}];uniform float aspect;varying vec2 vUv;
 void main(){
-  vec2 d=(vUv-center)*vec2(aspect,1.);float r=length(d);vec2 uv=vUv;
-  if(radius>0.){float bend=min(r,radius*radius*1.5/max(r,1e-4))*smoothstep(radius*10.,radius*1.5,r);uv-=d/max(r,1e-4)*bend/vec2(aspect,1.);}
+  vec2 uv=vUv;
+  for(int i=0;i<${HOLES};i++){
+    float radius=holes[i].z;if(radius<=0.)continue;
+    vec2 d=(vUv-holes[i].xy)*vec2(aspect,1.);float r=length(d);
+    float bend=min(r,radius*radius*1.5/max(r,1e-4))*smoothstep(radius*10.,radius*1.5,r);uv-=d/max(r,1e-4)*bend/vec2(aspect,1.);
+  }
   gl_FragColor=texture2D(tDiffuse,uv);
 }`
 
@@ -211,27 +216,34 @@ export function createMothership(canvas: HTMLCanvasElement, reduced: boolean): M
     nav.scale.setScalar(22); nav.position.set(x, y, z); ship.add(nav); navs.push([nav, phase])
   }
 
-  // The black hole the voyage is falling toward: horizon, accretion disk, lensed halo, photon ring, infalling matter.
-  const HOLE_R = 300
-  const hole = new THREE.Group(); scene.add(hole)
-  const warm = new THREE.DirectionalLight(0xffb45a, 1.3); warm.position.set(.6, .5, -.6).multiplyScalar(800); scene.add(warm)
-  hole.add(new THREE.Mesh(new THREE.SphereGeometry(HOLE_R, 48, 24), new THREE.MeshBasicMaterial({ color: 0 })))
+  // Black holes, far away and scattered: horizon, accretion disk, lensed halo, photon ring, infalling matter.
+  // One sits in every shot (placed per chapter); a few smaller ones hang at fixed points in the sky.
+  const HOLE_R = 300, HOLE_DISTANCE = 5200
+  const warm = new THREE.DirectionalLight(0xffb45a, 1.1); warm.position.set(.6, .5, -.6).multiplyScalar(800); scene.add(warm)
   const diskMaterial = (inner: number, outer: number, boost: number) => new THREE.ShaderMaterial({ vertexShader: diskVertex, fragmentShader: diskFragment, uniforms: { time: { value: 0 }, inner: { value: inner }, outer: { value: outer }, boost: { value: boost } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })
-  const disk = new THREE.Mesh(new THREE.RingGeometry(HOLE_R * 1.5, HOLE_R * 5.5, 160, 1), diskMaterial(HOLE_R * 1.5, HOLE_R * 5.5, 1))
-  disk.rotation.set(-Math.PI / 2 + .2, 0, .12); hole.add(disk)
-  // Facing the camera: the far side of the disk bent up over the horizon, and the thin photon ring.
-  const halo = new THREE.Mesh(new THREE.RingGeometry(HOLE_R * 1.06, HOLE_R * 2.3, 160, 1), diskMaterial(HOLE_R * 1.06, HOLE_R * 2.3, .5)); hole.add(halo)
-  const photon = new THREE.Mesh(new THREE.RingGeometry(HOLE_R * 1.0, HOLE_R * 1.05, 160, 1), new THREE.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); hole.add(photon)
-  const infallCount = phone ? 400 : 900, infall = new Float32Array(infallCount * 3)
+  const horizonGeometry = new THREE.SphereGeometry(HOLE_R, 40, 20), horizonMaterial = new THREE.MeshBasicMaterial({ color: 0 })
+  const diskGeometry = new THREE.RingGeometry(HOLE_R * 1.5, HOLE_R * 5.5, 128, 1), diskShader = diskMaterial(HOLE_R * 1.5, HOLE_R * 5.5, 1)
+  const haloGeometry = new THREE.RingGeometry(HOLE_R * 1.06, HOLE_R * 2.3, 128, 1), haloShader = diskMaterial(HOLE_R * 1.06, HOLE_R * 2.3, .5)
+  const photonGeometry = new THREE.RingGeometry(HOLE_R, HOLE_R * 1.05, 128, 1), photonMaterial = new THREE.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+  const infallCount = phone ? 300 : 700, infall = new Float32Array(infallCount * 3)
   for (let i = 0; i < infallCount; i++) infall.set([rand() * Math.PI * 2, rand(), .4 + rand()], i * 3)
   const infallGeometry = new THREE.BufferGeometry(); infallGeometry.setAttribute('seed', new THREE.BufferAttribute(infall, 3)); infallGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(infallCount * 3), 3))
   const infallMaterial = new THREE.ShaderMaterial({ vertexShader: infallVertex, fragmentShader: infallFragment, uniforms: { time: { value: 0 }, inner: { value: HOLE_R * 1.1 }, outer: { value: HOLE_R * 6 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
-  const infallPoints = new THREE.Points(infallGeometry, infallMaterial); infallPoints.frustumCulled = false; disk.add(infallPoints)
-  const diskMaterials = [disk.material, halo.material] as THREE.ShaderMaterial[]
+  // [world direction x, y, z (main hole: unused), size, disk tilt]
+  const HOLE_SPECS: number[][] = [[0, 0, 0, .4, .2], [-.796, -.027, -.604, .16, .5], [-.884, -.338, -.322, .12, -.3], [.782, -.391, -.485, .2, .35], [-.411, -.595, -.691, .1, .9], [-.495, .207, -.844, .17, -.15], [-.785, -.406, -.467, .08, .6]]
+  const holes = HOLE_SPECS.map(([x, y, z, size, tilt], i) => {
+    const group = new THREE.Group(); group.scale.setScalar(size); scene.add(group)
+    group.add(new THREE.Mesh(horizonGeometry, horizonMaterial))
+    const disk = new THREE.Mesh(diskGeometry, diskShader); disk.rotation.set(-Math.PI / 2 + tilt, 0, .12 + i * .7); group.add(disk)
+    if (!phone || i < 4) { const points = new THREE.Points(infallGeometry, infallMaterial); points.frustumCulled = false; disk.add(points) }
+    const halo = new THREE.Mesh(haloGeometry, haloShader), photon = new THREE.Mesh(photonGeometry, photonMaterial); group.add(halo, photon)
+    return { group, faces: [halo, photon], direction: new THREE.Vector3(x, y, z) }
+  })
+  const diskMaterials = [diskShader, haloShader]
 
   const composer = new EffectComposer(renderer)
   composer.addPass(new RenderPass(scene, camera))
-  const lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, center: { value: new THREE.Vector2() }, radius: { value: 0 }, aspect: { value: 1 } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: lensFragment })
+  const lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, holes: { value: Array.from({ length: HOLES }, () => new THREE.Vector3()) }, aspect: { value: 1 } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: lensFragment })
   composer.addPass(lens)
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .6, .4, .86); composer.addPass(bloom)
   composer.addPass(new OutputPass())
@@ -246,17 +258,17 @@ export function createMothership(canvas: HTMLCanvasElement, reduced: boolean): M
   }
   // One camera shot per chapter (hero, about, experience, skills, projects, education, contact). Scrolling
   // blends between them, so the ship swings away from the copy and the voyage carries on behind every page.
-  // [camera x, y, z, look x, y, z, frame shift x, y, black hole screen x, y (0-1), black hole distance]
-  // The hole is so far away it moves with the sky, so each shot simply says where on screen it hangs;
-  // in the last chapter it looms close, the end of the voyage.
+  // [camera x, y, z, look x, y, z, frame shift x, y, black hole screen x, y (0-1), black hole size]
+  // The main hole is so far away it moves with the sky, so each shot simply says where on screen it hangs
+  // and how big; it is largest, though still distant, at the end of the voyage.
   const SHOTS: number[][] = [
-    [380, 190, 720, -170, -60, -160, -.16, .12, .76, .27, 5200],
-    [300, 240, 1700, -160, -120, -200, -.3, .3, .86, .26, 5600],
-    [-380, 150, 1500, 160, -100, -200, .3, .3, .14, .24, 5600],
-    [0, 460, 1900, 0, -220, -300, 0, .34, .84, .2, 5800],
-    [120, 120, 3000, 0, 0, -400, 0, .3, .5, .18, 6400],
-    [420, -160, 1400, -160, 120, -200, -.3, .3, .16, .22, 5000],
-    [0, 80, 2400, 0, 30, -700, 0, .26, .5, .36, 2600],
+    [380, 190, 720, -170, -60, -160, -.16, .12, .76, .27, .34],
+    [300, 240, 1700, -160, -120, -200, -.3, .3, .86, .26, .34],
+    [-380, 150, 1500, 160, -100, -200, .3, .3, .14, .24, .34],
+    [0, 460, 1900, 0, -220, -300, 0, .34, .84, .2, .3],
+    [120, 120, 3000, 0, 0, -400, 0, .3, .5, .18, .28],
+    [420, -160, 1400, -160, 120, -200, -.3, .3, .16, .22, .36],
+    [0, 80, 2400, 0, 30, -700, 0, .26, .5, .3, .45],
   ]
   // Each region of space has its own nebula colour.
   const REGIONS = [0xffd890, 0x9fc4ff, 0xffc878, 0x8fb0ff, 0x6f87b8, 0xffb868, 0xffd8a0].map(c => new THREE.Color(c))
@@ -297,15 +309,19 @@ export function createMothership(canvas: HTMLCanvasElement, reduced: boolean): M
     for (const [nav, phase] of navs) nav.material.opacity = quiet ? 1 : .25 + .75 * Math.max(0, Math.sin((t * .9 + phase) * Math.PI * 2)) ** 8
     for (const m of diskMaterials) m.uniforms.time.value = t
     infallMaterial.uniforms.time.value = t
-    halo.quaternion.copy(camera.quaternion); photon.quaternion.copy(camera.quaternion)
     camera.updateMatrixWorld()
     const anchorX = portrait ? .5 + (shot[8] - .5) * .55 : shot[8], anchorY = portrait ? shot[9] * .7 : shot[9]
-    projected.set(anchorX * 2 - 1, 1 - anchorY * 2, .5).unproject(camera).sub(camera.position).normalize()
-    hole.position.copy(camera.position).addScaledVector(projected, shot[10])
-    projected.copy(hole.position).project(camera)
-    const distance = shot[10]
-    lens.uniforms.center.value.set(projected.x * .5 + .5, projected.y * .5 + .5); lens.uniforms.aspect.value = width / height
-    lens.uniforms.radius.value = projected.z < 1 ? HOLE_R / (distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * .5 : 0
+    holes[0].direction.set(anchorX * 2 - 1, 1 - anchorY * 2, .5).unproject(camera).sub(camera.position).normalize()
+    holes[0].group.scale.setScalar(shot[10])
+    const angular = HOLE_R / (HOLE_DISTANCE * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * .5
+    holes.forEach(({ group, faces, direction }, i) => {
+      group.position.copy(camera.position).addScaledVector(direction, HOLE_DISTANCE)
+      for (const face of faces) face.quaternion.copy(camera.quaternion)
+      projected.copy(group.position).project(camera)
+      const onScreen = projected.z < 1 && Math.abs(projected.x) < 1.3 && Math.abs(projected.y) < 1.3
+      lens.uniforms.holes.value[i].set(projected.x * .5 + .5, projected.y * .5 + .5, onScreen ? angular * group.scale.x : 0)
+    })
+    lens.uniforms.aspect.value = width / height
     composer.render()
     document.documentElement.dataset.skyReady = 'true'
   }
