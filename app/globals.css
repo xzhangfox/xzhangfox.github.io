@@ -370,8 +370,8 @@ html[data-presentation=galaxy] .sky-eyebrow,html[data-presentation=galaxy] .sky-
 html[data-presentation=galaxy] .sky-hero{--hero-ink:#e4f1ff;--hero-muted:#a9c3dc}
 html[data-presentation=galaxy] .sky-intro{text-shadow:0 2px 18px #000c}
 html[data-presentation=galaxy] .sky-description{text-shadow:0 1px 12px #000}
-html[data-presentation=galaxy] .holo{display:block;position:relative;width:min(820px,100%);margin:0 auto 34px;--holo:#8ee8ff}
-.holo-name{display:block;width:100%;height:clamp(84px,13vw,176px);font-family:var(--font-mono),monospace;filter:drop-shadow(0 0 6px #6fdcff) drop-shadow(0 0 18px #2f9bff66)}
+html[data-presentation=galaxy] .holo{display:block;position:relative;width:min(820px,100%);margin:0 auto 34px;--holo:#9cc8ff}
+.holo-name{display:block;width:100%;height:clamp(84px,13vw,176px);font-family:var(--font-mono),monospace;filter:drop-shadow(0 0 6px #e8c15a) drop-shadow(0 0 18px #3f8fff55)}
 .holo-track{overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
 .holo-run{display:inline-flex;animation:holo-run 22s linear infinite reverse}
 .holo-run b{font-weight:500;padding:0 1.1em}
@@ -417,7 +417,7 @@ html[data-galaxy-intro]{overflow:hidden;background:#04080f}
 /* Galaxy chapters: the voyage stays visible behind every page, and each chapter materialises as you arrive. */
 html[data-presentation=galaxy] .portfolio-body{background:transparent}
 html[data-presentation=galaxy] .portfolio-body>section{background:radial-gradient(ellipse 70% 65% at 50% 52%,#03060ce6 35%,#03060c99 75%,#03060c55)}
-html[data-presentation=galaxy] .portfolio-body>section::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,#8fdcff 30%,#e8f8ff 50%,#8fdcff 70%,transparent);box-shadow:0 0 18px 4px #3fb7ff55}
+html[data-presentation=galaxy] .portfolio-body>section::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,#5f9dff 20%,#e8c15a 42%,#fff2cc 50%,#e8c15a 58%,#5f9dff 80%,transparent);box-shadow:0 0 18px 4px #e8c15a44}
 html[data-presentation=galaxy][data-active-chapter=about] #about::after,html[data-presentation=galaxy][data-active-chapter=experience] #experience::after,html[data-presentation=galaxy][data-active-chapter=skills] #skills::after,html[data-presentation=galaxy][data-active-chapter=projects] #projects::after,html[data-presentation=galaxy][data-active-chapter=education] #education::after,html[data-presentation=galaxy][data-active-chapter=contact] #contact::after{animation:galaxy-scan 1.1s cubic-bezier(.4,0,.2,1) .1s both}
 html[data-presentation=galaxy][data-active-chapter=about] #about :is([data-scene-scroll]>*,[data-scene-scroll]>.grid>*,[data-scene-scroll]>div>.grid>*,.skills-grid>*),html[data-presentation=galaxy][data-active-chapter=experience] #experience :is([data-scene-scroll]>*,[data-scene-scroll]>.grid>*,[data-scene-scroll]>div>.grid>*,.skills-grid>*),html[data-presentation=galaxy][data-active-chapter=skills] #skills :is([data-scene-scroll]>*,[data-scene-scroll]>.grid>*,[data-scene-scroll]>div>.grid>*,.skills-grid>*),html[data-presentation=galaxy][data-active-chapter=education] #education :is([data-scene-scroll]>*,[data-scene-scroll]>.grid>*,[data-scene-scroll]>div>.grid>*,.skills-grid>*),html[data-presentation=galaxy][data-active-chapter=projects] #projects>*,html[data-presentation=galaxy][data-active-chapter=contact] .chapter-contact-content>*{animation:galaxy-materialize .9s cubic-bezier(.22,1,.36,1) both}
 html[data-presentation=galaxy] :is([data-scene-scroll]>*,.grid>*,.chapter-contact-content>*,#projects>*):nth-child(2){animation-delay:.12s!important}
@@ -429,3 +429,4 @@ html[data-presentation=galaxy] :is([data-scene-scroll]>*,.grid>*,.chapter-contac
 @media(max-width:640px){@keyframes galaxy-materialize{from{opacity:0;transform:translateY(26px) scale(.98)}to{opacity:1;transform:none}}}
 @media(prefers-reduced-motion:reduce){html[data-presentation=galaxy] .portfolio-body *,html[data-presentation=galaxy] .portfolio-body>section::after{animation:none!important}}
 html[data-presentation=galaxy][data-sky-motion=reduced] :is(.portfolio-body *,.portfolio-body>section::after){animation:none!important}
+html[data-presentation=galaxy] .portfolio-body>#contact{background:radial-gradient(ellipse 60% 50% at 50% 50%,#03060cb3 30%,#03060c40 80%,transparent)}
