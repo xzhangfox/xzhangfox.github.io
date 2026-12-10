@@ -360,18 +360,18 @@ html:not([data-theme]) .hero-atmosphere{filter:sepia(.5) brightness(.58) saturat
 [data-theme=nature] .hero-atmosphere{filter:hue-rotate(32deg) saturate(.65) brightness(.75)}
 [data-theme=attention] .hero-atmosphere{filter:hue-rotate(310deg) saturate(.72)}
 /* Galaxy: the mothership backdrop and the holographic name plate. */
-.mothership{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 85% 10%,#8fb8dc,#163250 45%,#03070d 80%)}
+.mothership{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 30% 10%,#0b1a2e,#040a14 55%,#010309 85%)}
 .mothership canvas{display:block;width:100%;height:100%}
 .mothership::before{content:"";position:absolute;inset:0;z-index:1;opacity:.12;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E")}
-.mothership::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 88%,#cfe6ff18 92%,transparent 96%),radial-gradient(ellipse at 50% 55%,transparent 55%,#000a 100%);mix-blend-mode:screen}
+.mothership::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 55%,#000a 100%);mix-blend-mode:screen}
 html[data-presentation=galaxy] .sky-startup{background-color:#04080f}
 .holo{display:none}
 html[data-presentation=galaxy] .sky-eyebrow,html[data-presentation=galaxy] .sky-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
 html[data-presentation=galaxy] .sky-hero{--hero-ink:#e4f1ff;--hero-muted:#a9c3dc}
 html[data-presentation=galaxy] .sky-intro{text-shadow:0 2px 18px #000c}
 html[data-presentation=galaxy] .sky-description{text-shadow:0 1px 12px #000}
-html[data-presentation=galaxy] .holo{display:block;position:relative;width:min(820px,100%);margin:0 auto 34px;--holo:#8ee8ff}
-.holo-name{display:block;width:100%;height:clamp(84px,13vw,176px);font-family:var(--font-mono),monospace;filter:drop-shadow(0 0 6px #6fdcff) drop-shadow(0 0 18px #2f9bff66)}
+html[data-presentation=galaxy] .holo{display:block;position:relative;width:min(820px,100%);margin:0 auto 34px;--holo:#9cc8ff}
+.holo-name{display:block;width:100%;height:clamp(84px,13vw,176px);font-family:var(--font-mono),monospace;filter:drop-shadow(0 0 6px #e8c15a) drop-shadow(0 0 18px #3f8fff55)}
 .holo-track{overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
 .holo-run{display:inline-flex;animation:holo-run 22s linear infinite reverse}
 .holo-run b{font-weight:500;padding:0 1.1em}
@@ -414,3 +414,19 @@ html[data-galaxy-intro]{overflow:hidden;background:#04080f}
 .gi-skip{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));padding:10px 14px;font:10px var(--font-mono),monospace;letter-spacing:.24em;text-transform:uppercase;color:#bfeaffcc;border:1px solid #8fdcff40;border-radius:999px;background:#04080f80;opacity:var(--hud,0)}
 .gi-skip:hover,.gi-skip:focus-visible{color:#fff;border-color:#8fdcffaa;outline:none}
 @media(max-width:640px){.gi-hud{font-size:8.5px}.gi-tr{display:none}}
+/* Galaxy chapters: the voyage stays visible behind every page, and each chapter materialises as you arrive. */
+html[data-presentation=galaxy] .portfolio-body{background:transparent}
+html[data-presentation=galaxy] .portfolio-body>section{background:radial-gradient(ellipse 70% 65% at 50% 52%,#03060ce6 35%,#03060c99 75%,#03060c55)}
+html[data-presentation=galaxy] .portfolio-body>section::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,#5f9dff 20%,#e8c15a 42%,#fff2cc 50%,#e8c15a 58%,#5f9dff 80%,transparent);box-shadow:0 0 18px 4px #e8c15a44}
+html[data-presentation=galaxy][data-active-chapter=about] #about::after,html[data-presentation=galaxy][data-active-chapter=experience] #experience::after,html[data-presentation=galaxy][data-active-chapter=skills] #skills::after,html[data-presentation=galaxy][data-active-chapter=projects] #projects::after,html[data-presentation=galaxy][data-active-chapter=education] #education::after,html[data-presentation=galaxy][data-active-chapter=contact] #contact::after{animation:galaxy-scan 1.1s cubic-bezier(.4,0,.2,1) .1s both}
+html[data-presentation=galaxy][data-active-chapter=about] #about :is([data-scene-scroll]>*,[data-scene-scroll]>.grid>*,[data-scene-scroll]>div>.grid>*,.skills-grid>*),html[data-presentation=galaxy][data-active-chapter=experience] #experience :is([data-scene-scroll]>*,[data-scene-scroll]>.grid>*,[data-scene-scroll]>div>.grid>*,.skills-grid>*),html[data-presentation=galaxy][data-active-chapter=skills] #skills :is([data-scene-scroll]>*,[data-scene-scroll]>.grid>*,[data-scene-scroll]>div>.grid>*,.skills-grid>*),html[data-presentation=galaxy][data-active-chapter=education] #education :is([data-scene-scroll]>*,[data-scene-scroll]>.grid>*,[data-scene-scroll]>div>.grid>*,.skills-grid>*),html[data-presentation=galaxy][data-active-chapter=projects] #projects>*,html[data-presentation=galaxy][data-active-chapter=contact] .chapter-contact-content>*{animation:galaxy-materialize .9s cubic-bezier(.22,1,.36,1) both}
+html[data-presentation=galaxy] :is([data-scene-scroll]>*,.grid>*,.chapter-contact-content>*,#projects>*):nth-child(2){animation-delay:.12s!important}
+html[data-presentation=galaxy] :is([data-scene-scroll]>*,.grid>*,.chapter-contact-content>*,#projects>*):nth-child(3){animation-delay:.22s!important}
+html[data-presentation=galaxy] :is([data-scene-scroll]>*,.grid>*,.chapter-contact-content>*,#projects>*):nth-child(4){animation-delay:.3s!important}
+html[data-presentation=galaxy] :is([data-scene-scroll]>*,.grid>*,.chapter-contact-content>*,#projects>*):nth-child(n+5){animation-delay:.36s!important}
+@keyframes galaxy-scan{0%{top:0;opacity:0}12%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes galaxy-materialize{from{opacity:0;transform:translateY(34px) scale(.97);filter:blur(6px) brightness(1.8)}60%{filter:blur(0) brightness(1.15)}to{opacity:1;transform:none;filter:none}}
+@media(max-width:640px){@keyframes galaxy-materialize{from{opacity:0;transform:translateY(26px) scale(.98)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:reduce){html[data-presentation=galaxy] .portfolio-body *,html[data-presentation=galaxy] .portfolio-body>section::after{animation:none!important}}
+html[data-presentation=galaxy][data-sky-motion=reduced] :is(.portfolio-body *,.portfolio-body>section::after){animation:none!important}
+html[data-presentation=galaxy] .portfolio-body>#contact{background:radial-gradient(ellipse 60% 50% at 50% 50%,#03060cb3 30%,#03060c40 80%,transparent)}

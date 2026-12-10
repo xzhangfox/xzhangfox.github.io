@@ -44,7 +44,7 @@ export default function HoloName({ text }: { text: string }) {
           a *= Math.max(0, edge)
           if (a <= 0) continue
           const band = Math.sin(c.y * .9 + t * .002) > .985 ? cell * .6 : 0 // occasional scanline tear
-          ctx.fillStyle = `rgba(${c.seed > .97 ? '230,252,255' : '120,226,255'},${a.toFixed(3)})`
+          ctx.fillStyle = `rgba(${c.seed > .97 ? '255,240,200' : c.seed > .88 ? '130,200,255' : '232,193,90'},${a.toFixed(3)})`
           ctx.fillRect(x + band, c.y, size, size)
           if (!quiet() && motes.length < 140 && Math.random() < .0009) motes.push({ x: x + band, y: c.y, vx: .2 + Math.random() * .6, vy: -.15 - Math.random() * .5, life: 1 })
         }
@@ -52,7 +52,7 @@ export default function HoloName({ text }: { text: string }) {
       for (let i = motes.length - 1; i >= 0; i--) {
         const m = motes[i]; m.x += m.vx; m.y += m.vy; m.life -= .012
         if (m.life <= 0) { motes.splice(i, 1); continue }
-        ctx.fillStyle = `rgba(150,232,255,${(m.life * .8).toFixed(3)})`; ctx.fillRect(m.x, m.y, cell * .4 * m.life + 1, cell * .4 * m.life + 1)
+        ctx.fillStyle = `rgba(240,208,128,${(m.life * .8).toFixed(3)})`; ctx.fillRect(m.x, m.y, cell * .4 * m.life + 1, cell * .4 * m.life + 1)
       }
       ctx.globalCompositeOperation = 'source-over'
     }
