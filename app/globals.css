@@ -382,3 +382,35 @@ html[data-presentation=galaxy] .holo{display:block;position:relative;width:min(8
 @media(max-width:640px){html[data-presentation=galaxy] .holo{margin-bottom:28px}.holo-name{height:96px}}
 @media(prefers-reduced-motion:reduce){.holo-run,.holo-title{animation:none}}
 html[data-sky-motion=reduced] :is(.holo-run,.holo-title){animation:none}
+/* Galaxy opening sequence (components/GalaxyIntro.tsx). Every value below is driven per frame from the intro's clock. */
+html[data-galaxy-intro]{overflow:hidden;background:#04080f}
+.sky-startup:has(.galaxy-intro){bottom:auto;height:100lvh;transition:none}
+.sky-startup:has(.galaxy-intro)::before{display:none}
+.galaxy-intro{position:absolute;inset:0;overflow:hidden;color:#bfeaff;font-family:var(--font-mono),monospace;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.galaxy-intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gi-core{position:absolute;left:50%;top:50%;width:min(70vw,70vh);aspect-ratio:1;translate:-50% -50%;border-radius:50%;opacity:var(--core,0);background:radial-gradient(circle,#ffe7c4aa 0,#ffb86b33 7%,#5d7dff1c 30%,transparent 66%);scale:calc(.6 + var(--core,0)*.4)}
+.gi-flare{position:absolute;left:50%;top:50%;width:0;height:0;opacity:var(--flare,0)}
+.gi-flare::before,.gi-flare::after{content:"";position:absolute;left:0;top:0;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#fff,#bfe2ffaa 30%,transparent)}
+.gi-flare::before{width:calc(10px + var(--flare,0)*140vw);height:3px;box-shadow:0 0 30px 10px #8fc8ff66}
+.gi-flare::after{width:3px;height:calc(10px + var(--flare,0)*60vh)}
+.gi-reticle{position:absolute;left:50%;top:50%;width:min(78vw,72vh);translate:-50% -50%;opacity:var(--reticle,0);scale:calc(.7 + var(--reticle,0)*.3);rotate:calc(var(--spin,0)*-6deg);fill:none;stroke:#8fdcff;stroke-width:.35;filter:drop-shadow(0 0 3px #4fc3ff)}
+.gi-ring.a{stroke-dasharray:2 4 30 6;stroke-opacity:.5}
+.gi-ring.b{stroke-dasharray:60 8 4 8;stroke-opacity:.8;transform:rotate(calc(var(--spin,0)*40deg))}
+.gi-ring.c{stroke-dasharray:1 3;stroke-opacity:.6;transform:rotate(calc(var(--spin,0)*-25deg))}
+.gi-reticle line{stroke-opacity:.55}
+.gi-hud{position:absolute;inset:0;opacity:var(--hud,0);font-size:10px;line-height:1.7;letter-spacing:.14em;text-shadow:0 0 8px #3fb7ff99;pointer-events:none}
+.gi-hud pre{margin:0;font:inherit;white-space:pre}
+.gi-tl{position:absolute;left:calc(22px + env(safe-area-inset-left));top:calc(22px + env(safe-area-inset-top))}
+.gi-tl b{display:block;font-weight:600;letter-spacing:.32em;color:#e8f7ff;margin-bottom:6px}
+.gi-log{opacity:.7}
+.gi-tr{position:absolute;right:calc(22px + env(safe-area-inset-right));top:calc(22px + env(safe-area-inset-top));text-align:right;opacity:.75}
+.gi-bl{position:absolute;left:calc(22px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
+.gi-bar{width:clamp(70px,16vw,180px);height:1px;background:#8fdcff33;overflow:hidden}
+.gi-bar i{display:block;height:100%;background:#bfeaff;box-shadow:0 0 6px #8fdcff;transform-origin:left;transform:scaleX(0)}
+.gi-locked{position:absolute;left:50%;top:calc(50% + clamp(54px,9vw,120px));translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:var(--lock,0);white-space:nowrap;pointer-events:none}
+.gi-locked span{font-size:10px;letter-spacing:calc(.2em + (1 - var(--lock,0))*1em);color:#e8f7ff;padding:4px 10px;border:1px solid #8fdcff66;box-shadow:0 0 14px #3fb7ff44,inset 0 0 10px #3fb7ff22}
+.gi-locked small{font-size:9px;letter-spacing:.3em;color:#8fdcffcc}
+.gi-flash{position:absolute;inset:0;opacity:var(--flash,0);background:radial-gradient(circle at 50% 50%,#fff 0,#cfe8ff88 25%,transparent 70%);mix-blend-mode:screen;pointer-events:none}
+.gi-skip{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));padding:10px 14px;font:10px var(--font-mono),monospace;letter-spacing:.24em;text-transform:uppercase;color:#bfeaffcc;border:1px solid #8fdcff40;border-radius:999px;background:#04080f80;opacity:var(--hud,0)}
+.gi-skip:hover,.gi-skip:focus-visible{color:#fff;border-color:#8fdcffaa;outline:none}
+@media(max-width:640px){.gi-hud{font-size:8.5px}.gi-tr{display:none}}
